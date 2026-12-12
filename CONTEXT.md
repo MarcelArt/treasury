@@ -1,0 +1,73 @@
+# Treasury
+
+A personal cash-flow ledger. A person signs in with their Google account, records money coming in and going out of several wallets, and keeps the ledger in their own Google Drive rather than on the app's host.
+
+## Language
+
+### Identity and storage
+
+**Google account**:
+The person's Google identity. It owns one ledger and the Drive copy of it.
+_Avoid_: Account (on its own), user account, profile
+
+**Ledger**:
+Everything one Google account has recorded: its wallets and their entries.
+_Avoid_: Database, data, book
+
+**Local copy**:
+The ledger as stored on one device, which the app reads and writes first.
+_Avoid_: Cache, offline data
+
+**Drive copy**:
+The ledger as stored in a file inside the `.treasury` folder of the person's Google Drive.
+_Avoid_: Cloud data, remote, server copy
+
+**Sync**:
+Bringing the local copy and the Drive copy into agreement entry by entry, where the most recent edit of each wallet or entry wins.
+_Avoid_: Upload, save, backup
+
+**Backup**:
+A JSON or CSV file of the ledger that the person exports to keep or imports to restore.
+_Avoid_: Sync, snapshot
+
+### Money
+
+**Wallet**:
+A named pot of money the person tracks on its own, such as Personal, Catering or House rental. Each wallet has one currency and starts at zero.
+_Avoid_: Account, pocket, fund
+
+**Archived wallet**:
+A wallet hidden from pickers and the home screen whose history is kept.
+_Avoid_: Deleted wallet, closed wallet
+
+**Entry**:
+One recorded movement of money into or out of one wallet: either an income or an expense.
+_Avoid_: Transaction, record, row, item
+
+**Income**:
+An entry that adds its amount to its wallet's balance.
+_Avoid_: Credit, deposit
+
+**Expense**:
+An entry that subtracts its amount from its wallet's balance.
+_Avoid_: Debit, spending, withdrawal
+
+**Transfer**:
+An expense in a source wallet and an income in a destination wallet with the same amount, linked to each other. Both wallets have the same currency.
+_Avoid_: Move, exchange
+
+**Amount**:
+How much money an entry moves, always positive. Whether it adds or subtracts comes from the entry being an income or an expense.
+_Avoid_: Value, total, sum
+
+**Balance**:
+A wallet's incomes minus its expenses.
+_Avoid_: Opening balance, starting balance (wallets have none)
+
+**Tag**:
+A free-text lowercase label on an entry. An entry can have any number of tags, and tags are shared across all wallets.
+_Avoid_: Category, label, group
+
+**Occurred at**:
+The moment the money actually moved. It defaults to when the entry is typed in and the person can change it.
+_Avoid_: Date, timestamp, created at
