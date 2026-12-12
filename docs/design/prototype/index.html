@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury · Rechner · every screen and state</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../shared/treasury-sample.js"></script>
+<style>
+  :root {
+    --bg: oklch(0.925 0.006 85); --fg: oklch(0.22 0.008 70); --muted: oklch(0.44 0.01 70); --border: oklch(0.85 0.008 85);
+    --slot: oklch(0.885 0.007 85); --key: oklch(0.955 0.004 85); --char: oklch(0.255 0.006 70);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.45 "Hanken Grotesk", system-ui, sans-serif; font-variant-numeric: tabular-nums; padding: 56px 64px 96px; }
+  a { color: inherit; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+  header.top h1 { font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+  header.top p { color: var(--muted); font-size: 17px; line-height: 1.5; margin-top: 10px; max-width: 900px; }
+  .ctrls { display: flex; gap: 16px; align-items: center; }
+  .seg { display: flex; padding: 4px; gap: 4px; border-radius: 14px; background: var(--slot); box-shadow: inset 0 1.5px 3px oklch(0.3 0.02 70 / .2); }
+  .seg button { font: 600 15px/1.3 "Hanken Grotesk", sans-serif; border: 0; background: none; color: var(--muted); padding: 0 16px; min-height: 40px; border-radius: 10px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--key); color: var(--fg); box-shadow: inset 0 1px 0 #fff, 0 1.5px 0 oklch(0.79 0.009 80), 0 2px 5px oklch(0.3 0.02 70 / .2); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 20px 0 8px; font-size: 15px; font-weight: 600; }
+  nav.toc a { text-decoration: none; padding: 6px 0; border-bottom: 1.5px solid var(--border); }
+  section.scr { margin-top: 56px; }
+  section.scr > h2 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 14px; }
+  section.scr > h2 a { font-size: 15px; font-weight: 600; color: var(--muted); }
+  section.scr > p { color: var(--muted); margin-top: 4px; max-width: 980px; }
+  .band { display: flex; flex-wrap: wrap; gap: 28px 26px; margin-top: 18px; padding: 26px; border-radius: 28px; }
+  .band.light { background: oklch(0.89 0.008 85); }
+  .band.dark { background: var(--char); color: oklch(0.935 0.008 85); }
+  .band .lbl { width: 100%; font-size: 14px; font-weight: 600; opacity: .8; }
+  figure { display: flex; flex-direction: column; gap: 10px; }
+  figcaption { font-size: 14px; font-weight: 600; max-width: 414px; }
+  figcaption small { display: block; font-weight: 500; opacity: .75; font-size: 13px; }
+  iframe { border: 0; display: block; background: transparent; }
+  .fr-light { --color-bg: oklch(0.925 0.006 85); --status-fg: oklch(0.2 0.008 70); --home-ind: oklch(0.2 0.008 70 / .4); }
+  .fr-dark { --color-bg: oklch(0.255 0.006 70); --status-fg: oklch(0.93 0.008 85); --home-ind: oklch(0.93 0.008 85 / .5); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 18px; }
+  .ts-phone .ts-status, .ts-tablet .ts-status { line-height: 1.3; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Treasury · Rechner</h1>
+    <p>Every screen and state of the approved direction, at phone size (390×844) and tablet size (1024×768), in light and dark. Each frame is the live screen file, so every device can be clicked. Open any screen file on its own in a browser to check it at real size; add <code>?theme=dark</code>, <code>?lang=id</code> or <code>?state=…</code>.</p>
+  </div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="id" aria-pressed="false">Bahasa Indonesia</button></div>
+  </div>
+</header>
+<nav class="toc" id="toc"></nav>
+<main id="board"></main>
+<script>
+(function () {
+  const S = [
+    { page: 'signin', name: 'Sign in', path: '/signin', note: 'One button. Errors and the offline note sit right above it, where the eye already is.',
+      states: [['default', 'Idle'], ['cancelled', 'Popup closed', 'Sign-in was cancelled'], ['blocked', 'Popup blocked'], ['offline', 'Offline', 'Button disabled with a note']] },
+    { page: 'home', name: 'Home', path: '/', note: 'One total per currency in the readout, wallet tiles (Sewa rumah below zero), the ten most recent entries. Tablet: list/detail with the entry editor.',
+      states: [['default', 'Totals, wallets, recent entries'], ['empty', 'First run', 'No wallets yet'], ['default&toast=undo', 'Undo delete toast'], ['default&toast=update', 'Update available toast']] },
+    { page: 'wallets', name: 'Wallets list and wallet form', path: '/wallets', note: 'Active wallets sorted by name, the archived section collapsed by default. The form is a sheet; the currency picker searches codes and names.',
+      states: [['default', 'List'], ['archived', 'Archived section open'], ['new', 'New wallet form'], ['picker', 'Currency picker', 'Searching "dol"'], ['locked', 'Edit, currency locked']] },
+    { page: 'wallet', name: 'Wallet detail', path: '/wallets/$walletId', note: 'Balance in the readout (negative uses the expense ink plus "Below zero"), actions, and the wallet’s entries.',
+      states: [['default', 'Negative balance', 'Sewa rumah'], ['katering', 'Positive balance', 'Katering'], ['empty', 'Archived, no entries', 'Delete enabled'], ['delete', 'Delete confirmation']] },
+    { page: 'entry', name: 'Add and edit entry', path: '/entries/new, /entries/$entryId', note: 'The calculator: readout, kind switch, compact defaults, description just above the keypad, one mustard Save key.',
+      states: [['default', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer', 'Dollar savings unavailable'], ['tags', 'Tag autocomplete'], ['time', 'Change time expanded'], ['edit', 'Edit, with Delete'], ['error', 'Validation']] },
+    { page: 'history', name: 'History', path: '/history', note: 'Grouped by day, ⇄ on transfer halves, "Show more" at the end. Filters in a sheet; active filters as removable chips.',
+      states: [['default', 'List and Show more'], ['filters', 'Filter sheet open'], ['chips', 'Active filter chips'], ['empty', 'No matches']] },
+    { page: 'summary', name: 'Summary', path: '/summary', note: 'Month switcher and wallet picker, one card per currency, the 6-month chart, the tag breakdown.',
+      states: [['default', 'All wallets, December'], ['wallet', 'One wallet', 'Transfers included'], ['empty', 'Empty month']] },
+    { page: 'tags', name: 'Tags', path: '/settings/tags', note: 'Reached from Settings. Rename shows the normalized form; renaming into an existing tag asks to merge.',
+      states: [['default', 'List'], ['menu', 'Row menu'], ['rename', 'Rename'], ['merge', 'Merge confirmation'], ['delete', 'Delete confirmation'], ['empty', 'No tags']] },
+    { page: 'settings', name: 'Settings', path: '/settings', note: 'Language and theme for this device, the Google account, sync, backup, tags, install, privacy.',
+      states: [['default', 'Overview'], ['default&sync=reconnect', 'Sync: reconnect needed'], ['default&sync=file', 'Sync: error'], ['import', 'Import: merge or replace'], ['replace', 'Replace confirmation'], ['signout', 'Sign out'], ['pending', 'Sign out with changes waiting']] },
+    { page: 'system', name: 'Sync indicator and toasts', path: 'components', note: 'All indicator states (synced, syncing, N waiting, offline, reconnect needed, errors) and both toasts.',
+      states: [['default', 'Catalogue'], ['default', 'Home, syncing', null, 'home', 'sync=syncing'], ['default', 'Home, offline', null, 'home', 'sync=offline'], ['default', 'Home, reconnect', null, 'home', 'sync=reconnect']] },
+    { page: 'privacy', name: 'Privacy page', path: '/privacy', note: 'Public, long-form, bilingual. Measure capped at 66 characters.',
+      states: [['default', 'Privacy']] },
+  ];
+  let lang = new URLSearchParams(location.search).get('lang') === 'id' ? 'id' : 'en';
+  const st = document.createElement('style'); st.textContent = TS.frameCSS; document.head.appendChild(st);
+  function src(page, state, theme, frame, extra) {
+    const [s, more] = state.split('&');
+    return `${page}.html?state=${s}&theme=${theme}&lang=${lang}&frame=${frame}${more ? '&' + more : ''}${extra ? '&' + extra : ''}`;
+  }
+  const phone = (url, theme) => TS.phoneFrame(`<iframe loading="lazy" src="${url}" width="390" height="844" title="${url}"></iframe>`, 'fr-' + theme);
+  const tablet = (url, theme) => TS.tabletFrame(`<iframe loading="lazy" src="${url}" width="1024" height="768" title="${url}"></iframe>`, 'fr-' + theme);
+  function draw() {
+    document.documentElement.lang = lang;
+    document.getElementById('toc').innerHTML = S.map((s) => `<a href="#${s.page}">${s.name}</a>`).join('');
+    document.getElementById('board').innerHTML = S.map((s) => {
+      const figs = (theme) => s.states.map(([state, label, sub, page, extra]) => `<figure><div>${phone(src(page || s.page, state, theme, 'phone', extra), theme)}</div><figcaption>${label}${sub ? `<small>${sub}</small>` : ''}</figcaption></figure>`).join('');
+      const tab = (theme) => `<figure><div>${tablet(src(s.page, s.states[0][0], theme, 'tablet'), theme)}</div><figcaption>Tablet, ${theme}</figcaption></figure>`;
+      return `<section class="scr" id="${s.page}"><h2>${s.name} <a href="${s.page}.html${lang === 'id' ? '?lang=id' : ''}">${s.path}</a></h2><p>${s.note}</p>
+        <div class="band light"><div class="lbl">Light</div>${figs('light')}</div>
+        <div class="band dark"><div class="lbl">Dark</div>${figs('dark')}</div>
+        <div class="tabs">${tab('light')}${tab('dark')}</div></section>`;
+    }).join('');
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; draw(); }));
+  draw();
+})();
+</script>
+</body>
+</html>

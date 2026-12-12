@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury: six candidate directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Archivo:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700;800&family=Jost:wght@400;500;600&family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+<script src="shared/treasury-sample.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E4E3DF;color:#1B1B1A;font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;padding:48px 56px 64px}
+  .board-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px;gap:32px}
+  .board-head h1{font:700 34px/1.1 "Hanken Grotesk",sans-serif;letter-spacing:-.01em}
+  .board-head p{max-width:560px;color:#4A4945}
+  .lang{display:flex;gap:4px;background:#D3D1CB;border-radius:10px;padding:4px}
+  .lang button{font:600 14px "Hanken Grotesk",sans-serif;border:0;background:transparent;padding:8px 14px;border-radius:7px;cursor:pointer;color:#3A3936}
+  .lang button[aria-pressed=true]{background:#fff;color:#111}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 36px}
+  .cell{display:flex;flex-direction:column;gap:14px}
+  .cell .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .cell h2{font:700 19px/1.2 "Hanken Grotesk",sans-serif}
+  .cell .method{font-size:13px;color:#5C5A55}
+  .cell .pick{font:700 13px "Hanken Grotesk",sans-serif;background:#1B1B1A;color:#fff;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .cell .alt{font:600 13px "Hanken Grotesk",sans-serif;color:#5C5A55;border:1.5px solid #A9A6A0;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .shrink{width:310px;height:646px;position:relative}
+  .shrink>div{transform:scale(.7487);transform-origin:0 0;position:absolute;left:0;top:0}
+  .row{display:flex;gap:18px;align-items:flex-start}
+  .cell .why{font-size:14px;color:#3A3936;max-width:300px}
+  .cell .why b{display:block;margin-bottom:4px;color:#1B1B1A}
+
+  /* ---------- shared phone app scaffolding ---------- */
+  .app{position:absolute;inset:0;padding-top:54px;display:flex;flex-direction:column;color:var(--color-fg);background:var(--color-bg)}
+  .app .scroll{flex:1;overflow:hidden;padding:0 20px 120px}
+  .num{font-variant-numeric:tabular-nums}
+  .nav{position:absolute;left:0;right:0;bottom:0;padding:8px 6px 34px;display:grid;grid-template-columns:repeat(5,1fr);z-index:40}
+  .nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;min-height:48px;justify-content:center;text-decoration:none;color:var(--color-fg-muted)}
+  .nav a.on{color:var(--color-fg)}
+  .fab{position:absolute;right:20px;bottom:112px;z-index:50;display:grid;place-items:center;cursor:pointer}
+  .amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .amt.inc{color:var(--color-income)} .amt.exp{color:var(--color-expense)}
+
+  /* ================= 1 · Rechner (Rams / Lubs) ================= */
+  .c1.t-light{--color-bg:oklch(0.925 0.006 85);--color-surface:oklch(0.965 0.004 85);--color-fg:oklch(0.22 0.008 70);--color-fg-muted:oklch(0.47 0.01 70);--color-accent:oklch(0.80 0.14 85);--color-income:oklch(0.47 0.11 150);--color-expense:oklch(0.50 0.16 32);--color-border:oklch(0.86 0.008 85);--readout:oklch(0.86 0.012 95);--status-fg:#111}
+  .c1 .app{font-family:"Hanken Grotesk",sans-serif}
+  .c1 .hd{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 14px}
+  .c1 .brand{font-weight:700;font-size:17px;letter-spacing:.01em}
+  .c1 .sync{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--color-fg-muted)}
+  .c1 .sync i{width:8px;height:8px;border-radius:50%;background:var(--color-income);display:block}
+  .c1 .readout{background:var(--readout);border-radius:14px;padding:16px 18px 14px;box-shadow:inset 0 2px 5px rgba(60,50,30,.18),inset 0 -1px 0 rgba(255,255,255,.6)}
+  .c1 .ro-label{font-size:13px;color:oklch(0.42 0.01 70);margin-bottom:6px;font-weight:500}
+  .c1 .ro-row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+  .c1 .ro-cur{font-size:14px;font-weight:600;color:oklch(0.42 0.01 70)}
+  .c1 .ro-num{font-size:34px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .c1 .ro-row+.ro-row .ro-num{font-size:22px}
+  .c1 h3{font-size:14px;font-weight:600;color:var(--color-fg-muted);margin:22px 2px 10px;display:flex;justify-content:space-between}
+  .c1 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .c1 .tile{background:var(--color-surface);border-radius:14px;padding:13px 14px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 1px 2px rgba(60,50,30,.12)}
+  .c1 .tile .n{font-size:14px;font-weight:600}
+  .c1 .tile .b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  .c1 .tile.neg .b{color:var(--color-expense)}
+  .c1 .tile .w{font-size:12px;color:var(--color-expense);font-weight:600;display:flex;align-items:center;gap:4px}
+  .c1 .rows li{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--color-border)}
+  .c1 .rows b{font-weight:600;font-size:15px;display:block}
+  .c1 .rows small{font-size:13px;color:var(--color-fg-muted)}
+  .c1 .rows .amt{font-weight:600;font-size:15px}
+  .c1 .nav{background:var(--color-bg);border-top:1px solid var(--color-border)}
+  .c1 .fab{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 35%,oklch(0.86 0.13 88),var(--color-accent) 70%);box-shadow:0 3px 0 oklch(0.62 0.12 75),0 8px 18px rgba(80,60,10,.25);color:oklch(0.22 0.02 70)}
+
+  /* ================= 2 · Grotesk ledger (Experimental Jetset) ================= */
+  .c2.t-light{--color-bg:#fff;--color-fg:#000;--color-fg-muted:#5B5B5B;--color-income:oklch(0.42 0.19 262);--color-expense:oklch(0.55 0.22 28);--color-border:#000;--status-fg:#000}
+  .c2 .app{font-family:"Archivo",sans-serif}
+  .c2 .hd{display:flex;justify-content:space-between;align-items:baseline;padding:4px 20px 0}
+  .c2 .brand{font-weight:800;font-size:17px}
+  .c2 .sync{font-size:13px;font-weight:500}
+  .c2 .tot{padding:14px 0 12px;border-bottom:4px solid #000}
+  .c2 .t-row{display:flex;justify-content:space-between;align-items:baseline}
+  .c2 .t-num{font-weight:800;font-size:52px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .c2 .t-row+.t-row .t-num{font-size:30px;letter-spacing:-.02em;margin-top:6px}
+  .c2 .t-cur{font-weight:700;font-size:15px}
+  .c2 h3{font-weight:800;font-size:15px;padding:16px 0 6px;border-bottom:1.5px solid #000;display:flex;justify-content:space-between}
+  .c2 h3 a{font-weight:500}
+  .c2 .tbl li{list-style:none;display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid #000;font-size:15px;align-items:baseline}
+  .c2 .tbl .b{font-weight:700;font-variant-numeric:tabular-nums}
+  .c2 .tbl .neg .b,.c2 .tbl li.neg .b{color:var(--color-expense)}
+  .c2 .tbl .flag{font-size:12px;font-weight:700;color:var(--color-expense);margin-left:6px}
+  .c2 .ent li{grid-template-columns:46px 1fr auto}
+  .c2 .ent .t{font-variant-numeric:tabular-nums;color:var(--color-fg-muted);font-size:14px}
+  .c2 .ent small{display:block;font-size:13px;color:var(--color-fg-muted)}
+  .c2 .ent .amt{font-weight:700}
+  .c2 .ent .amt.inc{color:var(--color-fg)}
+  .c2 .nav{background:#fff;border-top:4px solid #000;padding-top:4px}
+  .c2 .nav a{color:#000;font-weight:500;font-size:13px}
+  .c2 .nav a.on{font-weight:800;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+  .c2 .nav a svg{display:none}
+  .c2 .fab{width:64px;height:64px;background:#000;color:#fff;bottom:100px}
+
+  /* ================= 3 · Copilot reading ================= */
+  .c3.t-light{--color-bg:oklch(0.975 0.008 250);--color-surface:#fff;--color-fg:oklch(0.23 0.03 260);--color-fg-muted:oklch(0.50 0.03 260);--color-accent:oklch(0.55 0.17 255);--color-income:oklch(0.55 0.13 160);--color-expense:oklch(0.56 0.19 25);--color-border:oklch(0.92 0.01 250);--status-fg:#111}
+  .c3 .app{font-family:"Plus Jakarta Sans",sans-serif;background:linear-gradient(180deg,oklch(0.93 0.04 245) 0,var(--color-bg) 330px)}
+  .c3 .hd{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 14px}
+  .c3 .brand{font-weight:800;font-size:22px;letter-spacing:-.02em}
+  .c3 .sync{font-size:13px;font-weight:600;color:var(--color-fg-muted);background:#fff;padding:6px 10px;border-radius:99px;display:flex;gap:6px;align-items:center}
+  .c3 .card{background:var(--color-surface);border-radius:20px;box-shadow:0 1px 2px rgba(20,40,90,.06),0 8px 24px rgba(20,40,90,.06);padding:16px}
+  .c3 .lbl{font-size:13px;font-weight:600;color:var(--color-fg-muted)}
+  .c3 .big{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+  .c3 .sub{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .c3 svg.spark{display:block;width:calc(100% + 32px);margin:10px -16px 8px}
+  .c3 .wscroll{display:flex;gap:10px;margin:14px -20px 0;padding:0 20px;overflow:hidden}
+  .c3 .wc{flex:none;width:150px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 1px 2px rgba(20,40,90,.06)}
+  .c3 .sq{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:10px}
+  .c3 .wc .n{font-size:14px;font-weight:600}
+  .c3 .wc .b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .c3 .wc.neg .b{color:var(--color-expense)}
+  .c3 .ent{margin-top:14px;padding:6px 16px}
+  .c3 .ent h4{font-size:13px;color:var(--color-fg-muted);padding:10px 0 4px;font-weight:600}
+  .c3 .ent li{list-style:none;display:flex;gap:12px;align-items:center;padding:8px 0}
+  .c3 .ent .sq{margin:0;width:34px;height:34px;flex:none}
+  .c3 .ent .m{flex:1;min-width:0}.c3 .ent b{font-size:15px;font-weight:700;display:block}.c3 .ent small{font-size:13px;color:var(--color-fg-muted)}
+  .c3 .ent .amt{font-weight:700;font-size:15px}
+  .c3 .nav{background:rgba(255,255,255,.94);border-top:1px solid var(--color-border)}
+  .c3 .nav a.on{color:var(--color-accent);font-weight:700}
+  .c3 .fab{width:60px;height:60px;border-radius:20px;background:var(--color-accent);color:#fff;box-shadow:0 6px 16px rgba(10,20,40,.22)}
+
+  /* ================= 4 · Things reading ================= */
+  .c4.t-light{--color-bg:#fff;--color-fg:oklch(0.21 0.005 260);--color-fg-muted:oklch(0.52 0.012 260);--color-accent:oklch(0.57 0.18 255);--color-income:oklch(0.52 0.12 155);--color-expense:oklch(0.53 0.17 28);--color-border:oklch(0.91 0.004 260);--status-fg:#111}
+  .c4 .app{font-family:"Instrument Sans",sans-serif}
+  .c4 .scroll{padding:8px 24px 120px}
+  .c4 h1{font-size:30px;font-weight:700;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+  .c4 h1 span{font-size:13px;font-weight:500;color:var(--color-fg-muted);letter-spacing:0;display:flex;gap:5px;align-items:center}
+  .c4 .tl{margin-top:12px}
+  .c4 .tl div{display:flex;justify-content:space-between;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 0}
+  .c4 .tl div span:first-child{font-size:15px;color:var(--color-fg-muted);font-weight:500}
+  .c4 h3{font-size:15px;font-weight:700;color:var(--color-accent);margin:24px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between}
+  .c4 h3 a{color:var(--color-fg-muted);font-weight:500}
+  .c4 li{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 0 10px 0;position:relative}
+  .c4 li:after{content:"";position:absolute;left:34px;right:0;bottom:0;height:1px;background:var(--color-border)}
+  .c4 .dot{width:22px;height:22px;border-radius:7px;border:1.75px solid var(--color-fg-muted);flex:none;display:grid;place-items:center;color:var(--color-fg-muted)}
+  .c4 .m{flex:1;min-width:0}.c4 b{font-weight:500;font-size:16px;display:block}.c4 small{font-size:13px;color:var(--color-fg-muted)}
+  .c4 .amt{font-size:15px;font-weight:600}
+  .c4 li.neg .amt{color:var(--color-expense)}
+  .c4 .nav{background:#fff;border-top:1px solid var(--color-border)}
+  .c4 .nav a.on{color:var(--color-accent)}
+  .c4 .fab{width:58px;height:58px;border-radius:50%;background:var(--color-accent);color:#fff;box-shadow:0 6px 16px rgba(10,20,40,.22)}
+
+  /* ================= 5 · Rupiah notes (Friendly Fintech) ================= */
+  .c5.t-light{--color-bg:#fff;--color-fg:oklch(0.22 0.04 260);--color-fg-muted:oklch(0.50 0.03 260);--band:oklch(0.47 0.13 255);--color-income:oklch(0.50 0.12 155);--color-expense:oklch(0.55 0.2 27);--color-border:oklch(0.93 0.01 260);--status-fg:#fff}
+  .c5 .app{font-family:"Figtree",sans-serif;background:var(--band)}
+  .c5 .band{color:#fff;padding:6px 20px 26px}
+  .c5 .hd{display:flex;justify-content:space-between;align-items:center}
+  .c5 .brand{font-weight:800;font-size:18px}
+  .c5 .sync{font-size:13px;font-weight:600;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:99px}
+  .c5 .tl{margin-top:22px;font-size:14px;opacity:.85;font-weight:600}
+  .c5 .big{font-size:42px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .c5 .usd{display:inline-block;margin-top:8px;font-weight:700;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px;font-variant-numeric:tabular-nums;font-size:15px}
+  .c5 .pills{display:flex;gap:8px;margin-top:18px}
+  .c5 .pills span{background:#fff;color:var(--band);font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px}
+  .c5 .pills span+span{background:rgba(255,255,255,.18);color:#fff}
+  .c5 .sheet{background:var(--color-bg);border-radius:28px 28px 0 0;padding:20px 18px 120px;flex:1}
+  .c5 h3{font-size:16px;font-weight:800;margin:0 2px 10px;display:flex;justify-content:space-between}
+  .c5 h3 a{font-size:14px;color:var(--band);font-weight:700}
+  .c5 .pots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .c5 .pot{border-radius:22px;padding:14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+  .c5 .pot .n{font-weight:700;font-size:15px}.c5 .pot .b{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+  .c5 .p0{background:oklch(0.93 0.05 150)}.c5 .p1{background:oklch(0.92 0.05 305)}.c5 .p2{background:oklch(0.93 0.04 60)}.c5 .p3{background:oklch(0.93 0.01 250)}
+  .c5 .pot.neg .b,.c5 .pot .w{color:oklch(0.50 0.19 27)} .c5 .pot .w{font-size:12px;font-weight:700}
+  .c5 .ent{margin-top:18px}
+  .c5 .ent li{list-style:none;display:flex;gap:12px;align-items:center;padding:8px 0}
+  .c5 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+  .c5 .ent .m{flex:1}.c5 .ent b{font-weight:700;font-size:15px;display:block}.c5 .ent small{font-size:13px;color:var(--color-fg-muted)}
+  .c5 .ent .amt{font-weight:800;font-size:15px}
+  .c5 .nav{background:#fff;border-top:1px solid var(--color-border)}
+  .c5 .nav a.on{color:var(--band);font-weight:700}
+  .c5 .fab{width:60px;height:60px;border-radius:50%;background:var(--band);color:#fff;box-shadow:0 6px 16px rgba(10,20,40,.22)}
+
+  /* ================= 6 · Bandung deco ================= */
+  .c6.t-light{--color-bg:oklch(0.94 0.022 85);--color-surface:oklch(0.97 0.015 85);--color-fg:oklch(0.25 0.035 175);--color-fg-muted:oklch(0.45 0.03 175);--green:oklch(0.36 0.06 180);--brass:oklch(0.66 0.10 80);--brass-ink:oklch(0.50 0.09 75);--color-income:oklch(0.43 0.08 170);--color-expense:oklch(0.47 0.15 33);--color-border:oklch(0.80 0.05 80);--status-fg:#111}
+  .c6 .app{font-family:"Jost",sans-serif}
+  .c6 .hd{padding:4px 20px 12px;text-align:center}
+  .c6 .brand{font:700 18px "Josefin Sans",sans-serif;letter-spacing:.32em;padding-left:.32em;color:var(--green)}
+  .c6 .lines{display:flex;align-items:center;gap:12px;justify-content:center}
+  .c6 .lines:before,.c6 .lines:after{content:"";flex:1;height:7px;background:linear-gradient(var(--brass) 0 1px,transparent 1px 3px,var(--brass) 3px 4px,transparent 4px 6px,var(--brass) 6px 7px)}
+  .c6 .sync{font-size:13px;color:var(--color-fg-muted);margin-top:4px}
+  .c6 .vault{position:relative;background:var(--green);color:oklch(0.95 0.02 85);padding:24px 22px 18px;clip-path:polygon(0 18px,10px 18px,10px 9px,20px 9px,20px 0,calc(100% - 20px) 0,calc(100% - 20px) 9px,calc(100% - 10px) 9px,calc(100% - 10px) 18px,100% 18px,100% 100%,0 100%);overflow:hidden}
+  .c6 .vault:before{content:"";position:absolute;left:50%;top:100%;width:640px;height:640px;transform:translate(-50%,-50%);background:repeating-conic-gradient(from -90deg,oklch(0.66 0.10 80 / .16) 0 4deg,transparent 4deg 12deg);border-radius:50%}
+  .c6 .vault:after{content:"";position:absolute;inset:26px 8px 8px;border:1px solid oklch(0.66 0.10 80 / .7);pointer-events:none}
+  .c6 .vault>*{position:relative}
+  .c6 .v-lbl{font-size:13px;letter-spacing:.08em;color:oklch(0.80 0.10 82);font-weight:500;text-align:center}
+  .c6 .v-row{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px}
+  .c6 .v-cur{font-size:14px;color:oklch(0.80 0.10 82);font-weight:500}
+  .c6 .v-num{font-size:32px;font-weight:500;font-variant-numeric:tabular-nums}
+  .c6 .v-row+.v-row .v-num{font-size:20px}
+  .c6 h3{font-size:15px;font-weight:600;margin:20px 2px 4px;display:flex;justify-content:space-between;color:var(--green)}
+  .c6 h3 a{font-weight:500;color:var(--brass-ink)}
+  .c6 .wl li,.c6 .el li{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--color-border);gap:10px}
+  .c6 .wl .n{font-size:16px;font-weight:500}
+  .c6 .wl .b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+  .c6 .wl li.neg .b{color:var(--color-expense)} .c6 .wl .w{font-size:12px;color:var(--color-expense);font-weight:600;display:block;text-align:right}
+  .c6 .el b{font-size:15px;font-weight:500;display:block}.c6 .el small{font-size:13px;color:var(--color-fg-muted)}.c6 .el .amt{font-weight:600;font-size:15px}
+  .c6 .nav{background:var(--green);border-top:3px double var(--brass)}
+  .c6 .nav a{color:oklch(0.85 0.03 120)} .c6 .nav a.on{color:oklch(0.80 0.10 82)}
+  .c6 .fab{width:64px;height:64px;border-radius:50%;background:var(--brass);color:var(--green);box-shadow:0 0 0 4px var(--color-bg),0 0 0 5px var(--brass),0 6px 16px rgba(40,30,0,.3)}
+</style>
+</head>
+<body>
+<div class="board-head">
+  <div>
+    <h1>Treasury: six candidates</h1>
+    <p>Home on a phone, light theme, same content in every cell. Two candidates per method: best designer, real-world reference, style roulette. The three marked "Built" have full directions with all four views in light and dark.</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="en" aria-pressed="true">English</button>
+    <button data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+  </div>
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+const I = TS.icon;
+const nav = (on='home', withIcons=true) => `<nav class="nav">${['home','wallets','history','summary','settings'].map(k=>`<a class="${k===on?'on':''}">${withIcons?I(k,22):''}<span>${TS.m().nav[k]}</span></a>`).join('')}</nav>`;
+const recent = () => TS.entries.slice(0,5);
+const negW = w => w.balance < 0;
+const meta = e => TS.entryMeta(e) + (e.transferId ? ` ⇄ ${TS.transferNote(e)}` : '');
+
+const R = {
+  c1(){ const m=TS.m(); return `<div class="app"><div class="hd"><span class="brand">${m.app}</span><span class="sync"><i></i>${m.sync.synced}</span></div>
+    <div class="scroll"><section class="readout"><div class="ro-label">${m.totals}</div>
+      ${TS.totals().map(t=>`<div class="ro-row"><span class="ro-cur">${TS.curLabel(t.currency)}</span><span class="ro-num">${TS.num(t.amount)}</span></div>`).join('')}</section>
+      <h3>${m.wallets}</h3><div class="tiles">${TS.wallets.map(w=>`<div class="tile ${negW(w)?'neg':''}"><span class="n">${w.name}</span><span><span class="b">${TS.fmt(w.balance,w.currency)}</span>${negW(w)?`<span class="w">${I('alert',13,2)}${m.belowZero}</span>`:''}</span></div>`).join('')}</div>
+      <h3>${m.recent}<span>${m.seeAll}</span></h3><ul class="rows">${recent().map(e=>`<li><span><b>${e.desc}</b><small>${meta(e)}, ${TS.time(e.at)}</small></span><span class="amt ${e.kind==='income'?'inc':'exp'}">${TS.entryAmount(e)}</span></li>`).join('')}</ul></div>
+    <div class="fab">${I('plus',28,2.25)}</div>${nav()}</div>`; },
+  c2(){ const m=TS.m(); return `<div class="app"><div class="hd"><span class="brand">${m.app}</span><span class="sync">${m.sync.synced}</span></div>
+    <div class="scroll"><section class="tot">${TS.totals().map(t=>`<div class="t-row"><span class="t-num">${TS.num(t.amount)}</span><span class="t-cur">${t.currency}</span></div>`).join('')}</section>
+      <h3>${m.wallets}</h3><ul class="tbl">${TS.wallets.map(w=>`<li class="${negW(w)?'neg':''}"><span>${w.name}${negW(w)?`<span class="flag">${m.belowZero}</span>`:''}</span><span class="b">${TS.fmt(w.balance,w.currency)}</span></li>`).join('')}</ul>
+      <h3>${m.recent}<a>${m.seeAll}</a></h3><ul class="tbl ent">${recent().map(e=>`<li><span class="t">${TS.time(e.at)}</span><span>${e.desc}<small>${meta(e)}</small></span><span class="amt ${e.kind==='income'?'inc':'exp'}">${TS.entryAmount(e)}</span></li>`).join('')}</ul></div>
+    <div class="fab">${I('plus',30,2.5)}</div>${nav('home',false)}</div>`; },
+  c3(){ const m=TS.m(); const tones=['oklch(0.93 0.05 150)','oklch(0.93 0.05 300)','oklch(0.93 0.05 40)','oklch(0.93 0.05 230)']; const ink=['oklch(0.42 0.1 150)','oklch(0.42 0.12 300)','oklch(0.45 0.12 40)','oklch(0.42 0.1 230)'];
+    const t=TS.totals(); return `<div class="app"><div class="hd"><span class="brand">${m.app}</span><span class="sync">${I('cloudCheck',16)}${m.sync.synced}</span></div>
+    <div class="scroll"><section class="card"><div class="lbl">${m.totals}</div><div class="big">${TS.fmt(t[0].amount,t[0].currency)}</div>
+      <svg class="spark" viewBox="0 0 350 70" height="70" preserveAspectRatio="none"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="oklch(0.55 0.17 255)" stop-opacity=".22"/><stop offset="1" stop-color="oklch(0.55 0.17 255)" stop-opacity="0"/></linearGradient></defs><path d="M0 40 L25 42 L50 38 L75 45 L100 47 L125 44 L150 30 L175 31 L200 33 L225 36 L250 22 L275 26 L300 28 L325 18 L350 24 V70 H0Z" fill="url(#g3)"/><path d="M0 40 L25 42 L50 38 L75 45 L100 47 L125 44 L150 30 L175 31 L200 33 L225 36 L250 22 L275 26 L300 28 L325 18 L350 24" fill="none" stroke="oklch(0.55 0.17 255)" stroke-width="2.25"/></svg>
+      <div style="display:flex;justify-content:space-between"><span class="lbl">USD</span><span class="sub">${TS.fmt(t[1].amount,t[1].currency)}</span></div></section>
+      <div class="wscroll">${TS.wallets.map((w,i)=>`<div class="wc ${negW(w)?'neg':''}"><div class="sq" style="background:${tones[i]};color:${ink[i]}">${w.name[0]}</div><div class="n">${w.name}</div><div class="b">${TS.fmt(w.balance,w.currency)}</div></div>`).join('')}</div>
+      <section class="card ent">${TS.groupByDay(recent()).map(g=>`<h4>${g.label}</h4><ul>${g.items.map(e=>`<li><span class="sq" style="background:${tones[TS.wallets.findIndex(w=>w.id===e.wallet)]};color:${ink[TS.wallets.findIndex(w=>w.id===e.wallet)]}">${e.transferId?I('transfer',18):(e.tags[0]||e.desc)[0].toUpperCase()}</span><span class="m"><b>${e.desc}</b><small>${meta(e)}</small></span><span class="amt ${e.kind==='income'?'inc':'exp'}">${TS.entryAmount(e)}</span></li>`).join('')}</ul>`).join('')}</section></div>
+    <div class="fab">${I('plus',28,2.25)}</div>${nav()}</div>`; },
+  c4(){ const m=TS.m(); return `<div class="app"><div class="scroll"><h1>${m.nav.home}<span>${I('cloudCheck',16)}${m.sync.synced}</span></h1>
+      <div class="tl">${TS.totals().map(t=>`<div><span>${t.currency}</span><span>${TS.fmt(t.amount,t.currency)}</span></div>`).join('')}</div>
+      <h3>${m.wallets}</h3><ul>${TS.wallets.map(w=>`<li class="${negW(w)?'neg':''}"><span class="dot">${I('wallets',14,2)}</span><span class="m"><b>${w.name}</b>${negW(w)?`<small style="color:var(--color-expense)">${m.belowZero}</small>`:''}</span><span class="amt">${TS.fmt(w.balance,w.currency)}</span></li>`).join('')}</ul>
+      <h3>${m.recent}<a>${m.seeAll}</a></h3><ul>${recent().slice(0,4).map(e=>`<li><span class="dot">${e.transferId?I('transfer',14,2):I(e.kind==='income'?'arrowDown':'arrowUp',14,2)}</span><span class="m"><b>${e.desc}</b><small>${meta(e)}</small></span><span class="amt ${e.kind==='income'?'inc':'exp'}">${TS.entryAmount(e)}</span></li>`).join('')}</ul></div>
+    <div class="fab">${I('plus',28,2.25)}</div>${nav()}</div>`; },
+  c5(){ const m=TS.m(); const t=TS.totals(); const av=['oklch(0.93 0.05 150)','oklch(0.92 0.05 305)','oklch(0.93 0.04 60)','oklch(0.93 0.01 250)'];
+    return `<div class="app"><div class="band"><div class="hd"><span class="brand">${m.app}</span><span class="sync">${m.sync.synced}</span></div>
+      <div class="tl">${m.totals} ${t[0].currency}</div><div class="big">${TS.fmt(t[0].amount,t[0].currency)}</div><span class="usd">${TS.fmt(t[1].amount,t[1].currency)}</span>
+      <div class="pills"><span>${m.add}</span><span>${m.transfer}</span><span>${m.nav.history}</span></div></div>
+      <div class="sheet"><h3>${m.wallets}</h3><div class="pots">${TS.wallets.map((w,i)=>`<div class="pot p${i} ${negW(w)?'neg':''}"><span class="n">${w.name}</span><span><span class="b">${TS.fmt(w.balance,w.currency)}</span>${negW(w)?`<span class="w"> ${m.belowZero}</span>`:''}</span></div>`).join('')}</div>
+      <div class="ent"><h3>${m.recent}<a>${m.seeAll}</a></h3><ul>${recent().slice(0,3).map(e=>{const i=TS.wallets.findIndex(w=>w.id===e.wallet);return `<li><span class="av" style="background:${av[i]}">${e.desc[0]}</span><span class="m"><b>${e.desc}</b><small>${meta(e)}</small></span><span class="amt ${e.kind==='income'?'inc':'exp'}">${TS.entryAmount(e)}</span></li>`}).join('')}</ul></div></div>
+    <div class="fab">${I('plus',28,2.25)}</div>${nav()}</div>`; },
+  c6(){ const m=TS.m(); return `<div class="app"><div class="hd"><div class="lines"><span class="brand">TREASURY</span></div><div class="sync">${m.sync.synced}</div></div>
+    <div class="scroll"><section class="vault"><div class="v-lbl">${m.totals}</div>${TS.totals().map(t=>`<div class="v-row"><span class="v-cur">${TS.curLabel(t.currency)}</span><span class="v-num">${TS.num(t.amount)}</span></div>`).join('')}</section>
+      <h3>${m.wallets}</h3><ul class="wl">${TS.wallets.map(w=>`<li class="${negW(w)?'neg':''}"><span class="n">${w.name}</span><span><span class="b">${TS.fmt(w.balance,w.currency)}</span>${negW(w)?`<span class="w">${m.belowZero}</span>`:''}</span></li>`).join('')}</ul>
+      <h3>${m.recent}<a>${m.seeAll}</a></h3><ul class="el">${recent().slice(0,4).map(e=>`<li><span><b>${e.desc}</b><small>${meta(e)}</small></span><span class="amt ${e.kind==='income'?'inc':'exp'}">${TS.entryAmount(e)}</span></li>`).join('')}</ul></div>
+    <div class="fab">${I('plus',28,2.25)}</div>${nav()}</div>`; },
+};
+
+const CELLS = [
+  {k:'c1', name:'Rechner', method:'Best designer: Dieter Rams and Dietrich Lubs', why:'Function-coded colour, round keys, a recessed readout. The keypad becomes the hero of Add entry.', built:'A'},
+  {k:'c2', name:'Grotesk ledger', method:'Best designer: Experimental Jetset', why:'Numbers as the headline, ruled tables instead of cards, red ink only for money going out.', built:'B'},
+  {k:'c3', name:'Copilot reading', method:'Real-world: Copilot Money, ADA 2024 finalist', why:'Pale cool backdrop, white cards, a balance line as the lead card, tinted square icons.'},
+  {k:'c4', name:'Things reading', method:'Real-world: Things 3, Apple Design Award', why:'White paper, one blue for actions, indented hairlines, a floating round plus. The quiet control.'},
+  {k:'c5', name:'Rupiah notes', method:'Roulette: App #4, Friendly Fintech', why:'A banknote-blue band with a big total, a drawer of wallet pots in the colours of the Rupiah notes.'},
+  {k:'c6', name:'Bandung deco', method:'Roulette: East #4 deco calendar, localized', why:'Peacock green and brass, a stepped vault panel and one sunburst, after Bandung’s 1930s savings-bank deco.', built:'C'},
+];
+function draw(){
+  document.getElementById('grid').innerHTML = CELLS.map((c,i)=>`<div class="cell">
+    <div class="meta"><div><h2>${i+1}. ${c.name}</h2><div class="method">${c.method}</div></div>${c.built?`<span class="pick">Built as ${c.built}</span>`:`<span class="alt">Alternate</span>`}</div>
+    <div class="shrink"><div>${TS.phoneFrame(R[c.k](), c.k+' t-light')}</div></div>
+    <p class="why">${c.why}</p></div>`).join('');
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{TS.lang=b.dataset.lang;document.querySelectorAll('.lang button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();});
+const st=document.createElement('style');st.textContent=TS.frameCSS;document.head.appendChild(st);
+draw();
+</script>
+</body>
+</html>

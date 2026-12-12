@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury, direction A: Rechner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../../shared/treasury-sample.js"></script>
+<style id="ra-style">
+/* =====================================================================
+   Direction A, "Rechner" (after Rams and Lubs, Braun pocket calculators)
+   Colour marks function only: one mustard key commits (Save, +).
+   Scope class: .ra   Themes: .ra.t-light / .ra.t-dark
+
+   Role            Variable            Light                       Dark
+   --------------  ------------------  --------------------------  ---------------------------
+   Body            --color-bg          oklch(0.925 0.006 85)       oklch(0.255 0.006 70)
+   Plate           --color-surface     oklch(0.965 0.004 85)       oklch(0.30 0.007 70)
+   Ink             --color-fg          oklch(0.22 0.008 70)        oklch(0.935 0.008 85)
+   Muted ink       --color-fg-muted    oklch(0.44 0.01 70)         oklch(0.76 0.012 80)
+   Commit key      --color-accent      oklch(0.80 0.14 86)         oklch(0.79 0.14 86)
+   Income ink      --color-income      oklch(0.45 0.09 150)        oklch(0.79 0.08 152)
+   Expense ink     --color-expense     oklch(0.48 0.14 32)         oklch(0.76 0.10 36)
+   Hairline        --color-border      oklch(0.85 0.008 85)        oklch(0.36 0.006 70)
+   Focus ring      --color-focus       oklch(0.30 0.012 70)        oklch(0.92 0.03 85)
+   Readout window  --readout           oklch(0.86 0.014 95)        oklch(0.165 0.008 70)
+   Readout digits  --readout-fg        oklch(0.21 0.01 90)         oklch(0.91 0.04 86)
+   Readout label   --readout-muted     oklch(0.42 0.012 85)        oklch(0.74 0.02 80)
+   Digit key       --key               oklch(0.955 0.004 85)       oklch(0.37 0.006 70)
+   Function key    --keyfn             oklch(0.845 0.007 80)       oklch(0.30 0.006 70)
+   Recessed slot   --slot              oklch(0.885 0.007 85)       oklch(0.205 0.006 70)
+   Raised panel    --panel             oklch(0.95 0.005 85)        oklch(0.315 0.007 70)
+   Status bar      --status-fg         oklch(0.2 0.008 70)         oklch(0.93 0.008 85)
+   Home indicator  --home-ind          oklch(0.2 0.008 70 / .4)    oklch(0.93 0.008 85 / .5)
+   ===================================================================== */
+
+.ra.t-light{
+  --color-bg:oklch(0.925 0.006 85);
+  --color-surface:oklch(0.965 0.004 85);
+  --color-fg:oklch(0.22 0.008 70);
+  --color-fg-muted:oklch(0.44 0.01 70);
+  --color-accent:oklch(0.80 0.14 86);
+  --color-income:oklch(0.45 0.09 150);
+  --color-expense:oklch(0.48 0.14 32);
+  --color-border:oklch(0.85 0.008 85);
+  --color-focus:oklch(0.30 0.012 70);
+  --accent-hi:oklch(0.88 0.11 92);
+  --accent-lo:oklch(0.75 0.14 80);
+  --accent-edge:oklch(0.60 0.12 72);
+  --accent-fg:oklch(0.22 0.02 70);
+  --readout:oklch(0.86 0.014 95);
+  --readout-fg:oklch(0.21 0.01 90);
+  --readout-muted:oklch(0.42 0.012 85);
+  --readout-inc:oklch(0.40 0.09 150);
+  --readout-exp:oklch(0.43 0.14 32);
+  --readout-shadow:inset 0 2px 5px oklch(0.3 0.02 70 / .24),inset 0 -1px 0 oklch(1 0 0 / .5),0 1px 0 oklch(1 0 0 / .75);
+  --key-hi:oklch(0.99 0.002 85);
+  --key:oklch(0.955 0.004 85);
+  --key-lo:oklch(0.915 0.006 85);
+  --key-edge:oklch(0.79 0.009 80);
+  --keyfn-hi:oklch(0.885 0.006 80);
+  --keyfn:oklch(0.845 0.007 80);
+  --keyfn-lo:oklch(0.805 0.008 80);
+  --keyfn-edge:oklch(0.68 0.01 75);
+  --key-shine:oklch(1 0 0 / .9);
+  --key-shade:oklch(0.3 0.02 70 / .08);
+  --drop:oklch(0.3 0.02 70 / .2);
+  --grip:oklch(0.62 0.01 80);
+  --slot:oklch(0.885 0.007 85);
+  --slot-shadow:inset 0 1.5px 3px oklch(0.3 0.02 70 / .2),0 1px 0 oklch(1 0 0 / .7);
+  --panel:oklch(0.95 0.005 85);
+  --plate-shadow:inset 0 1px 0 oklch(1 0 0 / .85),0 1px 2px oklch(0.3 0.02 70 / .16),0 0 0 1px oklch(0.3 0.02 70 / .04);
+  --ink-edge:oklch(0.1 0.005 70);
+  --scrim:oklch(0.25 0.01 70 / .34);
+  --leader:oklch(0.44 0.01 70 / .8);
+  --status-fg:oklch(0.2 0.008 70);
+  --home-ind:oklch(0.2 0.008 70 / .4);
+}
+.ra.t-dark{
+  --color-bg:oklch(0.255 0.006 70);
+  --color-surface:oklch(0.30 0.007 70);
+  --color-fg:oklch(0.935 0.008 85);
+  --color-fg-muted:oklch(0.76 0.012 80);
+  --color-accent:oklch(0.79 0.14 86);
+  --color-income:oklch(0.79 0.08 152);
+  --color-expense:oklch(0.76 0.10 36);
+  --color-border:oklch(0.36 0.006 70);
+  --color-focus:oklch(0.92 0.03 85);
+  --accent-hi:oklch(0.86 0.11 92);
+  --accent-lo:oklch(0.72 0.14 80);
+  --accent-edge:oklch(0.50 0.10 70);
+  --accent-fg:oklch(0.2 0.02 70);
+  --readout:oklch(0.165 0.008 70);
+  --readout-fg:oklch(0.91 0.04 86);
+  --readout-muted:oklch(0.74 0.02 80);
+  --readout-inc:oklch(0.79 0.08 152);
+  --readout-exp:oklch(0.76 0.10 36);
+  --readout-shadow:inset 0 2px 8px oklch(0 0 0 / .75),inset 0 -1px 0 oklch(1 0 0 / .05),0 1px 0 oklch(1 0 0 / .07);
+  --key-hi:oklch(0.43 0.006 70);
+  --key:oklch(0.37 0.006 70);
+  --key-lo:oklch(0.33 0.006 70);
+  --key-edge:oklch(0.18 0.005 70);
+  --keyfn-hi:oklch(0.335 0.006 70);
+  --keyfn:oklch(0.30 0.006 70);
+  --keyfn-lo:oklch(0.27 0.006 70);
+  --keyfn-edge:oklch(0.16 0.005 70);
+  --key-shine:oklch(1 0 0 / .13);
+  --key-shade:oklch(0 0 0 / .25);
+  --drop:oklch(0 0 0 / .5);
+  --grip:oklch(0.22 0.005 70);
+  --slot:oklch(0.205 0.006 70);
+  --slot-shadow:inset 0 1.5px 4px oklch(0 0 0 / .6),0 1px 0 oklch(1 0 0 / .06);
+  --panel:oklch(0.315 0.007 70);
+  --plate-shadow:inset 0 1px 0 oklch(1 0 0 / .07),0 1px 2px oklch(0 0 0 / .45),0 0 0 1px oklch(0 0 0 / .12);
+  --ink-edge:oklch(0.6 0.008 80);
+  --scrim:oklch(0.08 0.005 70 / .58);
+  --leader:oklch(0.76 0.012 80 / .8);
+  --status-fg:oklch(0.93 0.008 85);
+  --home-ind:oklch(0.93 0.008 85 / .5);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:oklch(0.925 0.006 85)}
+body{font-family:"Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;min-width:2400px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:inherit}
+ul{list-style:none}
+.ra :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.ra .ic{flex:none}
+
+/* ---------- App shell ---------- */
+.ra .app{position:absolute;inset:0;padding-top:54px;display:flex;flex-direction:column;background:var(--color-bg);color:var(--color-fg);font-size:15px;line-height:1.35}
+.ra .hd{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 20px;flex:none}
+.ra .brand{font-weight:700;font-size:18px;letter-spacing:.005em}
+.ra .hd .title{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.ra .sync{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--color-fg-muted);white-space:nowrap}
+.ra .sync i{width:8px;height:8px;border-radius:50%;background:var(--color-income);display:block;box-shadow:inset 0 0 0 1px oklch(0 0 0 / .12)}
+.ra .scroll{flex:1;overflow:hidden;padding-bottom:120px}
+
+/* ---------- Readout window ---------- */
+.ra .readout{background:var(--readout);color:var(--readout-fg);border-radius:16px;box-shadow:var(--readout-shadow)}
+.ra .ro-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:500;color:var(--readout-muted)}
+.ra .ro-totals{margin:2px 16px 0;padding:12px 18px 12px}
+.ra .ro-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ra .ro-label .hint{font-size:14px}
+.ra .ro-cur{font-size:14px;font-weight:600;color:var(--readout-muted)}
+.ra .ro-num{font-size:36px;font-weight:500;letter-spacing:-.015em;line-height:1.2;white-space:nowrap}
+.ra .ro-row.sm .ro-num{font-size:22px}
+
+/* ---------- Sections, tiles, rows ---------- */
+.ra .sec{display:flex;justify-content:space-between;align-items:center;margin:14px 20px 4px;min-height:32px}
+.ra .sec h3{font-size:14px;font-weight:600;color:var(--color-fg-muted)}
+.ra .link{font-size:14px;font-weight:600;color:var(--color-fg);min-height:44px;padding:0 2px;display:flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--color-border)}
+.ra .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.ra .tile{background:var(--color-surface);border-radius:14px;padding:12px 14px 11px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;box-shadow:var(--plate-shadow);text-align:left}
+.ra .tile .n{font-size:14px;font-weight:600}
+.ra .tile .b{display:block;font-size:17px;font-weight:600;white-space:nowrap}
+.ra .tile.neg .b{color:var(--color-expense)}
+.ra .tile .w{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--color-expense);margin-top:1px}
+.ra .rows{padding:0 20px}
+.ra .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:8px 0;border-bottom:1px solid var(--color-border);width:100%;text-align:left}
+.ra .row .d{min-width:0;flex:1}
+.ra .row b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ra .meta{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--color-fg-muted);white-space:nowrap;margin-top:2px;overflow:hidden}
+.ra .meta .xf{display:inline-flex;align-items:center;gap:3px}
+.ra .meta .tg{border:1px solid var(--color-border);border-radius:6px;padding:0 5px;line-height:17px;font-size:12px}
+.ra .amt{font-size:15px;font-weight:600;white-space:nowrap}
+.ra .amt.inc{color:var(--color-income)}
+.ra .amt.exp{color:var(--color-expense)}
+
+/* ---------- Keys ---------- */
+.ra .key{background-color:var(--key);background-image:linear-gradient(180deg,var(--key-hi),var(--key) 55%,var(--key-lo));box-shadow:inset 0 1px 0 var(--key-shine),inset 0 -2px 3px var(--key-shade),0 1.5px 0 var(--key-edge),0 3px 7px var(--drop);color:var(--color-fg)}
+.ra .key:active{transform:translateY(1.5px);box-shadow:inset 0 1px 0 var(--key-shine),0 0 0 var(--key-edge),0 1px 2px var(--drop)}
+.ra .k{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:500;color:var(--color-fg);line-height:1;
+  background-color:var(--key);background-image:radial-gradient(circle at 50% 28%,var(--key-hi) 0%,var(--key) 58%,var(--key-lo) 100%);
+  box-shadow:inset 0 1.5px 0 var(--key-shine),inset 0 -3px 5px var(--key-shade),0 2px 0 var(--key-edge),0 4px 9px var(--drop)}
+.ra .k:active{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--key-shine),inset 0 -1px 2px var(--key-shade),0 0 0 var(--key-edge),0 1px 3px var(--drop)}
+.ra .k.fn{background-color:var(--keyfn);background-image:radial-gradient(circle at 50% 28%,var(--keyfn-hi) 0%,var(--keyfn) 58%,var(--keyfn-lo) 100%);box-shadow:inset 0 1.5px 0 var(--key-shine),inset 0 -3px 5px var(--key-shade),0 2px 0 var(--keyfn-edge),0 4px 9px var(--drop)}
+.ra .k.k3{font-size:22px;letter-spacing:.02em}
+.ra .k.dec{font-size:38px;font-weight:600;padding-bottom:10px}
+.ra .commit{background-color:var(--color-accent);color:var(--accent-fg);
+  background-image:radial-gradient(90% 60px at 50% 10px,var(--accent-hi),transparent),linear-gradient(180deg,var(--color-accent) 40%,var(--accent-lo));
+  box-shadow:inset 0 1.5px 0 oklch(1 0 0 / .55),inset 0 -3px 6px oklch(0.45 0.1 70 / .25),0 3px 0 var(--accent-edge),0 6px 12px var(--drop)}
+.ra .commit:active{transform:translateY(2px);box-shadow:inset 0 1px 0 oklch(1 0 0 / .5),0 1px 0 var(--accent-edge),0 2px 4px var(--drop)}
+.ra .k.save{width:100%;height:100%;border-radius:40px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.ra .k.save b{font-size:17px;font-weight:700;letter-spacing:.01em}
+
+/* ---------- Slide switch (Braun manner) ---------- */
+.ra .slide{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);height:44px;border-radius:14px;background:var(--slot);box-shadow:var(--slot-shadow);flex:none}
+.ra .slide .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n));transform:translateX(calc(100% * var(--i)));border-radius:10px;
+  background-color:var(--key);background-image:linear-gradient(180deg,var(--key-hi),var(--key) 55%,var(--key-lo));
+  box-shadow:inset 0 1px 0 var(--key-shine),0 1.5px 0 var(--key-edge),0 2px 6px var(--drop)}
+.ra .slide .thumb::before,.ra .slide .thumb::after{content:"";position:absolute;top:50%;width:4px;height:14px;margin-top:-7px;background:repeating-linear-gradient(90deg,var(--grip) 0 1px,transparent 1px 2.5px)}
+.ra .slide .thumb::before{left:5px}
+.ra .slide .thumb::after{right:5px}
+.ra .slide.n4 .thumb::before,.ra .slide.n4 .thumb::after{display:none}
+.ra .slide button{position:relative;z-index:1;font-size:14px;font-weight:600;color:var(--color-fg-muted);white-space:nowrap;text-align:center;padding:0 4px}
+.ra .slide button.on{color:var(--color-fg)}
+.ra .slide.n4 button{font-size:13px}
+
+/* ---------- Option keys (toggle) ---------- */
+.ra .opts{display:flex;gap:6px;flex:1;min-width:0;align-items:center}
+.ra .opts.wrap{flex-wrap:wrap}
+.ra .opt{position:relative;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;white-space:nowrap;color:var(--color-fg);
+  background-color:var(--key);background-image:linear-gradient(180deg,var(--key-hi),var(--key) 55%,var(--key-lo));box-shadow:inset 0 1px 0 var(--key-shine),0 1.5px 0 var(--key-edge),0 2px 4px var(--drop)}
+.ra .opt::after{content:"";position:absolute;inset:-5px -3px}
+.ra .opt.on{background-color:var(--color-fg);background-image:none;color:var(--color-bg);font-weight:600;box-shadow:inset 0 1px 2px oklch(0 0 0 / .35),0 0.5px 0 var(--ink-edge)}
+.ra .opt.na{background:none;box-shadow:none;border:1.5px dashed var(--color-border);color:var(--color-fg-muted);cursor:not-allowed}
+.ra .sheet .opt{height:40px;padding:0 13px;border-radius:12px}
+.ra .sheet .opt::after{inset:-2px -3px}
+
+/* ---------- Add entry (the calculator) ---------- */
+.ra .add-top{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 10px;flex:none}
+.ra .add-top h1{font-size:17px;font-weight:700}
+.ra .kx{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.ra .spacer{width:44px}
+.ra .ro-entry{margin:2px 16px 0;height:86px;padding:10px 16px 10px;display:flex;flex-direction:column;justify-content:space-between;flex:none}
+.ra .ro-amt{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:500;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.ra .ro-amt .sg{font-weight:500;margin-right:2px}
+.ra .sg.exp{color:var(--readout-exp)} .ra .sg.inc{color:var(--readout-inc)} .ra .sg.xf{color:var(--readout-muted);display:flex}
+.ra .caret{display:block;width:2px;height:.82em;background:var(--readout-fg);opacity:.75;margin-left:3px}
+.ra .add .slide{margin:8px 16px 0}
+.ra .fields{margin:6px 16px 0;border-top:1px solid var(--color-border)}
+.ra .frow{display:flex;align-items:center;gap:6px;min-height:44px;border-bottom:1px solid var(--color-border)}
+.ra .lab{width:58px;flex:none;font-size:13px;font-weight:500;color:var(--color-fg-muted)}
+.ra .fval{display:flex;align-items:center;gap:8px;flex:1;min-height:44px;font-size:15px;text-align:left}
+.ra .fval b{font-weight:600}
+.ra .fval .cur{font-size:13px;color:var(--color-fg-muted);font-weight:500}
+.ra .fval .ic{margin-left:auto;color:var(--color-fg-muted)}
+.ra .now{flex:1;font-size:15px;font-weight:600}
+.ra .chg{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:600;padding:0 2px 0 8px}
+.ra .chg .ic{color:var(--color-fg-muted)}
+.ra .desc{position:absolute;left:16px;right:16px;bottom:358px;height:54px;border-radius:14px;background:var(--slot);box-shadow:var(--slot-shadow);padding:7px 14px 0;display:block;cursor:text}
+.ra .desc .dl{display:block;font-size:12.5px;font-weight:500;color:var(--color-fg-muted);line-height:16px}
+.ra .desc input{display:block;width:100%;border:0;background:none;outline:0;font-size:16px;font-weight:600;line-height:24px;color:var(--color-fg);padding:0}
+.ra input::placeholder{color:var(--color-fg-muted);opacity:1;font-weight:500}
+.ra .keypad{position:absolute;left:16px;right:16px;bottom:36px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,68px);gap:10px 12px;justify-items:center}
+.ra .keypad .save{grid-column:4;grid-row:2 / 5}
+
+/* ---------- Home FAB and bottom nav ---------- */
+.ra .fab{position:absolute;right:18px;bottom:106px;z-index:50;width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.ra .nav{position:absolute;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 34px;background:var(--color-bg);border-top:1px solid var(--color-border)}
+.ra .nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:12px;font-weight:500;color:var(--color-fg-muted);text-align:center}
+.ra .nav button.on{color:var(--color-fg);font-weight:700}
+.ra .nav button.on::before{content:"";position:absolute;top:-7px;width:22px;height:3px;border-radius:0 0 3px 3px;background:var(--color-fg)}
+
+/* ---------- History ---------- */
+.ra .hbar{display:flex;gap:8px;margin:2px 16px 0;flex:none}
+.ra .search{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;border-radius:12px;background:var(--slot);box-shadow:var(--slot-shadow);color:var(--color-fg-muted)}
+.ra .search input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:14.5px;color:var(--color-fg)}
+.ra .fbtn{display:flex;align-items:center;gap:5px;height:44px;padding:0 8px 0 10px;border-radius:12px;font-size:14px;font-weight:600;flex:none}
+.ra .badge{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--color-fg);color:var(--color-bg);font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.ra .achips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 16px 0;flex:none}
+.ra .achip{position:relative;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 7px 0 11px;border-radius:10px;font-size:14px;font-weight:600;background:var(--color-fg);color:var(--color-bg)}
+.ra .achip::after{content:"";position:absolute;inset:-5px -3px}
+.ra .hlist{flex:1;overflow:hidden}
+.ra .hlist h4{font-size:13px;font-weight:600;color:var(--color-fg-muted);margin:14px 20px 0}
+.ra .scrim{position:absolute;inset:0;z-index:60;background:var(--scrim)}
+.ra .sheet{position:absolute;left:0;right:0;bottom:0;z-index:70;background:var(--panel);border-radius:28px 28px 0 0;padding:8px 16px 36px;box-shadow:inset 0 1px 0 var(--key-shine),0 -1px 0 oklch(0 0 0 / .06),0 -12px 32px var(--drop)}
+.ra .grab{width:40px;height:5px;border-radius:3px;background:var(--color-border);margin:0 auto 2px;box-shadow:inset 0 1px 1px oklch(0 0 0 / .15)}
+.ra .sh-hd{display:flex;align-items:center;gap:10px;min-height:44px}
+.ra .sh-hd h2{font-size:19px;font-weight:700;flex:1}
+.ra .sh-hd .kx{width:40px;height:40px}
+.ra .grp{margin-top:10px}
+.ra .grp h3{font-size:13px;font-weight:600;color:var(--color-fg-muted);margin:0 2px 6px}
+.ra .opts.wrap{gap:6px}
+.ra .primary{display:flex;align-items:center;justify-content:center;width:100%;height:52px;margin-top:16px;border-radius:16px;font-size:16px;font-weight:700;background:var(--color-fg);color:var(--color-bg);box-shadow:inset 0 1px 0 oklch(1 0 0 / .12),0 2px 0 var(--ink-edge),0 4px 10px var(--drop)}
+.ra .primary:active{transform:translateY(1.5px)}
+
+/* ---------- Not-designed note ---------- */
+.ra .nd{margin:8px 16px;padding:18px;font-size:15px;line-height:1.45}
+.ra .nd p{color:var(--readout-fg)}
+
+/* ---------- Tablet ---------- */
+.ra .tab{position:absolute;inset:0;padding-top:28px;display:grid;grid-template-columns:216px 1fr 384px;background:var(--color-bg);color:var(--color-fg);font-size:15px;line-height:1.35}
+.ra .side{display:flex;flex-direction:column;padding:14px 12px 16px;border-right:1px solid var(--color-border);min-height:0}
+.ra .side .brand{font-size:20px;padding:6px 10px 16px}
+.ra .snav{display:flex;flex-direction:column;gap:4px}
+.ra .snav button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:500;color:var(--color-fg-muted)}
+.ra .snav button.on{color:var(--color-fg);font-weight:700;background:var(--color-surface);box-shadow:var(--plate-shadow)}
+.ra .addbtn{margin:18px 2px 0;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700}
+.ra .sfoot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid var(--color-border)}
+.ra .mainp{min-width:0;overflow:hidden;padding:14px 20px 0}
+.ra .mh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 2px 8px}
+.ra .mh h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.ra .mh span{font-size:14px;color:var(--color-fg-muted)}
+.ra .mainp .ro-totals{margin:0;padding:12px 18px 10px}
+.ra .mainp .ro-num{font-size:34px}
+.ra .mainp .ro-row.sm .ro-num{font-size:22px}
+.ra .mainp .sec{margin:8px 2px 0;min-height:32px}
+.ra .mainp .tiles{padding:0;gap:8px}
+.ra .mainp .tile{min-height:60px;padding:9px 12px;gap:2px}
+.ra .mainp .rows{padding:0}
+.ra .mainp .row{min-height:52px;padding:6px 10px;border-radius:12px;border-bottom:0;position:relative}
+.ra .mainp li+li .row::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:var(--color-border)}
+.ra .mainp .row.sel{background:var(--slot);box-shadow:var(--slot-shadow)}
+.ra .mainp .row.sel::before,.ra .mainp li:has(.row.sel)+li .row::before{display:none}
+.ra .detail{background:var(--panel);border-left:1px solid var(--color-border);padding:14px 22px 18px;display:flex;flex-direction:column;min-height:0;box-shadow:inset 1px 0 0 var(--key-shine)}
+.ra .dt-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.ra .dt-hd h2{font-size:20px;font-weight:700}
+.ra .dt-hd .kx{width:40px;height:40px}
+.ra .detail .ro-entry{margin:10px 0 0;height:112px;padding:12px 18px 14px}
+.ra .detail .slide{margin-top:14px}
+.ra .dfield{padding:12px 0;border-bottom:1px solid var(--color-border)}
+.ra .dfield:first-child{padding-top:14px}
+.ra .dl{display:block;font-size:13px;font-weight:500;color:var(--color-fg-muted);margin-bottom:5px}
+.ra .dinput{display:flex;align-items:center;height:44px;border-radius:12px;background:var(--slot);box-shadow:var(--slot-shadow);padding:0 12px}
+.ra .dinput input{width:100%;border:0;background:none;outline:0;font-size:16px;font-weight:600}
+.ra .dfield .fval{min-height:36px}
+.ra .dv{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;font-weight:600}
+.ra .dv .t{color:var(--color-fg-muted);font-weight:500}
+.ra .dv .chg{margin-left:auto}
+.ra .dt-actions{display:flex;gap:12px;margin-top:auto;padding-top:16px}
+.ra .del{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 18px;border-radius:26px;font-size:15px;font-weight:600;color:var(--color-expense)}
+.ra .dsave{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;font-size:16px;font-weight:700}
+.ra .xfrow{display:flex;gap:10px}
+.ra .xfrow>div{flex:1;min-width:0}
+
+/* ===================== Board ===================== */
+.board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;padding:84px 120px 24px;background:var(--color-bg);color:var(--color-fg)}
+.board-head h1{font-size:76px;font-weight:700;letter-spacing:-.025em;line-height:1}
+.board-head .dir{font-size:32px;font-weight:500;letter-spacing:-.01em;margin-top:14px;line-height:1.2}
+.board-head .pos{font-size:21px;line-height:1.45;color:var(--color-fg-muted);margin-top:12px;max-width:1300px}
+.langsw{width:420px}
+.ra .slide.big{height:54px;border-radius:16px}
+.ra .slide.big .thumb{border-radius:12px}
+.ra .slide.big button{font-size:16px}
+.band{position:relative;width:2400px;height:2090px;background:var(--color-bg);color:var(--color-fg)}
+.band-t{position:absolute;left:120px;top:64px;width:760px}
+.band-t h2{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.band-t p{font-size:18px;line-height:1.45;color:var(--color-fg-muted);margin-top:8px}
+.slot{position:absolute;z-index:1}
+.slot figcaption{font-size:16px;font-weight:500;color:var(--color-fg-muted);margin:16px 4px 0;max-width:410px}
+.slot-tab figcaption{max-width:none}
+.leader{position:absolute;left:0;top:0;pointer-events:none;z-index:5;overflow:visible}
+.callout{position:absolute;z-index:2;width:410px}
+.loupe{position:relative;width:410px;height:552px;border-radius:30px;background:var(--color-bg);box-shadow:0 0 0 1.5px var(--leader),inset 0 0 0 8px var(--color-bg);overflow:hidden}
+.loupe-in{position:absolute;left:0;top:0;width:186px;height:251px;transform:scale(2.2);transform-origin:0 0;padding:10.5px 10px;display:grid;grid-template-columns:68px 80px;grid-template-rows:repeat(3,68px);gap:10px 18px}
+.loupe-in .k:active,.loupe-in .k.save:active{transform:none}
+.loupe-in .save{grid-column:2;grid-row:1 / 4}
+.callout .cl-scale{display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:var(--color-fg-muted);margin:16px 4px 6px}
+.callout p{font-size:19px;line-height:1.45;font-weight:500;margin:0 4px}
+.tokens{position:absolute;left:120px;top:330px;width:300px;z-index:1}
+.tokens h3{font-size:16px;font-weight:700;margin-bottom:10px}
+.tokens li{display:grid;grid-template-columns:30px 1fr auto;column-gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--color-border);padding:7px 0}
+.tokens li:last-child{border-bottom:1px solid var(--color-border)}
+.tokens .sw{grid-row:1 / 3;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 1px 0 oklch(1 0 0 / .35),inset 0 -2px 3px oklch(0 0 0 / .15),0 0 0 1px oklch(0 0 0 / .12),0 2px 3px var(--drop)}
+.tokens .r{font-size:15px;font-weight:600}
+.tokens .n{font-size:13px;color:var(--color-fg-muted);text-align:right}
+.tokens .v{grid-column:2 / 4;font-size:14px;color:var(--color-fg-muted)}
+.contrast{position:absolute;left:120px;top:900px;width:300px;z-index:1}
+.contrast h3{font-size:16px;font-weight:700;margin-bottom:10px}
+.contrast li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;column-gap:10px;min-height:40px;border-top:1px solid var(--color-border);font-size:14px}
+.contrast li:last-child{border-bottom:1px solid var(--color-border)}
+.contrast .cs{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:700;box-shadow:0 0 0 1px oklch(0 0 0 / .1)}
+.contrast b{font-weight:600}
+.notes{position:absolute;left:120px;width:700px;z-index:1}
+.notes h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.notes p{font-size:17px;line-height:1.5;color:var(--color-fg-muted)}
+.notes p+p{margin-top:10px}
+</style>
+</head>
+<body>
+<header class="board-head ra t-light">
+  <div>
+    <h1>Treasury</h1>
+    <h2 class="dir">A · Rechner</h2>
+    <p class="pos" data-b="pos"></p>
+  </div>
+  <div class="langsw" id="langsw"></div>
+</header>
+<section class="band ra t-light" id="band-light"></section>
+<section class="band ra t-dark" id="band-dark"></section>
+
+<script>
+(function () {
+  const I = TS.icon, E = TS.esc;
+  const st = document.createElement('style'); st.textContent = TS.frameCSS; document.head.prepend(st);
+  if (new URLSearchParams(location.search).get('lang') === 'id') { TS.lang = 'id'; document.documentElement.lang = 'id'; }
+
+  /* ---------- Board copy ---------- */
+  const B = {
+    en: {
+      pos: 'A pocket calculator for cash flow: every key is warm grey except the one that commits.',
+      lightT: 'Light: the warm grey body', lightP: 'A pale readout window with ink digits. Income and expense are quiet inks, not signals.',
+      darkT: 'Dark: the charcoal body', darkP: 'Dark grey keys, a deep readout with warm light digits. Mustard still marks only the commit key.',
+      capHome: 'Home: one total per currency in the readout', capAdd: 'Add entry: the calculator, one-handed', capHist: 'History with the filter sheet open', capTab: 'Tablet: list and detail, Belanja pasar selected',
+      detail: 'Keypad detail', scale: '2.2×',
+      why: 'Only the key that commits carries colour, so the thumb finds Save without looking.',
+      tokens: 'Tokens', roles: ['Body', 'Plate', 'Readout', 'Key', 'Ink', 'Muted ink', 'Income', 'Expense', 'Commit'],
+      tryT: 'Every device works', tryP: 'Switch Expense, Income and Transfer, type on the keypad, toggle tags, open and close the filters, and pick rows on the tablet. Transfer swaps the wallet row for From and To; Dollar savings stays unavailable next to an IDR wallet.',
+      langLabel: 'Language',
+      cT: 'Contrast, measured from the tokens',
+      cRows: ['Muted ink on body', 'Muted ink on panel', 'Muted ink in a slot', 'Readout label', 'Readout digits', 'Expense ink on plate', 'Income ink on body', 'Ink on the commit key'],
+      darkNoteT: 'Designed, not inverted',
+      darkNoteP: 'Keys stay one step lighter than the charcoal body and the readout one step deeper, so depth reads the same way in both themes. Income and expense inks are lifted, not saturated.',
+    },
+    id: {
+      pos: 'Kalkulator saku untuk arus kas: semua tombol abu-abu hangat, kecuali yang menyimpan.',
+      lightT: 'Terang: bodi abu-abu hangat', lightP: 'Layar baca pucat dengan angka bertinta. Pemasukan dan pengeluaran tinta yang tenang, bukan sinyal.',
+      darkT: 'Gelap: bodi arang', darkP: 'Tombol abu-abu gelap, layar baca dalam dengan angka terang yang hangat. Mustard tetap hanya untuk tombol simpan.',
+      capHome: 'Beranda: satu total per mata uang di layar baca', capAdd: 'Tambah entri: kalkulator untuk satu tangan', capHist: 'Riwayat dengan lembar filter terbuka', capTab: 'Tablet: daftar dan detail, Belanja pasar dipilih',
+      detail: 'Detail papan tombol', scale: '2,2×',
+      why: 'Hanya tombol yang menyimpan yang berwarna, jadi jempol menemukan Simpan tanpa melihat.',
+      tokens: 'Token', roles: ['Bodi', 'Pelat', 'Layar baca', 'Tombol', 'Tinta', 'Tinta redup', 'Pemasukan', 'Pengeluaran', 'Simpan'],
+      tryT: 'Setiap perangkat berfungsi', tryP: 'Ganti Pengeluaran, Pemasukan dan Transfer, ketik di papan tombol, pilih tag, buka dan tutup filter, dan pilih baris di tablet. Transfer mengganti baris dompet dengan Dari dan Ke; Dollar savings tidak tersedia di samping dompet IDR.',
+      langLabel: 'Bahasa',
+      cT: 'Kontras, diukur dari token',
+      cRows: ['Tinta redup di bodi', 'Tinta redup di panel', 'Tinta redup di slot', 'Label layar baca', 'Angka layar baca', 'Tinta pengeluaran di pelat', 'Tinta pemasukan di bodi', 'Tinta di tombol simpan'],
+      darkNoteT: 'Dirancang, bukan dibalik',
+      darkNoteP: 'Tombol tetap selangkah lebih terang dari bodi arang dan layar baca selangkah lebih dalam, jadi kedalaman terbaca sama di kedua tema. Tinta pemasukan dan pengeluaran dinaikkan terangnya, bukan saturasinya.',
+    },
+  };
+  const bm = () => B[TS.lang];
+
+  /* ---------- Shared pieces ---------- */
+  const NAV = ['home', 'wallets', 'history', 'summary', 'settings'];
+  const RANGES = ['thisMonth', 'lastMonth', 'last30', 'custom'];
+  const nextW = (id, list = TS.wallets) => { const i = list.findIndex((w) => w.id === id); return list[(i + 1) % list.length].id; };
+  // TS.filterEntries ignores `range`; apply it here (all sample entries fall in December 2026).
+  const filterEntries = (f) => TS.filterEntries(f).filter((e) => {
+    if (f.range === 'thisMonth') return e.at.startsWith('2026-12');
+    if (f.range === 'lastMonth') return e.at.startsWith('2026-11');
+    if (f.range === 'last30') return e.at >= '2026-11-12';
+    return true;
+  });
+  // TS.msg.en.showN has no singular ("Show 1 entries"); patch it locally.
+  const showN = (m, n) => (TS.lang === 'en' && n === 1 ? 'Show 1 entry' : m.showN(n));
+  const sync = (m) => `<span class="sync"><i aria-hidden="true"></i>${m.sync.synced}</span>`;
+  const meta = (e) => `<small class="meta"><span>${TS.time(e.at)} ${E(TS.wallet(e.wallet).name)}</span>${
+    e.transferId ? `<span class="xf">${I('transfer', 14, 2)}${E(TS.transferNote(e))}</span>` : e.tags.map((t) => `<span class="tg">${E(t)}</span>`).join('')}</small>`;
+  const rowInner = (e) => `<span class="d"><b>${E(e.desc)}</b>${meta(e)}</span><span class="amt ${e.kind === 'income' ? 'inc' : 'exp'}">${TS.entryAmount(e)}</span>`;
+  const row = (e) => `<li class="row">${rowInner(e)}</li>`;
+  const nav = (on, m) => `<nav class="nav" aria-label="${m.app}">${NAV.map((k) => `<button class="${k === on ? 'on' : ''}" data-go="${k}"${k === on ? ' aria-current="page"' : ''}>${I(k, 22)}<span>${m.nav[k]}</span></button>`).join('')}</nav>`;
+  const slide = (label, opts, cur, cls = '') => {
+    const i = Math.max(0, opts.findIndex((o) => o.v === cur));
+    return `<div class="slide ${cls}" role="radiogroup" aria-label="${label}" style="--n:${opts.length};--i:${i}"><span class="thumb" aria-hidden="true"></span>${
+      opts.map((o) => `<button role="radio" aria-checked="${o.v === cur}" class="${o.v === cur ? 'on' : ''}" data-set="${o.k}:${o.v}">${o.label}</button>`).join('')}</div>`;
+  };
+  const kindSwitch = (m, key, cur) => slide(m.type, ['expense', 'income', 'transfer'].map((v) => ({ k: key, v, label: m[v] })), cur);
+  const totalsReadout = (m, hint) => `<section class="readout ro-totals" aria-label="${m.totals}"><div class="ro-label"><span>${m.totals}</span>${hint ? `<span class="hint">${m.totalsHint}</span>` : ''}</div>${
+    TS.totals().map((t, i) => `<div class="ro-row ${i ? 'sm' : ''}"><span class="ro-cur">${TS.curLabel(t.currency)}</span><span class="ro-num">${t.amount < 0 ? '−' : ''}${TS.num(t.amount)}</span></div>`).join('')}</section>`;
+  const tile = (w, m, go = 'wallets') => {
+    const neg = w.balance < 0;
+    return `<button class="tile ${neg ? 'neg' : ''}" data-go="${go}"><span class="n">${E(w.name)}</span><span><span class="b">${TS.fmt(w.balance, w.currency)}</span>${
+      neg ? `<span class="w">${I('alert', 14, 2)}${m.belowZero}</span>` : ''}</span></button>`;
+  };
+  const amountSize = (s, base) => (s.length <= 13 ? base : s.length <= 16 ? base - 6 : s.length <= 19 ? base - 11 : base - 15);
+
+  /* ---------- Phone: Home ---------- */
+  function homeScreen(s, m) {
+    return `<div class="app">
+      <header class="hd"><span class="brand">${m.app}</span>${sync(m)}</header>
+      <div class="scroll">
+        ${totalsReadout(m)}
+        <div class="sec"><h3>${m.wallets}</h3></div>
+        <div class="tiles">${TS.wallets.map((w) => tile(w, m)).join('')}</div>
+        <div class="sec"><h3>${m.recent}</h3><button class="link" data-go="history">${m.seeAll}</button></div>
+        <ul class="rows">${TS.entries.slice(0, 5).map(row).join('')}</ul>
+      </div>
+      <button class="fab commit" data-go="add" aria-label="${m.add}">${I('plus', 28, 2.25)}</button>
+      ${nav('home', m)}</div>`;
+  }
+
+  /* ---------- Phone: Add entry ---------- */
+  function addScreen(s, m) {
+    const kind = s.kind || 'expense', isT = kind === 'transfer';
+    const src = TS.wallet(isT ? s.from : s.wallet);
+    const cur = src.currency;
+    let to = TS.wallet(s.to);
+    if (isT && (!to || to.id === src.id || to.currency !== cur)) to = TS.wallets.find((w) => w.id !== src.id && w.currency === cur) || null;
+    const amt = TS.typedAmount(s.amount, cur);
+    const sg = isT ? `<span class="sg xf" aria-hidden="true">${I('transfer', 26, 2)}</span>` : `<span class="sg ${kind === 'income' ? 'inc' : 'exp'}">${kind === 'income' ? '+' : '−'}</span>`;
+    const dec = TS.lang === 'id' ? ',' : '.';
+    const tagSet = [...new Set([...(s.tags || []), 'dapur', 'pasar', 'belanja', 'transport'])].slice(0, 4);
+    const walletRows = isT
+      ? `<div class="frow"><span class="lab">${m.from}</span><button class="fval" data-set="from:${nextW(src.id)}"><b>${E(src.name)}</b><span class="cur">${src.currency}</span>${I('chevDown', 18)}</button></div>
+         <div class="frow"><span class="lab">${m.to}</span><div class="opts">${TS.wallets.filter((w) => w.id !== src.id).map((w) => w.currency !== cur
+          ? `<span class="opt na" aria-disabled="true" title="${w.currency}">${E(w.name)}</span>`
+          : `<button class="opt ${to && to.id === w.id ? 'on' : ''}" aria-pressed="${!!(to && to.id === w.id)}" data-set="to:${w.id}">${E(w.name)}</button>`).join('')}</div></div>`
+      : `<div class="frow"><span class="lab">${m.wallet}</span><button class="fval" data-set="wallet:${nextW(src.id)}"><b>${E(src.name)}</b><span class="cur">${src.currency}</span>${I('chevDown', 18)}</button></div>`;
+    const K = (k, label, cls = '') => `<button class="k ${cls}" data-key="${k}" aria-label="${k === 'del' ? 'Backspace' : label}">${label}</button>`;
+    return `<div class="app add">
+      <div class="add-top"><button class="kx key" data-go="home" aria-label="${m.close}">${I('x', 20, 2)}</button><h1>${m.add}</h1><span class="spacer"></span></div>
+      <section class="readout ro-entry" aria-label="${m.amount}">
+        <div class="ro-label"><span>${m.amount}</span><span>${E(isT && to ? src.name + ', ' + to.name : src.name)}</span></div>
+        <div class="ro-amt" style="font-size:${amountSize(amt, 40)}px">${sg}<span>${amt}</span><i class="caret" aria-hidden="true"></i></div>
+      </section>
+      ${kindSwitch(m, 'kind', kind)}
+      <div class="fields">
+        ${walletRows}
+        <div class="frow"><span class="lab">${m.tags}</span><div class="opts">${tagSet.map((t) => { const on = (s.tags || []).includes(t);
+          return `<button class="opt ${on ? 'on' : ''}" aria-pressed="${on}" data-pick="tags:${t}">${t}</button>`; }).join('')}</div></div>
+        <div class="frow"><span class="lab">${m.when}</span><span class="now">${m.now}</span><button class="chg">${I('clock', 18)}${m.changeTime}</button></div>
+      </div>
+      <label class="desc"><span class="dl">${m.description}</span><input data-f="desc" value="${E(s.desc || '')}" placeholder="${m.descPh}" aria-required="true"></label>
+      <div class="keypad">
+        ${K('1', '1')}${K('2', '2')}${K('3', '3')}${K('del', I('backspace', 28, 1.75), 'fn')}
+        ${K('4', '4')}${K('5', '5')}${K('6', '6')}
+        ${K('7', '7')}${K('8', '8')}${K('9', '9')}
+        ${K('000', '000', 'k3')}${K('0', '0')}${K(',', dec, 'dec')}
+        <button class="k save commit" data-go="home">${I('check', 26, 2.25)}<b>${m.save}</b></button>
+      </div></div>`;
+  }
+
+  /* ---------- Phone: History ---------- */
+  const curFilter = (s) => ({ type: s.ftype || null, tags: s.ftags || [], wallet: s.fw || null, range: s.frange || null, q: '' });
+  function historyScreen(s, m) {
+    const f = curFilter(s), list = filterEntries(f);
+    const chips = [];
+    if (s.fw) chips.push(`<button class="achip" data-set="fw:null">${E(TS.wallet(s.fw).name)}${I('x', 15, 2.25)}</button>`);
+    if (s.ftype) chips.push(`<button class="achip" data-set="ftype:null">${m[s.ftype]}${I('x', 15, 2.25)}</button>`);
+    (s.ftags || []).forEach((t) => chips.push(`<button class="achip" data-pick="ftags:${t}">${t}${I('x', 15, 2.25)}</button>`));
+    if (s.frange) chips.push(`<button class="achip" data-set="frange:null">${m[s.frange]}${I('x', 15, 2.25)}</button>`);
+    return `<div class="app">
+      <header class="hd"><h1 class="title">${m.history}</h1>${sync(m)}</header>
+      <div class="hbar"><label class="search">${I('search', 19)}<input placeholder="${m.searchPh}" aria-label="${m.searchPh}"></label>
+        <button class="fbtn key" data-toggle="sheet">${I('filter', 18)}<span>${m.filters}</span>${chips.length ? `<b class="badge">${chips.length}</b>` : ''}</button></div>
+      ${chips.length ? `<div class="achips">${chips.join('')}</div>` : ''}
+      <div class="hlist">${TS.groupByDay(list).map((g) => `<h4>${g.label}</h4><ul class="rows">${g.items.map(row).join('')}</ul>`).join('')}</div>
+      ${s.sheet ? '' : `<button class="fab commit" data-go="add" aria-label="${m.add}">${I('plus', 28, 2.25)}</button>`}
+      ${nav('history', m)}
+      ${s.sheet ? filterSheet(s, m, list.length) : ''}</div>`;
+  }
+  function filterSheet(s, m, n) {
+    const tags = s.moreTags ? TS.tags : TS.tags.slice(0, 7);
+    return `<div class="scrim" data-toggle="sheet"></div>
+      <section class="sheet" role="dialog" aria-label="${m.filters}">
+        <div class="grab" aria-hidden="true"></div>
+        <div class="sh-hd"><h2>${m.filters}</h2><button class="link" data-clear>${m.clearAll}</button><button class="kx key" data-toggle="sheet" aria-label="${m.close}">${I('x', 18, 2)}</button></div>
+        <div class="grp"><h3>${m.wallet}</h3><div class="opts wrap">${[{ id: null, name: m.allWallets }, ...TS.wallets].map((w) => { const on = (s.fw || null) === w.id;
+          return `<button class="opt ${on ? 'on' : ''}" aria-pressed="${on}" data-set="fw:${w.id || 'null'}">${E(w.name)}</button>`; }).join('')}</div></div>
+        <div class="grp"><h3>${m.type}</h3>${slide(m.type, [{ k: 'ftype', v: 'null', label: m.all }, ...['expense', 'income', 'transfer'].map((v) => ({ k: 'ftype', v, label: m[v] }))], s.ftype || 'null', 'n4')}</div>
+        <div class="grp"><h3>${m.tags}</h3><div class="opts wrap">${tags.map((t) => { const on = (s.ftags || []).includes(t);
+          return `<button class="opt ${on ? 'on' : ''}" aria-pressed="${on}" data-pick="ftags:${t}">${t}</button>`; }).join('')}${
+          s.moreTags ? '' : `<button class="opt" data-toggle="moreTags">${I('plus', 16, 2)}${m.showMore}</button>`}</div></div>
+        <div class="grp"><h3>${m.dateRange}</h3><div class="opts wrap">${RANGES.map((r) => { const on = s.frange === r;
+          return `<button class="opt ${on ? 'on' : ''}" aria-pressed="${on}" data-set="frange:${r}">${r === 'custom' ? I('calendar', 16) : ''}${m[r]}</button>`; }).join('')}</div></div>
+        <button class="primary" data-toggle="sheet">${showN(m, n)}</button>
+      </section>`;
+  }
+
+  /* ---------- Phone: destinations designed later ---------- */
+  function laterScreen(s, m) {
+    return `<div class="app"><header class="hd"><span class="brand">${m.nav[s.screen]}</span>${sync(m)}</header>
+      <div class="readout nd"><p>${m.notDesigned}</p></div>
+      <button class="fab commit" data-go="add" aria-label="${m.add}">${I('plus', 28, 2.25)}</button>${nav(s.screen, m)}</div>`;
+  }
+  const phone = (s) => {
+    const m = TS.m();
+    if (s.screen === 'add') return addScreen(s, m);
+    if (s.screen === 'history') return historyScreen(s, m);
+    if (s.screen === 'home') return homeScreen(s, m);
+    return laterScreen(s, m);
+  };
+
+  /* ---------- Tablet ---------- */
+  function tablet(s) {
+    const m = TS.m(), scr = s.screen || 'home';
+    const selRow = (e) => `<li><button class="row ${s.sel === e.id ? 'sel' : ''}" data-set="sel:${e.id}" aria-pressed="${s.sel === e.id}">${rowInner(e)}</button></li>`;
+    let main;
+    if (scr === 'home') {
+      main = `<div class="mh"><h1>${m.nav.home}</h1><span>${TS.longDate(TS.today)}</span></div>
+        ${totalsReadout(m, true)}
+        <div class="sec"><h3>${m.wallets}</h3></div>
+        <div class="tiles">${TS.wallets.map((w) => tile(w, m, 'wallets')).join('')}</div>
+        <div class="sec"><h3>${m.recent}</h3><button class="link" data-go="history">${m.seeAll}</button></div>
+        <ul class="rows">${TS.entries.slice(0, 7).map(selRow).join('')}</ul>`;
+    } else if (scr === 'history') {
+      main = `<div class="mh"><h1>${m.history}</h1><span>${m.entriesN(TS.entries.length)}</span></div>
+        ${TS.groupByDay(TS.entries).map((g) => `<div class="sec"><h3>${g.label}</h3></div><ul class="rows">${g.items.map(selRow).join('')}</ul>`).join('')}`;
+    } else {
+      main = `<div class="mh"><h1>${m.nav[scr]}</h1></div><div class="readout nd"><p>${m.notDesigned}</p></div>`;
+    }
+    return `<div class="tab">
+      <aside class="side">
+        <div class="brand">${m.app}</div>
+        <nav class="snav">${NAV.map((k) => `<button class="${k === scr ? 'on' : ''}" data-go="${k}"${k === scr ? ' aria-current="page"' : ''}>${I(k, 22)}<span>${m.nav[k]}</span></button>`).join('')}</nav>
+        <button class="addbtn commit" data-set="sel:new">${I('plus', 22, 2.25)}<span>${m.add}</span></button>
+        <div class="sfoot">${sync(m)}</div>
+      </aside>
+      <main class="mainp">${main}</main>
+      <section class="detail">${detail(s, m)}</section></div>`;
+  }
+  function detail(s, m) {
+    const isNew = s.sel === 'new';
+    const e = isNew ? { id: 'new', kind: 'expense', amount: 0, wallet: 'w1', desc: '', tags: [], at: TS.today + 'T09:41' } : TS.entries.find((x) => x.id === s.sel);
+    if (!e) return `<div class="dt-hd"><h2>${m.editEntry}</h2></div><div class="readout nd" style="margin:12px 0"><p>${m.recent}</p></div>`;
+    const ov = s.dkind && s.dkind.startsWith(e.id + '|') ? s.dkind.split('|')[1] : null;
+    const kind = ov || (e.transferId ? 'transfer' : e.kind);
+    const w = TS.wallet(e.wallet), cur = w.currency;
+    const pair = e.transferId ? TS.entries.find((x) => x.transferId === e.transferId && x.id !== e.id) : null;
+    const fromW = e.transferId ? (e.kind === 'expense' ? w : TS.wallet(pair.wallet)) : w;
+    const toW = e.transferId ? (e.kind === 'expense' ? TS.wallet(pair.wallet) : w) : null;
+    const signCls = kind === 'income' ? 'inc' : kind === 'expense' ? 'exp' : 'xf';
+    const sg = kind === 'transfer' ? `<span class="sg xf" aria-hidden="true">${I('transfer', 26, 2)}</span>` : `<span class="sg ${signCls}">${kind === 'income' ? '+' : '−'}</span>`;
+    const amt = isNew ? TS.typedAmount('', cur) : TS.fmt(e.amount, cur);
+    const kinds = ['expense', 'income', 'transfer'].map((v) => ({ k: 'dkind', v: e.id + '|' + v, label: m[v] }));
+    const walletField = kind === 'transfer' && toW
+      ? `<div class="dfield xfrow"><div><span class="dl">${m.from}</span><button class="fval"><b>${E(fromW.name)}</b>${I('chevDown', 18)}</button></div><div><span class="dl">${m.to}</span><button class="fval"><b>${E(toW.name)}</b>${I('chevDown', 18)}</button></div></div>`
+      : `<div class="dfield"><span class="dl">${m.wallet}</span><button class="fval"><b>${E(w.name)}</b><span class="cur">${cur}</span>${I('chevDown', 18)}</button></div>`;
+    return `<div class="dt-hd"><h2>${isNew ? m.add : m.editEntry}</h2><button class="kx key" data-set="sel:null" aria-label="${m.close}">${I('x', 18, 2)}</button></div>
+      <section class="readout ro-entry" aria-label="${m.amount}">
+        <div class="ro-label"><span>${m.amount}</span><span>${E(w.name)}</span></div>
+        <div class="ro-amt" style="font-size:${amountSize(amt, 44)}px">${sg}<span>${amt}</span></div>
+      </section>
+      ${slide(m.type, kinds, e.id + '|' + kind)}
+      <div class="dfields">
+        <div class="dfield"><span class="dl">${m.description}</span><label class="dinput"><input value="${E(e.desc)}" placeholder="${m.descPh}" aria-label="${m.description}"></label></div>
+        ${walletField}
+        <div class="dfield"><span class="dl">${m.tags}</span><div class="opts">${e.tags.map((t) => `<span class="opt on">${E(t)}</span>`).join('')}<button class="opt">${I('plus', 16, 2)}${m.addTag}</button></div></div>
+        <div class="dfield"><span class="dl">${m.occurredAt}</span><button class="fval" aria-label="${m.changeTime}"><b>${TS.longDate(e.at)}, ${TS.time(e.at)}</b>${I('clock', 18)}</button></div>
+      </div>
+      <div class="dt-actions">${isNew ? '' : `<button class="del key">${I('trash', 19)}${m.delete}</button>`}<button class="dsave commit" data-set="sel:null">${I('check', 20, 2.25)}${m.save}</button></div>`;
+  }
+
+  /* ---------- Board ---------- */
+  const base = { kind: 'expense', amount: '', desc: '', wallet: 'w1', from: 'w1', to: 'w3', tags: [], sheet: false, moreTags: false,
+    ftype: TS.demoFilter.type, ftags: TS.demoFilter.tags.slice(), frange: TS.demoFilter.range, fw: TS.demoFilter.wallet };
+  const LAYOUT = {
+    home: { left: 470, top: 300 }, add: { left: 993, top: 110 }, hist: { left: 1920, top: 200 }, tab: { left: 856, top: 1196 },
+    callout: { left: 1466, top: 452 }, notes: { top: 1330 },
+  };
+  function buildBand(band, theme) {
+    const t = 'ra ' + theme;
+    band.innerHTML = `
+      <div class="band-t"><h2 data-b="${theme === 't-light' ? 'lightT' : 'darkT'}"></h2><p data-b="${theme === 't-light' ? 'lightP' : 'darkP'}"></p></div>
+      <div class="tokens"><h3 data-b="tokens"></h3><ul class="tk"></ul></div>
+      <figure class="slot slot-home" style="left:${LAYOUT.home.left}px;top:${LAYOUT.home.top}px"><div class="dev"></div><figcaption data-b="capHome"></figcaption></figure>
+      <figure class="slot slot-add" style="left:${LAYOUT.add.left}px;top:${LAYOUT.add.top}px"><div class="dev"></div><figcaption data-b="capAdd"></figcaption></figure>
+      <figure class="callout" style="left:${LAYOUT.callout.left}px;top:${LAYOUT.callout.top}px"><div class="loupe" aria-hidden="true"><div class="loupe-in"></div></div>
+        <div class="cl-scale"><span data-b="detail"></span><span data-b="scale"></span></div><p data-b="why"></p></figure>
+      <figure class="slot slot-hist" style="left:${LAYOUT.hist.left}px;top:${LAYOUT.hist.top}px"><div class="dev"></div><figcaption data-b="capHist"></figcaption></figure>
+      <figure class="slot slot-tab" style="left:${LAYOUT.tab.left}px;top:${LAYOUT.tab.top}px"><div class="dev"></div><figcaption data-b="capTab"></figcaption></figure>
+      <div class="contrast"><h3 data-b="cT"></h3><ul class="cr"></ul></div>
+      <div class="notes" style="top:${LAYOUT.notes.top}px">${theme === 't-light' ? '<h3 data-b="tryT"></h3><p data-b="tryP"></p>' : '<h3 data-b="darkNoteT"></h3><p data-b="darkNoteP"></p>'}</div>
+      <svg class="leader" width="2400" height="2090" aria-hidden="true"></svg>`;
+    const mount = (sel, cfg) => {
+      const el = band.querySelector(sel + ' .dev');
+      const dev = TS.device(el, Object.assign({ theme: t }, cfg));
+      el.addEventListener('click', (ev) => {
+        if (ev.target.closest('[data-clear]')) { Object.assign(dev.state, { ftype: null, ftags: [], frange: null, fw: null }); dev.draw(); }
+        requestAnimationFrame(() => drawLeader(band));
+      });
+      el.addEventListener('input', (ev) => { const f = ev.target.dataset.f; if (f) dev.state[f] = ev.target.value; });
+      return dev;
+    };
+    mount('.slot-home', { kind: 'phone', state: Object.assign({}, base, { screen: 'home' }), render: phone });
+    mount('.slot-add', { kind: 'phone', state: Object.assign({}, base, { screen: 'add', amount: '186000', desc: 'Belanja pasar', wallet: 'w1', tags: ['dapur', 'pasar'] }), render: phone });
+    mount('.slot-hist', { kind: 'phone', state: Object.assign({}, base, { screen: 'history', sheet: true }), render: phone });
+    mount('.slot-tab', { kind: 'tablet', state: { screen: 'home', sel: 'e1', dkind: null }, render: tablet });
+  }
+  function fillBand(band) {
+    const b = bm(), m = TS.m();
+    band.querySelectorAll('[data-b]').forEach((el) => { el.textContent = b[el.dataset.b]; });
+    const dec = TS.lang === 'id' ? ',' : '.';
+    band.querySelector('.loupe-in').innerHTML = `<span class="k">6</span><span class="k">9</span><span class="k dec">${dec}</span><span class="k save commit">${I('check', 26, 2.25)}<b>${m.save}</b></span>`;
+    const cs = getComputedStyle(band);
+    const vars = ['--color-bg', '--color-surface', '--readout', '--key', '--color-fg', '--color-fg-muted', '--color-income', '--color-expense', '--color-accent'];
+    const pairs = [['--color-fg-muted', '--color-bg'], ['--color-fg-muted', '--panel'], ['--color-fg-muted', '--slot'], ['--readout-muted', '--readout'], ['--readout-fg', '--readout'], ['--color-expense', '--color-surface'], ['--color-income', '--color-bg'], ['--accent-fg', '--color-accent']];
+    const nf = new Intl.NumberFormat(TS.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    band.querySelector('.cr').innerHTML = pairs.map(([f, g], i) => `<li><span class="cs" style="background:var(${g});color:var(${f})">Aa</span><span>${b.cRows[i]}</span><b>${nf.format(ratio(cs.getPropertyValue(f), cs.getPropertyValue(g)))}:1</b></li>`).join('');
+    band.querySelector('.tk').innerHTML = vars.map((v, i) => `<li><span class="sw" style="background:var(${v})"></span><span class="r">${b.roles[i]}</span><span class="n">${v}</span><span class="v">${cs.getPropertyValue(v).trim()}</span></li>`).join('');
+  }
+  // WCAG contrast of two CSS colours, read back through a 1px canvas so oklch is converted by the browser.
+  const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c.trim(); cx.fillRect(0, 0, 1, 1); return cx.getImageData(0, 0, 1, 1).data; };
+  const lum = (c) => { const v = rgb(c), f = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(v[0]) + 0.7152 * f(v[1]) + 0.0722 * f(v[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function drawLeader(band) {
+    const svg = band.querySelector('svg.leader');
+    const kp = band.querySelector('.slot-add .keypad');
+    if (!kp) { svg.innerHTML = ''; return; }
+    const br = band.getBoundingClientRect();
+    const r = (el) => { const x = el.getBoundingClientRect(); return { l: x.left - br.left, t: x.top - br.top, r: x.right - br.left, b: x.bottom - br.top }; };
+    const k6 = r(kp.querySelector('[data-key="6"]')), sv = r(kp.querySelector('.save')), lo = r(band.querySelector('.loupe'));
+    const x1 = k6.l - 10, y1 = k6.t - 10, x2 = sv.r + 10, y2 = sv.b + 10, rad = 22;
+    svg.innerHTML = `<g fill="none" stroke="var(--leader)" stroke-width="1.5">
+      <rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="${rad}"/>
+      <line x1="${x2 - rad}" y1="${y1}" x2="${lo.l + 30}" y2="${lo.t}"/>
+      <line x1="${x2 - rad}" y1="${y2}" x2="${lo.l + 30}" y2="${lo.b}"/></g>`;
+  }
+
+  /* ---------- Language switch (a two-position slide switch) ---------- */
+  function drawLang() {
+    const box = document.getElementById('langsw');
+    box.innerHTML = slide(bm().langLabel, [{ k: 'lang', v: 'en', label: 'English' }, { k: 'lang', v: 'id', label: 'Bahasa Indonesia' }], TS.lang, 'big');
+  }
+  document.getElementById('langsw').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-set]'); if (!b) return;
+    const lang = b.dataset.set.split(':')[1]; if (lang !== TS.lang) TS.setLang(lang);
+  });
+  function fillAll() {
+    document.querySelectorAll('.board-head [data-b]').forEach((el) => { el.textContent = bm()[el.dataset.b]; });
+    drawLang();
+    bands.forEach(fillBand);
+    bands.forEach(drawLeader);
+  }
+
+  const bands = [document.getElementById('band-light'), document.getElementById('band-dark')];
+  buildBand(bands[0], 't-light');
+  buildBand(bands[1], 't-dark');
+  document.addEventListener('ts:lang', fillAll);
+  fillAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => bands.forEach(drawLeader));
+  window.addEventListener('load', () => bands.forEach(drawLeader));
+})();
+</script>
+</body>
+</html>

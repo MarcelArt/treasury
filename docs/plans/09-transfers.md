@@ -40,7 +40,7 @@ Files:
    |---|---|
    | From | `WalletSelect`, active wallets only. The default is `search.walletId` or `lastWalletId`. |
    | To | `WalletSelect currency={from.currency} exclude={[from.id]}`. When no other wallet has that currency, show "No other wallet uses ‹IDR›. Create one to transfer." |
-   | Amount | `AmountInput` |
+   | Amount | `AmountReadout` + `Keypad` from step 08 (`AmountField` in `amountMode="field"`). The readout shows ⇄ as its sign, and its context reads "From → To". |
    | Description | required; defaults to empty |
    | Tags | `TagInput` |
    | Time | `OccurredAtField` |
@@ -66,7 +66,7 @@ navigateBack()
 | File | Setup → action → expected |
 |---|---|
 | `src/features/transfers/TransferForm.test.tsx` (**new**; `renderApp(<NewEntryScreen kind="transfer" onKindChange={vi.fn()} />)`; wallets `Personal` IDR, `Catering` IDR, `USD Cash` USD) | (a) With From = Personal, the To options are exactly `Catering`. (b) Choose From = USD Cash → the "No other wallet uses USD" message, and Save is disabled. (c) Personal → Catering, amount `200.000`, description `Modal catering` → the snapshot has two entries sharing a `transferId`: an expense of 20000000 in Personal and an income of 20000000 in Catering. Balances: Personal −200.000, Catering +200.000. (d) Same wallet can't be picked as To. |
-| `src/features/transfers/EditTransfer.test.tsx` (**new**; seeded transfer; `renderApp(<EditEntryScreen id={pair.income.id} />)`) | (a) Open the income half → the form shows From Personal and To Catering. Change the amount to `150.000` and save → both halves are 15000000 with equal `updatedAt`. (b) Delete → both halves are tombstoned. Undo → both come back. (c) The kind switch is hidden. |
+| `src/features/transfers/EditTransfer.test.tsx` (**new**; seeded transfer; `renderApp(<EditEntryScreen id={pair.income.id} />)`) | (a) Open the income half → the form shows From Personal and To Catering. Press Backspace until the readout is empty, press `1`, `5`, `0`, `000` on the keypad, and save → both halves are 15000000 with equal `updatedAt`. (b) Delete → both halves are tombstoned. Undo → both come back. (c) The kind switch is hidden. |
 | `src/features/entries/EntryRow.test.tsx` (**new**) | The expense half renders `⇄` and "To Catering"; the income half renders "From Personal". A normal entry has no ⇄. |
 
 ```bash

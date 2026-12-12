@@ -66,7 +66,7 @@ export function filterEntries(entries: Entry[], filters: HistoryFilters, timeZon
    - The list renders 100 rows at first, and each "Show more" press adds 100. Changing any filter resets it to 100.
    - Empty result: "No entries match these filters" with a Clear-filters button.
 
-3. **Tablet split** (`md:` and up). Picking a row sets `?entry=<id>` instead of navigating. The right pane renders `<EditEntryScreen id={filters.entry} onDone={() => onFiltersChange({ ...filters, entry: undefined }, { replace: true })} />`, and `EntryList` highlights the selected row. On phones (below `md`), rows keep linking to `/entries/$entryId`. Detect the breakpoint with `matchMedia('(min-width: 768px)')` in a `useIsTablet()` hook (**new**, `src/features/shell/use-is-tablet.ts`).
+3. **Tablet split** (`md:` and up). Picking a row sets `?entry=<id>` instead of navigating. The right pane renders `<EditEntryScreen id={filters.entry} amountMode="field" onDone={() => onFiltersChange({ ...filters, entry: undefined }, { replace: true })} />`. The pane is too narrow for the keypad, so the amount is the text-field variant from step 08 (DESIGN.md "AmountInput and Keypad"). `EntryList` highlights the selected row. On phones (below `md`), rows keep linking to `/entries/$entryId`. Detect the breakpoint with `matchMedia('(min-width: 768px)')` in a `useIsTablet()` hook (**new**, `src/features/shell/use-is-tablet.ts`).
 
 ## Tests
 

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/design/directions/a/index.html"
+        ],
+        "createdAt": "2026-12-12T12:33:07.712Z",
+        "reason": "Claude: direction A's near-neutral warm grey (oklch 0.925 0.006 85) is the Braun calculator body named in its card in docs/design/directions.md, a deliberate palette, not a reflex cream"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/design/prototype/*.html"
+        ],
+        "createdAt": "2026-12-12T13:15:31.422Z",
+        "reason": "Claude: the prototype uses the approved Rechner warm grey (oklch 0.925 0.006 85, chroma 0.006), the Braun calculator body from direction A, recorded in docs/design/direction-approved.md; deliberate palette, not a reflex cream"
+      }
+    ]
+  }
+}

@@ -11,3 +11,6 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+# impeccable design-hook cache (the config.json beside it is shared)
+.impeccable/hook.cache.json
