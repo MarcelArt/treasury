@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '#/test/render'
-import { DeviceProviders } from '#/lib/settings/device-providers'
+import { TEST_SESSION, createFakeServices, servicesWrapper, signIn } from '#/test/services'
+import { SessionProvider } from '#/features/auth/SessionProvider'
+import { LedgerProvider } from '#/lib/db/ledger-context'
 import { SETTINGS_KEY } from '#/lib/settings/device-settings'
 import { id } from '#/lib/i18n/messages.id'
 import { SettingsScreen } from './SettingsScreen'
 
 function renderSettings() {
-  return renderWithRouter(<SettingsScreen />, { path: '/settings', wrapper: DeviceProviders })
+  signIn()
+  const { services } = createFakeServices()
+  return renderWithRouter(
+    <SessionProvider>
+      <LedgerProvider accountId={TEST_SESSION.accountId}>
+        <SettingsScreen />
+      </LedgerProvider>
+    </SessionProvider>,
+    { path: '/settings', wrapper: servicesWrapper(services) },
+  )
 }
 
 describe('SettingsScreen', () => {
@@ -46,5 +57,17 @@ describe('SettingsScreen', () => {
     expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Light' })).toHaveFocus()
     expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('shows the signed-in Google account with Sign out', async () => {
+    const user = userEvent.setup()
+    await renderSettings()
+
+    const account = await screen.findByRole('region', { name: 'Google account' })
+    expect(within(account).getByText(TEST_SESSION.name)).toBeInTheDocument()
+    expect(within(account).getByText(TEST_SESSION.email)).toBeInTheDocument()
+
+    await user.click(within(account).getByRole('button', { name: 'Sign out' }))
+    expect(await screen.findByRole('dialog', { name: 'Sign out of Treasury?' })).toBeInTheDocument()
   })
 })

@@ -1,0 +1,125 @@
+# Set up Google sign-in and Drive access
+
+Treasury signs people in with Google entirely in the browser and keeps each ledger in the person's own Google Drive ([ADR-0001](../adr/0001-browser-only-google-authorization.md)). To run it, you need a Google Cloud project with an OAuth client. This guide creates one and signs you in on `http://localhost:3000`.
+
+You need about 15 minutes and a Google account. Nothing here costs money.
+
+> Console labels below match the **Google Auth Platform** pages of the Google Cloud console as of 2026. If a label has moved, look for the same field under Google Auth Platform.
+
+What you end up with:
+- a project named **Treasury** with the Google Drive API turned on
+- a consent screen that asks only for `drive.file` (Treasury's own files in Drive, nothing else)
+- a **Web application** OAuth client whose **Client ID** goes into `.env.local`
+
+Treasury never uses a client secret or a refresh token, so there is nothing secret to store on the server.
+
+## 1. Create a project
+
+1. Open [console.cloud.google.com](https://console.cloud.google.com) and sign in.
+2. Click the project picker at the top of the page, then **New project**.
+3. Set **Project name** to `Treasury`. Leave **Location** as it is.
+4. Click **Create**, wait for the notification, then pick **Treasury** in the project picker so the next steps apply to it.
+
+## 2. Turn on the Google Drive API
+
+1. Open the menu (☰) → **APIs & Services** → **Library**.
+2. Search for `Google Drive API` and open it.
+3. Click **Enable**.
+
+## 3. Branding
+
+1. Open the menu → **Google Auth Platform** → **Branding**. If it shows **Get started**, click it; the same fields follow as a short wizard.
+2. Fill in:
+
+   | Field | Value |
+   |---|---|
+   | App name | `Treasury` |
+   | User support email | your own address |
+   | Application home page | `https://treasury.bangmarcel.art` |
+   | Application privacy policy link | `https://treasury.bangmarcel.art/privacy` |
+   | Authorized domains | `bangmarcel.art` |
+   | Developer contact information | your own address |
+
+3. Leave **App logo** empty. A logo makes Google require brand verification before the consent screen shows it.
+4. Click **Save**.
+
+The `/privacy` page is published in step 16. While the project is in Testing (below), Google does not check that the link works.
+
+## 4. Audience
+
+1. Open **Google Auth Platform** → **Audience**.
+2. **User type:** choose **External**, so any Google account can use Treasury once it is published.
+3. **Publishing status** stays **Testing** for now. Under **Test users**, click **Add users**, enter your own Google address (and anyone else who will try it), then **Save**.
+
+While the project is in Testing:
+- at most **100 test users** can sign in, and only accounts on the list can sign in at all;
+- each tester must **approve access again every 7 days**.
+
+Publishing the app so that anyone can sign in is covered in [Going to production](#going-to-production).
+
+## 5. Data Access
+
+1. Open **Google Auth Platform** → **Data Access**.
+2. Click **Add or remove scopes**.
+3. Filter for `drive.file` and tick `https://www.googleapis.com/auth/drive.file` ("See, edit, create, and delete only the specific Google Drive files you use with this app").
+4. Click **Update**, then **Save**.
+
+`drive.file` is a **non-sensitive** scope, so no Google review is needed, now or when you publish. With it, Treasury can see only the files it created itself. Do not add other scopes: the app asks for `drive.file` alone, and extra scopes would only make the consent screen ask for more.
+
+## 6. Clients
+
+1. Open **Google Auth Platform** → **Clients** → **Create client**.
+2. **Application type:** `Web application`.
+3. **Name:** `Treasury web` (only you see it).
+4. Under **Authorized JavaScript origins**, click **Add URI** twice and enter exactly:
+   - `http://localhost:3000`
+   - `https://treasury.bangmarcel.art`
+5. Leave **Authorized redirect URIs** empty. The browser token flow uses a popup and needs none.
+6. Click **Create**.
+7. Copy the **Client ID**. It looks like `123456789012-abc…xyz.apps.googleusercontent.com`.
+
+Google also shows a client secret. Treasury never uses it: don't copy it anywhere. The Client ID is public by design; it ends up in the app's JavaScript.
+
+## 7. Configure the app
+
+1. In the project folder, copy the example file:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+2. Put the Client ID after the `=` in `.env.local`:
+
+   ```
+   VITE_GOOGLE_CLIENT_ID=123456789012-abc…xyz.apps.googleusercontent.com
+   ```
+
+   `.env.local` is ignored by git (`*.local` in `.gitignore`).
+3. Restart the dev server: stop `npm run dev` with Ctrl+C and start it again. Vite reads `.env.local` only when it starts.
+
+## 8. Verify
+
+1. Run `npm run dev` and open `http://localhost:3000`. You land on the sign-in screen.
+2. Click **Continue with Google**. A Google popup opens.
+3. Pick the account you added as a test user. Google warns that the app isn't verified yet: click **Continue**.
+4. Approve the Drive permission. Keep its checkbox ticked if Google shows one.
+5. The popup closes and you land on **Home**. **Settings** shows your name and email under **Google account**.
+
+## 9. Troubleshooting
+
+| What you see | Cause and fix |
+|---|---|
+| "Google client ID is not configured" on the sign-in screen | `.env.local` is missing, the variable name is misspelt, or the dev server was not restarted after editing it. The name must be exactly `VITE_GOOGLE_CLIENT_ID`. |
+| `Error 400: origin_mismatch` in the popup | The page's origin is not listed under **Authorized JavaScript origins**, or is written differently. It must match exactly: `http` vs `https`, the port (`:3000`), and no trailing slash or path. Changes can take a few minutes to apply. |
+| A blank popup, or the popup closes and nothing happens | The page is missing the `Cross-Origin-Opener-Policy: same-origin-allow-popups` header, so the popup can't report back. Check with `curl -sI http://localhost:3000/ \| grep -i cross-origin-opener-policy`. `vite.config.ts` sets it for `npm run dev`, `npm run preview` and the Nitro build. |
+| `Error 403: access_denied`, "Treasury has not completed the Google verification process" | Your account is not on the **Test users** list (step 4). Add it and try again. |
+| "Allow pop-ups for this site and try again." | The browser blocked the popup. Allow pop-ups for `localhost:3000` in the address bar's pop-up indicator, then click **Continue with Google** again. |
+| "Treasury needs access to its own Drive files to store your ledger." | The Drive permission was unticked or declined in the popup. Click **Continue with Google** again and approve it. |
+
+## How your data is stored in Drive
+
+_Step 13 (Drive sync) fills this in: the `.treasury` folder, the `treasury-data.json` file, and how devices merge._
+
+## Going to production
+
+_Step 16 fills this in: publishing the app, the production origin and the `/privacy` page._

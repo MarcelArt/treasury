@@ -9,6 +9,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import { DeviceProviders } from '#/lib/settings/device-providers'
+import { ServicesProvider } from '#/lib/services'
 import { THEME_BOOT_SCRIPT, THEME_COLOR } from '#/lib/settings/theme'
 
 import appCss from '../styles.css?url'
@@ -88,8 +89,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
 function RootLayout() {
   return (
-    <DeviceProviders>
-      <Outlet />
-    </DeviceProviders>
+    <ServicesProvider>
+      <DeviceProviders>
+        <Outlet />
+      </DeviceProviders>
+    </ServicesProvider>
   )
 }

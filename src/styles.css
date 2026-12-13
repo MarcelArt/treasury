@@ -221,6 +221,50 @@
   }
 }
 
+/* Ink key: the primary non-commit action (Sign out in the dialog, Merge). */
+@utility ink {
+  color: var(--color-bg);
+  background-color: var(--color-fg);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .12), 0 2px 0 var(--ink-edge), 0 4px 10px var(--drop);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+  &:active {
+    transform: translateY(1.5px);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / .12), 0 0 0 var(--ink-edge), 0 1px 3px var(--drop);
+  }
+}
+
+/* Danger key: the ink build filled with the expense colour, for destructive confirmations. */
+@utility ink-danger {
+  color: var(--color-bg);
+  background-color: var(--color-expense);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / .12), 0 2px 0 var(--ink-edge), 0 4px 10px var(--drop);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+  &:active {
+    transform: translateY(1.5px);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / .12), 0 0 0 var(--ink-edge), 0 1px 3px var(--drop);
+  }
+}
+
+/* Floating panel: dialogs and sheets above the scrim. */
+@utility floating {
+  background-color: var(--panel);
+  box-shadow: inset 0 1px 0 var(--key-shine), 0 0 0 1px oklch(0 0 0 / .05), 0 18px 48px var(--drop);
+}
+
+/* Unavailable: a disabled key. Dashed and muted, never faded, so the label keeps 6:1+. */
+@utility unavailable {
+  color: var(--color-fg-muted);
+  background: none;
+  box-shadow: none;
+  border: 1.5px dashed var(--color-border);
+  cursor: not-allowed;
+  transform: none;
+  &:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 /* SlideSwitch thumb: a raised key with two grip marks, sliding over the slot. */
 @utility slide-thumb {
   background-color: var(--key);

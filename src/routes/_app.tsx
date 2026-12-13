@@ -1,14 +1,29 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router'
+import { Navigate, Outlet, createFileRoute } from '@tanstack/react-router'
 import { AppShell } from '#/features/shell/AppShell'
+import { SessionProvider } from '#/features/auth/SessionProvider'
+import { requireSession } from '#/features/auth/require-session'
+import { LedgerProvider } from '#/lib/db/ledger-context'
+import { useStoredSession } from '#/lib/google/session'
 
 // Pathless layout: every signed-in destination renders inside the app shell.
-// Step 06 adds the sign-in guard here.
-export const Route = createFileRoute('/_app')({ component: AppLayout })
+// Without a session on this device, every route below redirects to /signin.
+// beforeLoad runs only in the browser (defaultSsr: false, ADR-0005).
+export const Route = createFileRoute('/_app')({
+  beforeLoad: () => requireSession(),
+  component: AppLayout,
+})
 
 function AppLayout() {
+  const session = useStoredSession()
+  // Signed out while here (in this tab or another): leave for /signin.
+  if (!session) return <Navigate to="/signin" replace />
   return (
-    <AppShell>
-      <Outlet />
-    </AppShell>
+    <SessionProvider>
+      <LedgerProvider accountId={session.accountId}>
+        <AppShell>
+          <Outlet />
+        </AppShell>
+      </LedgerProvider>
+    </SessionProvider>
   )
 }
