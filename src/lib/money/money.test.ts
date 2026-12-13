@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_AMOUNT, formatAmount, formatAmountForInput, parseAmount } from './money'
+import { MAX_AMOUNT, formatAmount, formatAmountForInput, formatAmountParts, parseAmount } from './money'
 
 /** Intl puts U+00A0 (no-break space) between the currency and the number. */
 const plain = (s: string) => s.replace(/ /g, ' ')
@@ -49,6 +49,24 @@ describe('formatAmount', () => {
   ] as const)('%s %s %d → %j', (locale, currency, value, expected) => {
     const hundredths = Math.round(value * 100)
     expect(plain(formatAmount(hundredths, currency, locale))).toBe(expected)
+  })
+})
+
+describe('formatAmountParts', () => {
+  it.each([
+    ['en-US', 'IDR', 125_000_000, 'IDR ', '1,250,000'],
+    ['id-ID', 'IDR', 125_000_000, 'Rp ', '1.250.000'],
+    ['en-US', 'USD', 1250, '$', '12.50'],
+    ['id-ID', 'USD', 1250, 'US$', '12,50'],
+    ['en-US', 'IDR', -25_000_000, 'IDR ', '250,000'],
+  ] as const)('%s %s %d → %j + %j', (locale, currency, hundredths, symbol, number) => {
+    const parts = formatAmountParts(hundredths, currency, locale)
+    expect(plain(parts.symbol)).toBe(symbol)
+    expect(parts.number).toBe(number)
+  })
+
+  it('reads like formatAmount when joined', () => {
+    expect(Object.values(formatAmountParts(123_456, 'EUR', 'id-ID')).join('')).toBe(formatAmount(123_456, 'EUR', 'id-ID'))
   })
 })
 

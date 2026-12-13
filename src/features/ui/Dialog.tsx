@@ -1,8 +1,6 @@
-import { useEffect, useRef } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex="-1"])'
+import { useModal } from './use-modal'
 
 /**
  * The centred dialog card (DESIGN.md "Dialog") over a scrim. It moves focus
@@ -25,35 +23,7 @@ export function Dialog({
   onClose: () => void
   children: ReactNode
 }) {
-  const card = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const target =
-      card.current?.querySelector<HTMLElement>('[data-autofocus]') ?? card.current?.querySelector<HTMLElement>(FOCUSABLE)
-    ;(target ?? card.current)?.focus()
-    return () => opener?.focus()
-  }, [])
-
-  function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      onClose()
-      return
-    }
-    if (event.key !== 'Tab' || !card.current) return
-    const items = [...card.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
-    if (items.length === 0) return
-    const first = items[0]
-    const last = items[items.length - 1]
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
+  const { card, onKeyDown } = useModal(onClose)
 
   return createPortal(
     <div className="fixed inset-0 z-[60]">

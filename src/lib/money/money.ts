@@ -64,12 +64,7 @@ export function parseAmount(input: string, intlLocale: string): number | null {
 
 const formatterCache = new Map<string, Intl.NumberFormat>()
 
-/**
- * 125000050, "IDR", "id-ID" → "Rp 1.250.000,50"; 100000000 → "Rp 1.000.000"
- * (the fraction is hidden when it is zero). `Intl` puts U+00A0 between the
- * symbol and the number in some locales.
- */
-export function formatAmount(hundredths: number, currency: string, intlLocale: string): string {
+function currencyFormatter(hundredths: number, currency: string, intlLocale: string): Intl.NumberFormat {
   const hasCents = hundredths % 100 !== 0
   const key = `${intlLocale}|${currency}|${hasCents}`
   let formatter = formatterCache.get(key)
@@ -82,7 +77,37 @@ export function formatAmount(hundredths: number, currency: string, intlLocale: s
     })
     formatterCache.set(key, formatter)
   }
-  return formatter.format(hundredths / 100)
+  return formatter
+}
+
+/**
+ * 125000050, "IDR", "id-ID" → "Rp 1.250.000,50"; 100000000 → "Rp 1.000.000"
+ * (the fraction is hidden when it is zero). `Intl` puts U+00A0 between the
+ * symbol and the number in some locales.
+ */
+export function formatAmount(hundredths: number, currency: string, intlLocale: string): string {
+  return currencyFormatter(hundredths, currency, intlLocale).format(hundredths / 100)
+}
+
+/**
+ * `formatAmount` of the absolute value, split for large readouts that show the
+ * symbol apart from the number: 125000000, "IDR", "en-US" →
+ * `{ symbol: "IDR ", number: "1,250,000" }`. The symbol keeps the space
+ * `Intl` puts after it, so `symbol + number` reads like `formatAmount`.
+ */
+export function formatAmountParts(
+  hundredths: number,
+  currency: string,
+  intlLocale: string,
+): { symbol: string; number: string } {
+  const abs = Math.abs(hundredths)
+  let symbol = ''
+  let number = ''
+  for (const part of currencyFormatter(abs, currency, intlLocale).formatToParts(abs / 100)) {
+    if (part.type === 'currency' || (part.type === 'literal' && part.value.trim() === '')) symbol += part.value
+    else number += part.value
+  }
+  return { symbol, number }
 }
 
 /**

@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { PlaceholderScreen } from '#/features/shell/PlaceholderScreen'
+import { HomeScreen } from '#/features/home/HomeScreen'
 
-// Step 07 replaces the placeholder with HomeScreen.
-export const Route = createFileRoute('/_app/')({ component: () => <PlaceholderScreen navKey="home" /> })
+export const Route = createFileRoute('/_app/')({ component: HomeScreen })

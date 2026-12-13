@@ -15,7 +15,9 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
+import { Route as AppWalletsRouteImport } from './routes/_app/wallets'
 import { Route as AppWalletsIndexRouteImport } from './routes/_app/wallets/index'
+import { Route as AppWalletsWalletIdRouteImport } from './routes/_app/wallets/$walletId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -46,10 +48,20 @@ const AppSummaryRoute = AppSummaryRouteImport.update({
   path: '/summary',
   getParentRoute: () => AppRoute,
 } as any)
-const AppWalletsIndexRoute = AppWalletsIndexRouteImport.update({
-  id: '/wallets/',
-  path: '/wallets/',
+const AppWalletsRoute = AppWalletsRouteImport.update({
+  id: '/wallets',
+  path: '/wallets',
   getParentRoute: () => AppRoute,
+} as any)
+const AppWalletsIndexRoute = AppWalletsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppWalletsRoute,
+} as any)
+const AppWalletsWalletIdRoute = AppWalletsWalletIdRouteImport.update({
+  id: '/$walletId',
+  path: '/$walletId',
+  getParentRoute: () => AppWalletsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -58,6 +70,8 @@ export interface FileRoutesByFullPath {
   '/history': typeof AppHistoryRoute
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
+  '/wallets': typeof AppWalletsRouteWithChildren
+  '/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/wallets/': typeof AppWalletsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -66,6 +80,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
   '/': typeof AppIndexRoute
+  '/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/wallets': typeof AppWalletsIndexRoute
 }
 export interface FileRoutesById {
@@ -75,15 +90,31 @@ export interface FileRoutesById {
   '/_app/history': typeof AppHistoryRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/summary': typeof AppSummaryRoute
+  '/_app/wallets': typeof AppWalletsRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/_app/wallets/': typeof AppWalletsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/signin' | '/history' | '/settings' | '/summary' | '/wallets/'
+    | '/'
+    | '/signin'
+    | '/history'
+    | '/settings'
+    | '/summary'
+    | '/wallets'
+    | '/wallets/$walletId'
+    | '/wallets/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/signin' | '/history' | '/settings' | '/summary' | '/' | '/wallets'
+  to:
+    | '/signin'
+    | '/history'
+    | '/settings'
+    | '/summary'
+    | '/'
+    | '/wallets/$walletId'
+    | '/wallets'
   id:
     | '__root__'
     | '/_app'
@@ -91,7 +122,9 @@ export interface FileRouteTypes {
     | '/_app/history'
     | '/_app/settings'
     | '/_app/summary'
+    | '/_app/wallets'
     | '/_app/'
+    | '/_app/wallets/$walletId'
     | '/_app/wallets/'
   fileRoutesById: FileRoutesById
 }
@@ -144,30 +177,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSummaryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/wallets': {
+      id: '/_app/wallets'
+      path: '/wallets'
+      fullPath: '/wallets'
+      preLoaderRoute: typeof AppWalletsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/wallets/': {
       id: '/_app/wallets/'
-      path: '/wallets'
+      path: '/'
       fullPath: '/wallets/'
       preLoaderRoute: typeof AppWalletsIndexRouteImport
-      parentRoute: typeof AppRoute
+      parentRoute: typeof AppWalletsRoute
+    }
+    '/_app/wallets/$walletId': {
+      id: '/_app/wallets/$walletId'
+      path: '/$walletId'
+      fullPath: '/wallets/$walletId'
+      preLoaderRoute: typeof AppWalletsWalletIdRouteImport
+      parentRoute: typeof AppWalletsRoute
     }
   }
 }
+
+interface AppWalletsRouteChildren {
+  AppWalletsWalletIdRoute: typeof AppWalletsWalletIdRoute
+  AppWalletsIndexRoute: typeof AppWalletsIndexRoute
+}
+
+const AppWalletsRouteChildren: AppWalletsRouteChildren = {
+  AppWalletsWalletIdRoute: AppWalletsWalletIdRoute,
+  AppWalletsIndexRoute: AppWalletsIndexRoute,
+}
+
+const AppWalletsRouteWithChildren = AppWalletsRoute._addFileChildren(
+  AppWalletsRouteChildren,
+)
 
 interface AppRouteChildren {
   AppHistoryRoute: typeof AppHistoryRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSummaryRoute: typeof AppSummaryRoute
+  AppWalletsRoute: typeof AppWalletsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
-  AppWalletsIndexRoute: typeof AppWalletsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppHistoryRoute: AppHistoryRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSummaryRoute: AppSummaryRoute,
+  AppWalletsRoute: AppWalletsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
-  AppWalletsIndexRoute: AppWalletsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

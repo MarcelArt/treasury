@@ -1,0 +1,67 @@
+import { onTestFinished } from 'vitest'
+import type { RenderResult } from '@testing-library/react'
+import type { AnyRouter } from '@tanstack/react-router'
+import type { ReactElement, ReactNode } from 'react'
+import { SessionProvider } from '#/features/auth/SessionProvider'
+import { LedgerProvider } from '#/lib/db/ledger-context'
+import { LedgerDb } from '#/lib/db/ledger-db'
+import { LedgerRepo } from '#/lib/db/ledger-repo'
+import { ServicesProvider } from '#/lib/services'
+import type { AppServices } from '#/lib/services'
+import { DeviceProviders } from '#/lib/settings/device-providers'
+import { deviceSettings } from '#/lib/settings/device-settings'
+import type { Language } from '#/lib/settings/device-settings'
+import { FIXED_TIME } from './factories'
+import { renderWithRouter } from './render'
+import { TEST_SESSION, createFakeServices, signIn } from './services'
+
+export interface RenderAppOptions {
+  /** Route pattern where `ui` renders. Default '/'. */
+  path?: string
+  /** Initial URL; defaults to `path`. */
+  url?: string
+  /** Other patterns; each renders `<div data-testid="route:<pattern>">`. */
+  extraPaths?: string[]
+  /** The device language; default English. */
+  language?: Language
+  /** Writes the ledger before the first render. */
+  seed?: (repo: LedgerRepo) => Promise<void>
+}
+
+/**
+ * Mounts a signed-in screen with every provider the app gives it: fake
+ * services, language and theme, the session (`TEST_SESSION`, token valid for
+ * an hour) and a fresh ledger. The ledger is a real `LedgerRepo` over a
+ * randomly named `fake-indexeddb` database, deleted when the test finishes;
+ * its clock always reads `FIXED_TIME`.
+ */
+export async function renderApp(
+  ui: ReactElement,
+  { path, url, extraPaths, language, seed }: RenderAppOptions = {},
+): Promise<{ db: LedgerDb; repo: LedgerRepo; services: AppServices; router: AnyRouter } & RenderResult> {
+  const db = new LedgerDb(`test-${crypto.randomUUID()}`)
+  const repo = new LedgerRepo(db, () => FIXED_TIME)
+  // Runs after the afterEach in setup.ts has unmounted the screen.
+  onTestFinished(() => db.delete())
+
+  const { services } = createFakeServices()
+  signIn()
+  if (language) deviceSettings.update({ language })
+  await seed?.(repo)
+
+  const ledger = { db, repo, accountId: TEST_SESSION.accountId }
+  function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <ServicesProvider services={services}>
+        <DeviceProviders>
+          <SessionProvider>
+            <LedgerProvider value={ledger}>{children}</LedgerProvider>
+          </SessionProvider>
+        </DeviceProviders>
+      </ServicesProvider>
+    )
+  }
+
+  const rendered = await renderWithRouter(ui, { path, url, extraPaths, wrapper: Wrapper })
+  return { ...rendered, db, repo, services }
+}

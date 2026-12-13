@@ -49,6 +49,15 @@
 
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+
+  /* Sheet in: a 24px rise and a fade (DESIGN.md "Motion"). Dialogs appear without travel. */
+  --animate-sheet-in: sheet-in var(--dur-sheet) var(--ease-out);
+  @keyframes sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
 }
 
 /* Material tokens as Tailwind colours (bg-readout, bg-slot, bg-panel…). `inline`
@@ -189,10 +198,14 @@
   box-shadow: var(--slot-shadow);
 }
 
+/* Inside the window, the income and expense inks become the readout's own
+   (--readout-inc / --readout-exp), so `text-income` and `text-expense` just work. */
 @utility readout {
   background-color: var(--readout);
   color: var(--readout-fg);
   box-shadow: var(--readout-shadow);
+  --color-income: var(--readout-inc);
+  --color-expense: var(--readout-exp);
 }
 
 /* A raised neutral key. */
