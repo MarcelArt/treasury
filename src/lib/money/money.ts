@@ -1,0 +1,100 @@
+/**
+ * Amounts are whole hundredths in every currency (ADR-0003). Arithmetic on
+ * typed input is integer or string only; floating point is used only to hand
+ * a value to `Intl` for display.
+ */
+
+/** Hundredths: just under 1 trillion units. */
+export const MAX_AMOUNT = 99_999_999_999_999
+
+const MAX_AMOUNT_BIG = BigInt(MAX_AMOUNT)
+
+interface Separators {
+  group: string
+  decimal: string
+}
+
+const separatorCache = new Map<string, Separators>()
+
+function separators(intlLocale: string): Separators {
+  let found = separatorCache.get(intlLocale)
+  if (!found) {
+    const parts = new Intl.NumberFormat(intlLocale).formatToParts(12345.6)
+    found = {
+      group: parts.find((p) => p.type === 'group')?.value ?? ',',
+      decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
+    }
+    separatorCache.set(intlLocale, found)
+  }
+  return found
+}
+
+/**
+ * "1.250.000,5" (id-ID) or "1,250,000.5" (en-US) → 125000050. Returns null for
+ * empty, zero, negative, >2 decimals, non-numeric or > MAX_AMOUNT. Group
+ * separators are optional.
+ *
+ * Where the locale's decimal character is not `.` (id-ID), a lone `.` with
+ * exactly 1–2 digits after it is read as a decimal point, for numeric
+ * keypads: "12.5" → 1250. Any other `.` there is a group separator:
+ * "1.000" → 100000.
+ */
+export function parseAmount(input: string, intlLocale: string): number | null {
+  const { group, decimal } = separators(intlLocale)
+  let text = input.trim()
+
+  if (decimal !== '.' && !text.includes(decimal) && /^[^.]*\.\d{1,2}$/.test(text)) {
+    text = text.replace('.', decimal)
+  }
+
+  text = text.split(group).join('')
+  // Locales that group with a (non-breaking) space also accept a typed space.
+  if (/\s/.test(group)) text = text.replace(/\s/g, '')
+
+  const parts = text.split(decimal)
+  if (parts.length > 2) return null
+  const [whole, fraction = ''] = parts
+  if (!/^\d+$/.test(whole)) return null
+  if (parts.length === 2 && !/^\d{1,2}$/.test(fraction)) return null
+
+  const hundredths = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'))
+  if (hundredths <= 0n || hundredths > MAX_AMOUNT_BIG) return null
+  return Number(hundredths)
+}
+
+const formatterCache = new Map<string, Intl.NumberFormat>()
+
+/**
+ * 125000050, "IDR", "id-ID" → "Rp 1.250.000,50"; 100000000 → "Rp 1.000.000"
+ * (the fraction is hidden when it is zero). `Intl` puts U+00A0 between the
+ * symbol and the number in some locales.
+ */
+export function formatAmount(hundredths: number, currency: string, intlLocale: string): string {
+  const hasCents = hundredths % 100 !== 0
+  const key = `${intlLocale}|${currency}|${hasCents}`
+  let formatter = formatterCache.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(intlLocale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: hasCents ? 2 : 0,
+      maximumFractionDigits: hasCents ? 2 : 0,
+    })
+    formatterCache.set(key, formatter)
+  }
+  return formatter.format(hundredths / 100)
+}
+
+/**
+ * The value for pre-filling an edit field, without currency symbol or group
+ * separators: 125000050 → "1250000,50" (id-ID) / "1250000.50" (en-US);
+ * 100000 → "1000". `parseAmount` reads it back unchanged.
+ */
+export function formatAmountForInput(hundredths: number, intlLocale: string): string {
+  const sign = hundredths < 0 ? '-' : ''
+  const abs = Math.abs(hundredths)
+  const fraction = abs % 100
+  const whole = (abs - fraction) / 100
+  if (fraction === 0) return `${sign}${whole}`
+  return `${sign}${whole}${separators(intlLocale).decimal}${String(fraction).padStart(2, '0')}`
+}
