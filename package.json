@@ -27,6 +27,8 @@
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.170.1",
     "@tanstack/react-table": "9.3.1",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
     "nitro": "3.0.260610-beta",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -35,6 +37,7 @@
   },
   "devDependencies": {
     "@tanstack/devtools-vite": "0.8.7",
+    "@tanstack/intent": "^0.5.7",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
