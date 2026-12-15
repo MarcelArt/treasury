@@ -3,6 +3,7 @@ import type { RenderResult } from '@testing-library/react'
 import type { AnyRouter } from '@tanstack/react-router'
 import type { ReactElement, ReactNode } from 'react'
 import { SessionProvider } from '#/features/auth/SessionProvider'
+import { Toaster } from '#/features/feedback/Toaster'
 import { LedgerProvider } from '#/lib/db/ledger-context'
 import { LedgerDb } from '#/lib/db/ledger-db'
 import { LedgerRepo } from '#/lib/db/ledger-repo'
@@ -26,6 +27,8 @@ export interface RenderAppOptions {
   language?: Language
   /** Writes the ledger before the first render. */
   seed?: (repo: LedgerRepo) => Promise<void>
+  /** The repository's clock; default always `FIXED_TIME`. */
+  clock?: () => string
 }
 
 /**
@@ -33,14 +36,15 @@ export interface RenderAppOptions {
  * services, language and theme, the session (`TEST_SESSION`, token valid for
  * an hour) and a fresh ledger. The ledger is a real `LedgerRepo` over a
  * randomly named `fake-indexeddb` database, deleted when the test finishes;
- * its clock always reads `FIXED_TIME`.
+ * its clock reads `FIXED_TIME` unless `clock` is given. The `Toaster` is
+ * mounted too, as the app shell mounts it.
  */
 export async function renderApp(
   ui: ReactElement,
-  { path, url, extraPaths, language, seed }: RenderAppOptions = {},
+  { path, url, extraPaths, language, seed, clock = () => FIXED_TIME }: RenderAppOptions = {},
 ): Promise<{ db: LedgerDb; repo: LedgerRepo; services: AppServices; router: AnyRouter } & RenderResult> {
   const db = new LedgerDb(`test-${crypto.randomUUID()}`)
-  const repo = new LedgerRepo(db, () => FIXED_TIME)
+  const repo = new LedgerRepo(db, clock)
   // Runs after the afterEach in setup.ts has unmounted the screen.
   onTestFinished(() => db.delete())
 
@@ -55,7 +59,10 @@ export async function renderApp(
       <ServicesProvider services={services}>
         <DeviceProviders>
           <SessionProvider>
-            <LedgerProvider value={ledger}>{children}</LedgerProvider>
+            <LedgerProvider value={ledger}>
+              {children}
+              <Toaster />
+            </LedgerProvider>
           </SessionProvider>
         </DeviceProviders>
       </ServicesProvider>

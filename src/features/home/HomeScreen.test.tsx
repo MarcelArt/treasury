@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '#/test/render-app'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
@@ -20,6 +20,11 @@ async function seedWallets(repo: LedgerRepo) {
   await income(repo, 'Savings USD', 'USD', 1_250)
   const old = await income(repo, 'Arisan 2025', 'IDR', 99_900)
   await repo.updateWallet(old.id, { archived: true })
+}
+
+/** Waits for the wallet tiles, then returns the tile named `name`. */
+async function walletCard(name: RegExp, region = 'Wallets') {
+  return within(await screen.findByRole('region', { name: region })).getByRole('link', { name })
 }
 
 function totals(name: string) {
@@ -45,7 +50,7 @@ describe('HomeScreen', () => {
   it('shows one total per currency over active wallets, unconverted, and a card per active wallet', async () => {
     await renderApp(<HomeScreen />, { seed: seedWallets })
 
-    await screen.findByRole('link', { name: /Personal/ })
+    await walletCard(/Personal/)
     expect(totals('Totals')).toEqual(['IDR 1,250,000', '$12.50'])
 
     const cards = within(screen.getByRole('region', { name: 'Wallets' })).getAllByRole('link')
@@ -56,7 +61,7 @@ describe('HomeScreen', () => {
   it('formats totals in Indonesian', async () => {
     await renderApp(<HomeScreen />, { seed: seedWallets, language: 'id' })
 
-    await screen.findByRole('link', { name: /Personal/ })
+    await walletCard(/Personal/, 'Dompet')
     expect(totals('Total')).toEqual(['Rp 1.250.000', 'US$12,50'])
   })
 
@@ -68,7 +73,7 @@ describe('HomeScreen', () => {
       },
     })
 
-    const card = await screen.findByRole('link', { name: /Rent/ })
+    const card = await walletCard(/Rent/)
     const balance = card.querySelector('[data-sign]')
     expect(balance).toHaveAttribute('data-sign', 'negative')
     expect(balance).toHaveClass('text-expense')
@@ -80,11 +85,46 @@ describe('HomeScreen', () => {
   it('updates the totals when an entry is added', async () => {
     const { repo } = await renderApp(<HomeScreen />, { seed: seedWallets })
 
-    await screen.findByRole('link', { name: /Personal/ })
+    await walletCard(/Personal/)
     const usd = (await repo.snapshot()).wallets.find((w) => w.currency === 'USD')!
     await repo.addEntry({ walletId: usd.id, kind: 'expense', amount: 250, description: 'Fee', tags: [] })
 
     expect(await screen.findByText('10')).toBeInTheDocument()
     expect(totals('Totals')).toEqual(['IDR 1,250,000', '$10'])
+  })
+
+  it('lists the 10 most recent entries, newest first, with a link to History', async () => {
+    const { repo } = await renderApp(<HomeScreen />, {
+      seed: async (repo) => {
+        const wallet = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
+        for (let day = 1; day <= 12; day++) {
+          await repo.addEntry({
+            walletId: wallet.id,
+            kind: 'expense',
+            amount: 100_000,
+            description: `Entry ${day}`,
+            tags: [],
+            occurredAt: `2026-01-${String(day).padStart(2, '0')}T05:00:00.000Z`,
+          })
+        }
+      },
+    })
+
+    const recent = await screen.findByRole('region', { name: 'Recent entries' })
+    const rows = within(recent).getAllByRole('listitem')
+    expect(rows).toHaveLength(10)
+    expect(rows.map((row) => row.querySelector('a > span > span')?.textContent)).toEqual(
+      [12, 11, 10, 9, 8, 7, 6, 5, 4, 3].map((day) => `Entry ${day}`),
+    )
+    expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', expect.stringMatching(/^\/entries\/.+/))
+    expect(within(recent).getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/history')
+    expect(totals('Totals')).toEqual(['IDR −12,000'])
+
+    const wallet = (await repo.snapshot()).wallets[0]
+    await repo.addEntry({ walletId: wallet.id, kind: 'income', amount: 10_000, description: 'Refund', tags: [] })
+
+    await waitFor(() => expect(totals('Totals')).toEqual(['IDR −11,900']))
+    expect(within(recent).getAllByRole('listitem')).toHaveLength(10)
+    expect(within(recent).getByText('Refund')).toBeInTheDocument()
   })
 })

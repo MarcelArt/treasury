@@ -58,6 +58,23 @@
       opacity: 0;
     }
   }
+
+  /* Toast in: a 12px rise and a fade. */
+  --animate-toast-in: toast-in var(--dur-fast) var(--ease-out);
+  @keyframes toast-in {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+
+  /* The readout caret blinks at 1.1s, in steps; use it as motion-safe:animate-caret. */
+  --animate-caret: caret 1.1s steps(1) infinite;
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 /* Material tokens as Tailwind colours (bg-readout, bg-slot, bg-panel…). `inline`
@@ -276,6 +293,40 @@
     transform: none;
     box-shadow: none;
   }
+}
+
+/* Round calculator key on the Add entry keypad: convex, with a 2px edge. */
+@utility pad-key {
+  color: var(--color-fg);
+  background-color: var(--key);
+  background-image: radial-gradient(circle at 50% 28%, var(--key-hi) 0%, var(--key) 58%, var(--key-lo) 100%);
+  box-shadow: inset 0 1.5px 0 var(--key-shine), inset 0 -3px 5px var(--key-shade), 0 2px 0 var(--key-edge), 0 4px 9px var(--drop);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+  &:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 0 var(--key-shine), inset 0 -1px 2px var(--key-shade), 0 0 0 var(--key-edge), 0 1px 3px var(--drop);
+  }
+}
+
+/* The keypad's function key (backspace): the same build, one step darker. */
+@utility pad-key-fn {
+  color: var(--color-fg);
+  background-color: var(--keyfn);
+  background-image: radial-gradient(circle at 50% 28%, var(--keyfn-hi) 0%, var(--keyfn) 58%, var(--keyfn-lo) 100%);
+  box-shadow: inset 0 1.5px 0 var(--key-shine), inset 0 -3px 5px var(--key-shade), 0 2px 0 var(--keyfn-edge), 0 4px 9px var(--drop);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+  &:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 0 var(--key-shine), inset 0 -1px 2px var(--key-shade), 0 0 0 var(--keyfn-edge), 0 1px 3px var(--drop);
+  }
+}
+
+/* An option key that is on (a tag that was added): ink-filled, pressed in. */
+@utility option-on {
+  color: var(--color-bg);
+  background-color: var(--color-fg);
+  background-image: none;
+  box-shadow: inset 0 1px 2px oklch(0 0 0 / .35), 0 .5px 0 var(--ink-edge);
 }
 
 /* SlideSwitch thumb: a raised key with two grip marks, sliding over the slot. */

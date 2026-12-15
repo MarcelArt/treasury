@@ -5,6 +5,7 @@ import { useEntries, useWallet } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
 import { walletBalances } from '#/lib/ledger/balance'
 import type { Wallet } from '#/lib/ledger/types'
+import { EntryList } from '#/features/entries/EntryList'
 import { AmountText } from '#/features/money/AmountText'
 import { Dialog } from '#/features/ui/Dialog'
 import { Icon } from '#/features/ui/Icon'
@@ -18,7 +19,7 @@ const DIALOG_ACTION = 'inline-flex min-h-12 min-w-24 items-center justify-center
  * ink, with a warning) and the Edit, Archive / Unarchive and Delete actions.
  * Delete works only while the wallet has no entries. On phones a back link
  * leads to the list; on tablets this fills the detail pane beside it.
- * Step 08 adds the wallet's entries below the actions.
+ * The wallet's entries follow the actions, grouped by day.
  */
 export function WalletDetail({ walletId, onDeleted }: { walletId: string; onDeleted?: () => void }) {
   const { m } = useI18n()
@@ -30,6 +31,7 @@ export function WalletDetail({ walletId, onDeleted }: { walletId: string; onDele
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const titleId = useId()
   const hintId = useId()
+  const entriesId = useId()
 
   if (wallet === undefined || entries === undefined) return null
   if (wallet === null) return <WalletNotFound />
@@ -103,6 +105,17 @@ export function WalletDetail({ walletId, onDeleted }: { walletId: string; onDele
           {m.wallets.deleteHint}
         </p>
       )}
+
+      <section aria-labelledby={entriesId} className="mt-3.5 md:-mx-6">
+        <h2 id={entriesId} className="mx-5 flex min-h-8 items-center text-sm font-semibold text-fg-muted md:mx-6">
+          {m.wallets.entries}
+        </h2>
+        {hasEntries ? (
+          <EntryList entries={entries} wallets={[wallet]} showWallet={false} />
+        ) : (
+          <p className="mx-5 mt-2 text-[15px] text-fg-muted md:mx-6">{m.wallets.noEntries}</p>
+        )}
+      </section>
 
       {editing && <WalletForm wallet={wallet} onClose={() => setEditing(false)} />}
       {confirmingDelete && (

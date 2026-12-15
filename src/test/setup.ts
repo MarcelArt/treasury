@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import 'fake-indexeddb/auto'
 import { afterEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { toast } from '#/features/feedback/toast-store'
 
 // jsdom does not implement scrollTo; the router calls it on every navigation.
 window.scrollTo = () => {}
@@ -21,6 +22,7 @@ window.matchMedia = (query: string): MediaQueryList => ({
 
 afterEach(() => {
   cleanup()
+  toast.dismiss()
   localStorage.clear()
   sessionStorage.clear()
   delete document.documentElement.dataset.theme

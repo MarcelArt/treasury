@@ -1,0 +1,313 @@
+import { useId, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { useI18n } from '#/lib/i18n/i18n'
+import { useLedger } from '#/lib/db/ledger-context'
+import type { Entry, EntryKind, Wallet } from '#/lib/ledger/types'
+import { formatAmountForInput, parseAmount } from '#/lib/money/money'
+import { deviceSettings } from '#/lib/settings/device-settings'
+import { toast } from '#/features/feedback/toast-store'
+import { Icon } from '#/features/ui/Icon'
+import { SlideSwitch } from '#/features/ui/SlideSwitch'
+import { AmountField } from './AmountField'
+import { AmountReadout } from './AmountReadout'
+import { Keypad } from './Keypad'
+import { applyKey, decimalChar } from './keypad-text'
+import { OccurredAtField } from './OccurredAtField'
+import { TagInput } from './TagInput'
+import { WalletSelect } from './WalletSelect'
+
+export type AmountMode = 'keypad' | 'field'
+
+export const DESCRIPTION_MAX = 200
+/** The character counter shows once the description passes this length. */
+const COUNTER_FROM = 180
+
+/**
+ * Hundredths from the amount text, or null when it is not a positive amount.
+ * A separator typed but not yet followed by digits ("12,") is ignored.
+ */
+export function amountFromText(text: string, intlLocale: string): number | null {
+  return parseAmount(text.replace(/[.,]$/, ''), intlLocale)
+}
+
+/**
+ * DESIGN.md "Add / edit entry screen". On a phone a full-screen calculator:
+ * the top bar, the amount readout, the kind switch, the Wallet, Tags and
+ * When rows, then the description pinned just above the keypad, so amount →
+ * description → Save sits in the lower two thirds. Tablets keep that
+ * stack, 520px wide beside the side nav, until 1024px, where the form moves
+ * to the left of the keypad (at 768px the side nav leaves too little room
+ * for both columns).
+ *
+ * Without `entry` it adds an entry; with it, it edits that entry. The kind
+ * is controlled (the route's search parameter when adding). Nothing is
+ * focused on mount, so a phone never opens its own keyboard over the keypad.
+ */
+export function EntryForm({
+  wallets,
+  entry,
+  kind,
+  onKindChange,
+  walletId: initialWalletId,
+  currency,
+  amountMode = 'keypad',
+  onClose,
+  onDone,
+  onDelete,
+}: {
+  /** Every wallet, archived ones included; the screen has loaded them. */
+  wallets: readonly Wallet[]
+  entry?: Entry
+  kind: EntryKind
+  onKindChange: (kind: EntryKind) => void
+  /** The wallet chosen at first. */
+  walletId: string
+  /** Only wallets in this currency are offered (an edited entry keeps its currency). */
+  currency?: string
+  amountMode?: AmountMode
+  /** The × key. */
+  onClose: () => void
+  /** After a successful save. */
+  onDone: () => void
+  /** Shows Delete in the top bar (edit mode). */
+  onDelete?: () => void
+}) {
+  const { m, intlLocale } = useI18n()
+  const { repo } = useLedger()
+  const titleId = useId()
+  const kindLabelId = useId()
+  const walletLabelId = useId()
+  const tagsLabelId = useId()
+  const whenLabelId = useId()
+  const descriptionId = useId()
+  const descriptionErrorId = useId()
+  const descriptionInput = useRef<HTMLInputElement>(null)
+  const busy = useRef(false)
+
+  const [amountText, setAmountText] = useState(() => (entry ? formatAmountForInput(entry.amount, intlLocale) : ''))
+  const [walletId, setWalletId] = useState(initialWalletId)
+  const [tags, setTags] = useState<string[]>(() => entry?.tags ?? [])
+  const [occurredAt, setOccurredAt] = useState<string | undefined>(entry?.occurredAt)
+  const [description, setDescription] = useState(entry?.description ?? '')
+  const [amountError, setAmountError] = useState(false)
+  const [descriptionError, setDescriptionError] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  // The screen passes a wallet that exists; `find` only misses if it was removed meanwhile.
+  const wallet = wallets.find((w) => w.id === walletId) ?? wallets.find((w) => w.id === initialWalletId)
+  const walletCurrency = wallet?.currency ?? currency ?? 'XXX'
+  const amount = amountFromText(amountText, intlLocale)
+
+  function changeAmount(next: string | ((text: string) => string)) {
+    setAmountText(next)
+    setAmountError(false)
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (busy.current) return
+    const trimmed = description.trim()
+    setAmountError(amount === null)
+    setDescriptionError(trimmed === '')
+    if (amount === null) {
+      // Close the phone's keyboard, so the keypad is in view to fix the amount.
+      if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
+      return
+    }
+    if (trimmed === '') {
+      descriptionInput.current?.focus()
+      return
+    }
+
+    busy.current = true
+    setFailed(false)
+    try {
+      const input = { kind, walletId, amount, description: trimmed, tags, occurredAt }
+      if (entry) {
+        await repo.updateEntry(entry.id, input)
+      } else {
+        await repo.addEntry(input)
+        deviceSettings.update({ lastWalletId: walletId })
+      }
+      toast.show({ message: m.entries.saved })
+      onDone()
+    } catch {
+      setFailed(true)
+    } finally {
+      busy.current = false
+    }
+  }
+
+  const amountErrorText = amountError ? m.entries.amountRequired : null
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => void submit(event)}
+      aria-labelledby={titleId}
+      className="flex min-h-dvh flex-col pt-[var(--sa-top)] pb-[calc(10px+var(--sa-bottom))] md:max-w-[520px] md:px-6 md:pt-[calc(18px+var(--sa-top))] md:pb-6 lg:grid lg:min-h-0 lg:max-w-[920px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-7 lg:px-7 lg:pb-8"
+    >
+      <TopBar titleId={titleId} title={entry ? m.entries.editTitle : m.entries.addTitle} onClose={onClose} onDelete={onDelete} />
+
+      <div className="mx-4 mt-0.5 md:mx-0 lg:col-start-1">
+        {amountMode === 'keypad' ? (
+          <AmountReadout
+            text={amountText}
+            currency={walletCurrency}
+            kind={kind}
+            context={wallet?.name ?? ''}
+            error={amountErrorText}
+          />
+        ) : (
+          <AmountField
+            text={amountText}
+            onTextChange={changeAmount}
+            currency={walletCurrency}
+            kind={kind}
+            context={wallet?.name}
+            error={amountErrorText}
+          />
+        )}
+      </div>
+
+      <div className="mx-4 mt-2 md:mx-0 md:mt-3 lg:col-start-1">
+        <span id={kindLabelId} className="sr-only">
+          {m.entries.kind}
+        </span>
+        <SlideSwitch
+          labelledBy={kindLabelId}
+          value={kind}
+          onChange={onKindChange}
+          options={[
+            { value: 'expense', label: m.entries.expense },
+            { value: 'income', label: m.entries.income },
+          ]}
+        />
+      </div>
+
+      <div className="mx-4 mt-1.5 border-t border-border md:mx-0 md:mt-2.5 lg:col-start-1">
+        <FormRow labelId={walletLabelId} label={m.entries.wallet}>
+          <WalletSelect wallets={wallets} value={walletId} onChange={setWalletId} currency={currency} labelledBy={walletLabelId} />
+        </FormRow>
+        <FormRow labelId={tagsLabelId} label={m.entries.tags}>
+          <TagInput value={tags} onChange={setTags} labelledBy={tagsLabelId} />
+        </FormRow>
+        <FormRow labelId={whenLabelId} label={m.entries.when}>
+          <OccurredAtField value={occurredAt} onChange={setOccurredAt} labelledBy={whenLabelId} alwaysOpen={entry !== undefined} />
+        </FormRow>
+      </div>
+
+      {/* Pinned to the bottom, above the keypad; from 1024px its children join the two-column grid. */}
+      <div className="mt-auto pt-3 lg:contents">
+        {failed && (
+          <p role="alert" className="mx-4 mb-2 flex items-start gap-2 text-[15px] font-semibold text-expense md:mx-0 lg:col-start-1 lg:mt-3 lg:mb-0">
+            <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
+            {m.entries.saveFailed}
+          </p>
+        )}
+
+        {/* A click anywhere on the slot focuses the field, as a label would. */}
+        <div
+          onClick={() => descriptionInput.current?.focus()}
+          className="slot mx-4 block min-h-[54px] cursor-text rounded-tile px-3.5 pt-[7px] pb-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus md:mx-0 lg:col-start-1 lg:mt-3.5"
+          style={descriptionError ? { boxShadow: 'var(--slot-shadow), inset 0 0 0 1.5px var(--color-expense)' } : undefined}
+        >
+          <span className="flex justify-between gap-3 text-[13px] leading-4 font-medium text-fg-muted">
+            <label htmlFor={descriptionId}>{m.entries.description}</label>
+            {descriptionError ? (
+              <span id={descriptionErrorId} className="font-semibold text-expense">
+                {m.entries.descriptionRequired}
+              </span>
+            ) : (
+              description.length > COUNTER_FROM && <span>{m.entries.descriptionCount(description.length)}</span>
+            )}
+          </span>
+          <input
+            ref={descriptionInput}
+            id={descriptionId}
+            value={description}
+            onChange={(event) => {
+              setDescription(event.target.value)
+              setDescriptionError(false)
+            }}
+            maxLength={DESCRIPTION_MAX}
+            placeholder={m.entries.descriptionPlaceholder}
+            enterKeyHint="done"
+            autoComplete="off"
+            aria-required="true"
+            aria-invalid={descriptionError || undefined}
+            aria-describedby={descriptionError ? descriptionErrorId : undefined}
+            className="block w-full bg-transparent p-0 text-base leading-6 font-semibold outline-none placeholder:font-medium placeholder:text-fg-muted"
+          />
+        </div>
+
+        {amountMode === 'keypad' ? (
+          <div className="mx-4 mt-2.5 md:mx-0 md:mt-3.5 lg:col-start-2 lg:row-span-5 lg:row-start-2 lg:mt-1">
+            <Keypad
+              decimal={decimalChar(intlLocale)}
+              onKey={(key) => changeAmount((text) => applyKey(text, key, decimalChar(intlLocale)))}
+              saveLabel={m.common.save}
+            />
+          </div>
+        ) : (
+          <button
+            type="submit"
+            className="commit mx-4 mt-[18px] flex min-h-[52px] items-center justify-center gap-2 rounded-pill text-base font-bold md:mx-0 lg:col-start-1"
+          >
+            <Icon name="check" size={20} strokeWidth={2.25} />
+            {m.common.save}
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+/** × on the left, the title, and Delete on the right when editing. */
+export function TopBar({
+  titleId,
+  title,
+  onClose,
+  onDelete,
+}: {
+  titleId: string
+  title: string
+  onClose: () => void
+  onDelete?: () => void
+}) {
+  const { m } = useI18n()
+  return (
+    <div className="flex h-12 flex-none items-center justify-between gap-2 px-2.5 lg:col-span-2 md:mb-1.5 md:h-auto md:justify-start md:gap-3 md:px-0">
+      <button type="button" aria-label={m.common.close} onClick={onClose} className="key grid size-11 flex-none place-items-center rounded-full">
+        <Icon name="x" size={20} strokeWidth={2} />
+      </button>
+      <h1 id={titleId} className="min-w-0 truncate text-[17px] font-bold md:text-[26px] md:tracking-[-0.01em]">
+        {title}
+      </h1>
+      {onDelete ? (
+        <button
+          type="button"
+          aria-label={m.common.delete}
+          onClick={onDelete}
+          className="grid size-11 flex-none place-items-center rounded-full text-expense md:ml-auto"
+        >
+          <Icon name="trash" />
+        </button>
+      ) : (
+        <span aria-hidden="true" className="size-11 flex-none md:hidden" />
+      )}
+    </div>
+  )
+}
+
+/** A compact row: a 64px muted label, then the value. */
+export function FormRow({ labelId, label, children }: { labelId: string; label: string; children: ReactNode }) {
+  return (
+    <div className="relative flex min-h-11 items-center gap-1.5 border-b border-border">
+      <span id={labelId} className="w-16 flex-none text-[13px] font-medium text-fg-muted">
+        {label}
+      </span>
+      {children}
+    </div>
+  )
+}

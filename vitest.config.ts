@@ -11,5 +11,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.{ts,mjs}'],
     restoreMocks: true,
+    // A fixed zone (UTC+7, no daylight saving) for tests of local dates and times.
+    env: { TZ: 'Asia/Jakarta' },
   },
 })

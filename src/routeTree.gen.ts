@@ -16,6 +16,8 @@ import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
 import { Route as AppWalletsRouteImport } from './routes/_app/wallets'
+import { Route as AppEntriesEntryIdRouteImport } from './routes/_app/entries/$entryId'
+import { Route as AppEntriesNewRouteImport } from './routes/_app/entries/new'
 import { Route as AppWalletsIndexRouteImport } from './routes/_app/wallets/index'
 import { Route as AppWalletsWalletIdRouteImport } from './routes/_app/wallets/$walletId'
 
@@ -53,6 +55,16 @@ const AppWalletsRoute = AppWalletsRouteImport.update({
   path: '/wallets',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEntriesEntryIdRoute = AppEntriesEntryIdRouteImport.update({
+  id: '/entries/$entryId',
+  path: '/entries/$entryId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEntriesNewRoute = AppEntriesNewRouteImport.update({
+  id: '/entries/new',
+  path: '/entries/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWalletsIndexRoute = AppWalletsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -71,6 +83,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
   '/wallets': typeof AppWalletsRouteWithChildren
+  '/entries/$entryId': typeof AppEntriesEntryIdRoute
+  '/entries/new': typeof AppEntriesNewRoute
   '/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/wallets/': typeof AppWalletsIndexRoute
 }
@@ -80,6 +94,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
   '/': typeof AppIndexRoute
+  '/entries/$entryId': typeof AppEntriesEntryIdRoute
+  '/entries/new': typeof AppEntriesNewRoute
   '/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/wallets': typeof AppWalletsIndexRoute
 }
@@ -92,6 +108,8 @@ export interface FileRoutesById {
   '/_app/summary': typeof AppSummaryRoute
   '/_app/wallets': typeof AppWalletsRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/entries/$entryId': typeof AppEntriesEntryIdRoute
+  '/_app/entries/new': typeof AppEntriesNewRoute
   '/_app/wallets/$walletId': typeof AppWalletsWalletIdRoute
   '/_app/wallets/': typeof AppWalletsIndexRoute
 }
@@ -104,6 +122,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/summary'
     | '/wallets'
+    | '/entries/$entryId'
+    | '/entries/new'
     | '/wallets/$walletId'
     | '/wallets/'
   fileRoutesByTo: FileRoutesByTo
@@ -113,6 +133,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/summary'
     | '/'
+    | '/entries/$entryId'
+    | '/entries/new'
     | '/wallets/$walletId'
     | '/wallets'
   id:
@@ -124,6 +146,8 @@ export interface FileRouteTypes {
     | '/_app/summary'
     | '/_app/wallets'
     | '/_app/'
+    | '/_app/entries/$entryId'
+    | '/_app/entries/new'
     | '/_app/wallets/$walletId'
     | '/_app/wallets/'
   fileRoutesById: FileRoutesById
@@ -184,6 +208,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWalletsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/entries/$entryId': {
+      id: '/_app/entries/$entryId'
+      path: '/entries/$entryId'
+      fullPath: '/entries/$entryId'
+      preLoaderRoute: typeof AppEntriesEntryIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/entries/new': {
+      id: '/_app/entries/new'
+      path: '/entries/new'
+      fullPath: '/entries/new'
+      preLoaderRoute: typeof AppEntriesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/wallets/': {
       id: '/_app/wallets/'
       path: '/'
@@ -221,6 +259,8 @@ interface AppRouteChildren {
   AppSummaryRoute: typeof AppSummaryRoute
   AppWalletsRoute: typeof AppWalletsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
+  AppEntriesEntryIdRoute: typeof AppEntriesEntryIdRoute
+  AppEntriesNewRoute: typeof AppEntriesNewRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -229,6 +269,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSummaryRoute: AppSummaryRoute,
   AppWalletsRoute: AppWalletsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
+  AppEntriesEntryIdRoute: AppEntriesEntryIdRoute,
+  AppEntriesNewRoute: AppEntriesNewRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -120,4 +120,23 @@ describe('WalletDetail', () => {
     expect(await screen.findByText("This wallet doesn't exist or was deleted.")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Wallets' })).toHaveAttribute('href', '/wallets')
   })
+
+  it("lists the wallet's entries by day, or says there are none", async () => {
+    await renderApp(<ListAndDetail name="Rent" />, { seed })
+
+    const article = await screen.findByRole('article', { name: 'Rent' })
+    const entries = within(article).getByRole('region', { name: 'Entries' })
+    const rows = within(entries).getAllByRole('link')
+    expect(rows.map((row) => row.querySelector('[data-sign]')?.textContent?.replace(/\u00a0/g, ' '))).toEqual(
+      expect.arrayContaining(['−IDR 1,250,000', '+IDR 1,000,000']),
+    )
+    expect(within(entries).getByText('December rent')).toBeInTheDocument()
+  })
+
+  it('says a wallet without entries has none', async () => {
+    await renderApp(<ListAndDetail name="Spare" />, { seed })
+
+    const article = await screen.findByRole('article', { name: 'Spare' })
+    expect(within(article).getByText('No entries in this wallet yet.')).toBeInTheDocument()
+  })
 })
