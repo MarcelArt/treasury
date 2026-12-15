@@ -6,10 +6,21 @@ import { Icon } from '#/features/ui/Icon'
 
 /**
  * DESIGN.md "EntryRow": the description over a meta line (time, the wallet
- * when `showWallet`, then ⇄ for a transfer half and the tag chips), and the
- * signed amount on the right. The whole row opens the entry.
+ * when `showWallet`, then ⇄ "To/From ‹wallet›" for a transfer half and the tag
+ * chips), and the signed amount on the right. The whole row opens the entry.
  */
-export function EntryRow({ entry, wallet, showWallet }: { entry: Entry; wallet: Wallet | undefined; showWallet: boolean }) {
+export function EntryRow({
+  entry,
+  wallet,
+  otherWallet,
+  showWallet,
+}: {
+  entry: Entry
+  wallet: Wallet | undefined
+  /** The other half's wallet, when `entry` is half of a transfer. */
+  otherWallet?: Wallet
+  showWallet: boolean
+}) {
   const { m, intlLocale } = useI18n()
   const time = new Intl.DateTimeFormat(intlLocale, { timeStyle: 'short' }).format(new Date(entry.occurredAt))
 
@@ -25,8 +36,17 @@ export function EntryRow({ entry, wallet, showWallet }: { entry: Entry; wallet: 
           <time dateTime={entry.occurredAt}>{time}</time>
           {showWallet && wallet && <span className="truncate">{wallet.name}</span>}
           {entry.transferId !== null && (
-            <span role="img" aria-label={m.entries.transfer} className="inline-flex">
-              <Icon name="transfer" size={14} strokeWidth={2} />
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <span role="img" aria-label={m.entries.transfer} className="inline-flex flex-none">
+                <Icon name="transfer" size={14} strokeWidth={2} />
+              </span>
+              {otherWallet && (
+                <span className="truncate">
+                  {entry.kind === 'expense'
+                    ? m.transfers.toWallet(otherWallet.name)
+                    : m.transfers.fromWallet(otherWallet.name)}
+                </span>
+              )}
             </span>
           )}
           {entry.tags.map((tag) => (

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { Dispatch, FormEvent, ReactNode, RefObject, SetStateAction } from 'react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useLedger } from '#/lib/db/ledger-context'
 import type { Entry, EntryKind, Wallet } from '#/lib/ledger/types'
@@ -7,16 +7,30 @@ import { formatAmountForInput, parseAmount } from '#/lib/money/money'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import { toast } from '#/features/feedback/toast-store'
 import { Icon } from '#/features/ui/Icon'
-import { SlideSwitch } from '#/features/ui/SlideSwitch'
 import { AmountField } from './AmountField'
 import { AmountReadout } from './AmountReadout'
 import { Keypad } from './Keypad'
 import { applyKey, decimalChar } from './keypad-text'
+import { KindSwitch } from './KindSwitch'
+import type { EntryFormKind } from './KindSwitch'
 import { OccurredAtField } from './OccurredAtField'
 import { TagInput } from './TagInput'
 import { WalletSelect } from './WalletSelect'
 
 export type AmountMode = 'keypad' | 'field'
+
+/** Shared fields carried across Expense / Income / Transfer on the Add screen. */
+export interface EntryDraft {
+  amountText: string
+  description: string
+  tags: string[]
+}
+
+export const EMPTY_ENTRY_DRAFT: EntryDraft = {
+  amountText: '',
+  description: '',
+  tags: [],
+}
 
 export const DESCRIPTION_MAX = 200
 /** The character counter shows once the description passes this length. */
@@ -43,55 +57,65 @@ export function amountFromText(text: string, intlLocale: string): number | null 
  * is controlled (the route's search parameter when adding). Nothing is
  * focused on mount, so a phone never opens its own keyboard over the keypad.
  */
-export function EntryForm({
-  wallets,
-  entry,
-  kind,
-  onKindChange,
-  walletId: initialWalletId,
-  currency,
-  amountMode = 'keypad',
-  onClose,
-  onDone,
-  onDelete,
-}: {
-  /** Every wallet, archived ones included; the screen has loaded them. */
-  wallets: readonly Wallet[]
-  entry?: Entry
-  kind: EntryKind
-  onKindChange: (kind: EntryKind) => void
-  /** The wallet chosen at first. */
-  walletId: string
-  /** Only wallets in this currency are offered (an edited entry keeps its currency). */
-  currency?: string
-  amountMode?: AmountMode
-  /** The × key. */
-  onClose: () => void
-  /** After a successful save. */
-  onDone: () => void
-  /** Shows Delete in the top bar (edit mode). */
-  onDelete?: () => void
-}) {
+export function EntryForm(
+  props: {
+    /** Every wallet, archived ones included; the screen has loaded them. */
+    wallets: readonly Wallet[]
+    kind: EntryKind
+    /** The wallet chosen at first. */
+    walletId: string
+    /** Only wallets in this currency are offered (an edited entry keeps its currency). */
+    currency?: string
+    amountMode?: AmountMode
+    draft?: EntryDraft
+    onDraftChange?: Dispatch<SetStateAction<EntryDraft>>
+    /** The × key. */
+    onClose: () => void
+    /** After a successful save. */
+    onDone: () => void
+    /** Shows Delete in the top bar (edit mode). */
+    onDelete?: () => void
+  } & (
+    | { entry?: undefined; onKindChange: (kind: EntryFormKind) => void }
+    | { entry: Entry; onKindChange: (kind: EntryKind) => void }
+  ),
+) {
+  const {
+    wallets,
+    entry,
+    kind,
+    walletId: initialWalletId,
+    currency,
+    amountMode = 'keypad',
+    draft,
+    onDraftChange,
+    onClose,
+    onDone,
+    onDelete,
+  } = props
   const { m, intlLocale } = useI18n()
   const { repo } = useLedger()
   const titleId = useId()
-  const kindLabelId = useId()
   const walletLabelId = useId()
   const tagsLabelId = useId()
   const whenLabelId = useId()
-  const descriptionId = useId()
-  const descriptionErrorId = useId()
   const descriptionInput = useRef<HTMLInputElement>(null)
   const busy = useRef(false)
 
-  const [amountText, setAmountText] = useState(() => (entry ? formatAmountForInput(entry.amount, intlLocale) : ''))
+  const [localAmountText, setLocalAmountText] = useState(() =>
+    entry ? formatAmountForInput(entry.amount, intlLocale) : (draft?.amountText ?? ''),
+  )
   const [walletId, setWalletId] = useState(initialWalletId)
-  const [tags, setTags] = useState<string[]>(() => entry?.tags ?? [])
+  const [localTags, setLocalTags] = useState<string[]>(() => entry?.tags ?? draft?.tags ?? [])
   const [occurredAt, setOccurredAt] = useState<string | undefined>(entry?.occurredAt)
-  const [description, setDescription] = useState(entry?.description ?? '')
+  const [localDescription, setLocalDescription] = useState(entry?.description ?? draft?.description ?? '')
   const [amountError, setAmountError] = useState(false)
   const [descriptionError, setDescriptionError] = useState(false)
   const [failed, setFailed] = useState(false)
+
+  const amountText = draft ? draft.amountText : localAmountText
+  const tags = draft ? draft.tags : localTags
+  const description = draft ? draft.description : localDescription
 
   // The screen passes a wallet that exists; `find` only misses if it was removed meanwhile.
   const wallet = wallets.find((w) => w.id === walletId) ?? wallets.find((w) => w.id === initialWalletId)
@@ -99,8 +123,26 @@ export function EntryForm({
   const amount = amountFromText(amountText, intlLocale)
 
   function changeAmount(next: string | ((text: string) => string)) {
-    setAmountText(next)
+    if (draft && onDraftChange) {
+      onDraftChange((prev) => ({
+        ...prev,
+        amountText: typeof next === 'function' ? next(prev.amountText) : next,
+      }))
+    } else {
+      setLocalAmountText(next)
+    }
     setAmountError(false)
+  }
+
+  function changeTags(next: string[]) {
+    if (draft && onDraftChange) onDraftChange((prev) => ({ ...prev, tags: next }))
+    else setLocalTags(next)
+  }
+
+  function changeDescription(next: string) {
+    if (draft && onDraftChange) onDraftChange((prev) => ({ ...prev, description: next }))
+    else setLocalDescription(next)
+    setDescriptionError(false)
   }
 
   async function submit(event: FormEvent) {
@@ -171,18 +213,11 @@ export function EntryForm({
       </div>
 
       <div className="mx-4 mt-2 md:mx-0 md:mt-3 lg:col-start-1">
-        <span id={kindLabelId} className="sr-only">
-          {m.entries.kind}
-        </span>
-        <SlideSwitch
-          labelledBy={kindLabelId}
-          value={kind}
-          onChange={onKindChange}
-          options={[
-            { value: 'expense', label: m.entries.expense },
-            { value: 'income', label: m.entries.income },
-          ]}
-        />
+        {props.entry ? (
+          <KindSwitch allowTransfer={false} value={kind} onChange={props.onKindChange} />
+        ) : (
+          <KindSwitch value={kind} onChange={props.onKindChange} />
+        )}
       </div>
 
       <div className="mx-4 mt-1.5 border-t border-border md:mx-0 md:mt-2.5 lg:col-start-1">
@@ -190,7 +225,7 @@ export function EntryForm({
           <WalletSelect wallets={wallets} value={walletId} onChange={setWalletId} currency={currency} labelledBy={walletLabelId} />
         </FormRow>
         <FormRow labelId={tagsLabelId} label={m.entries.tags}>
-          <TagInput value={tags} onChange={setTags} labelledBy={tagsLabelId} />
+          <TagInput value={tags} onChange={changeTags} labelledBy={tagsLabelId} />
         </FormRow>
         <FormRow labelId={whenLabelId} label={m.entries.when}>
           <OccurredAtField value={occurredAt} onChange={setOccurredAt} labelledBy={whenLabelId} alwaysOpen={entry !== undefined} />
@@ -206,40 +241,12 @@ export function EntryForm({
           </p>
         )}
 
-        {/* A click anywhere on the slot focuses the field, as a label would. */}
-        <div
-          onClick={() => descriptionInput.current?.focus()}
-          className="slot mx-4 block min-h-[54px] cursor-text rounded-tile px-3.5 pt-[7px] pb-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus md:mx-0 lg:col-start-1 lg:mt-3.5"
-          style={descriptionError ? { boxShadow: 'var(--slot-shadow), inset 0 0 0 1.5px var(--color-expense)' } : undefined}
-        >
-          <span className="flex justify-between gap-3 text-[13px] leading-4 font-medium text-fg-muted">
-            <label htmlFor={descriptionId}>{m.entries.description}</label>
-            {descriptionError ? (
-              <span id={descriptionErrorId} className="font-semibold text-expense">
-                {m.entries.descriptionRequired}
-              </span>
-            ) : (
-              description.length > COUNTER_FROM && <span>{m.entries.descriptionCount(description.length)}</span>
-            )}
-          </span>
-          <input
-            ref={descriptionInput}
-            id={descriptionId}
-            value={description}
-            onChange={(event) => {
-              setDescription(event.target.value)
-              setDescriptionError(false)
-            }}
-            maxLength={DESCRIPTION_MAX}
-            placeholder={m.entries.descriptionPlaceholder}
-            enterKeyHint="done"
-            autoComplete="off"
-            aria-required="true"
-            aria-invalid={descriptionError || undefined}
-            aria-describedby={descriptionError ? descriptionErrorId : undefined}
-            className="block w-full bg-transparent p-0 text-base leading-6 font-semibold outline-none placeholder:font-medium placeholder:text-fg-muted"
-          />
-        </div>
+        <DescriptionField
+          inputRef={descriptionInput}
+          value={description}
+          onChange={changeDescription}
+          error={descriptionError}
+        />
 
         {amountMode === 'keypad' ? (
           <div className="mx-4 mt-2.5 md:mx-0 md:mt-3.5 lg:col-start-2 lg:row-span-5 lg:row-start-2 lg:mt-1">
@@ -260,6 +267,56 @@ export function EntryForm({
         )}
       </div>
     </form>
+  )
+}
+
+/** The description slot pinned above the keypad, with a counter past 180 characters. */
+export function DescriptionField({
+  inputRef,
+  value,
+  onChange,
+  error,
+}: {
+  inputRef: RefObject<HTMLInputElement | null>
+  value: string
+  onChange: (value: string) => void
+  error: boolean
+}) {
+  const { m } = useI18n()
+  const descriptionId = useId()
+  const descriptionErrorId = useId()
+
+  return (
+    <div
+      onClick={() => inputRef.current?.focus()}
+      className="slot mx-4 block min-h-[54px] cursor-text rounded-tile px-3.5 pt-[7px] pb-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus md:mx-0 lg:col-start-1 lg:mt-3.5"
+      style={error ? { boxShadow: 'var(--slot-shadow), inset 0 0 0 1.5px var(--color-expense)' } : undefined}
+    >
+      <span className="flex justify-between gap-3 text-[13px] leading-4 font-medium text-fg-muted">
+        <label htmlFor={descriptionId}>{m.entries.description}</label>
+        {error ? (
+          <span id={descriptionErrorId} className="font-semibold text-expense">
+            {m.entries.descriptionRequired}
+          </span>
+        ) : (
+          value.length > COUNTER_FROM && <span>{m.entries.descriptionCount(value.length)}</span>
+        )}
+      </span>
+      <input
+        ref={inputRef}
+        id={descriptionId}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        maxLength={DESCRIPTION_MAX}
+        placeholder={m.entries.descriptionPlaceholder}
+        enterKeyHint="done"
+        autoComplete="off"
+        aria-required="true"
+        aria-invalid={error || undefined}
+        aria-describedby={error ? descriptionErrorId : undefined}
+        className="block w-full bg-transparent p-0 text-base leading-6 font-semibold outline-none placeholder:font-medium placeholder:text-fg-muted"
+      />
+    </div>
   )
 }
 

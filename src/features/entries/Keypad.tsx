@@ -33,11 +33,13 @@ export function Keypad({
   decimal,
   onKey,
   saveLabel,
+  saveDisabled = false,
 }: {
   /** The language's decimal separator, shown on its key. */
   decimal: string
   onKey: (key: KeypadKey) => void
   saveLabel: string
+  saveDisabled?: boolean
 }) {
   const { m } = useI18n()
 
@@ -88,7 +90,8 @@ export function Keypad({
       </button>
       <button
         type="submit"
-        className="commit col-start-4 row-span-3 row-start-2 flex size-full flex-col items-center justify-center gap-2 rounded-[40px]"
+        disabled={saveDisabled}
+        className={`${saveDisabled ? 'unavailable' : 'commit'} col-start-4 row-span-3 row-start-2 flex size-full flex-col items-center justify-center gap-2 rounded-[40px]`}
       >
         <Icon name="check" size={26} strokeWidth={2.25} />
         <span className="text-[17px] font-bold tracking-[0.01em]">{saveLabel}</span>

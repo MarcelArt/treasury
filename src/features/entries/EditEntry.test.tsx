@@ -175,7 +175,7 @@ describe('EditEntryScreen', () => {
     expect((await repo.snapshot()).entries[0].walletId).toBe(ids.catering)
   })
 
-  it('shows a transfer half read-only', async () => {
+  it('routes a transfer half to the transfer editor', async () => {
     await renderApp(<Screen id={() => ids.transferHalf} />, {
       language: 'id',
       seed: async (repo) => {
@@ -191,11 +191,12 @@ describe('EditEntryScreen', () => {
       },
     })
 
-    expect(await screen.findByRole('heading', { name: 'Transfer' })).toBeInTheDocument()
-    expect(screen.getByText('Transfer belum bisa diubah di sini.')).toBeInTheDocument()
-    expect(screen.getByText('Dana perbaikan atap')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Simpan' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Hapus' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ubah transfer' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Dari' })).toHaveValue(ids.personal)
+    expect(screen.getByRole('combobox', { name: 'Ke' })).toHaveValue(ids.catering)
+    expect(screen.getByRole('textbox', { name: 'Keterangan' })).toHaveValue('Dana perbaikan atap')
+    expect(screen.getByRole('button', { name: 'Simpan' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hapus' })).toBeInTheDocument()
   })
 
   it('says so when the entry does not exist', async () => {

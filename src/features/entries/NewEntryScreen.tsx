@@ -1,12 +1,15 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useWallets } from '#/lib/db/hooks'
-import type { EntryKind, Wallet } from '#/lib/ledger/types'
+import type { Wallet } from '#/lib/ledger/types'
 import { useDeviceSettings } from '#/lib/settings/device-settings'
+import { TransferForm } from '#/features/transfers/TransferForm'
 import { Icon } from '#/features/ui/Icon'
-import { EntryForm, TopBar } from './EntryForm'
-import type { AmountMode } from './EntryForm'
+import { EMPTY_ENTRY_DRAFT, EntryForm, TopBar } from './EntryForm'
+import type { AmountMode, EntryDraft } from './EntryForm'
+import type { EntryFormKind } from './KindSwitch'
 import { useNavigateBack } from './navigate-back'
 
 /** `preferred` (the route's `walletId`), else the last wallet used, else the first; each only while active. */
@@ -18,36 +21,64 @@ export function defaultWalletId(active: readonly Wallet[], preferred: string | u
 }
 
 /**
- * /entries/new: the kind switch and the income / expense form (step 09 adds
- * the transfer form). The kind lives in the route, so `onKindChange` updates
- * it; `walletId` preselects a wallet. With no active wallet, it sends the
- * person to create one.
+ * /entries/new: the kind switch and either the income / expense form or the
+ * transfer form. The kind lives in the route, so `onKindChange` updates it;
+ * `draft` carries the typed amount, description and tags across kind switches.
+ * With no active wallet, it sends the person to create one.
  */
 export function NewEntryScreen({
   kind,
   walletId,
   onKindChange,
+  draft,
+  onDraftChange,
   amountMode,
 }: {
-  kind: EntryKind
+  kind: EntryFormKind
   walletId?: string
-  onKindChange: (kind: EntryKind) => void
+  onKindChange: (kind: EntryFormKind) => void
+  draft?: EntryDraft
+  onDraftChange?: Dispatch<SetStateAction<EntryDraft>>
   amountMode?: AmountMode
 }) {
   const wallets = useWallets({ includeArchived: true })
   const { lastWalletId } = useDeviceSettings()
   const close = useNavigateBack()
+  const [localDraft, setLocalDraft] = useState<EntryDraft>(EMPTY_ENTRY_DRAFT)
+
+  const activeDraft = draft ?? localDraft
+  const updateDraft = onDraftChange ?? setLocalDraft
 
   if (wallets === undefined) return null
   const active = wallets.filter((w) => !w.archived)
   if (active.length === 0) return <NoWallets onClose={close} />
+
+  const chosenWalletId = defaultWalletId(active, walletId, lastWalletId)
+
+  if (kind === 'transfer') {
+    return (
+      <TransferForm
+        mode="add"
+        wallets={wallets}
+        fromWalletId={chosenWalletId}
+        onKindChange={onKindChange}
+        draft={activeDraft}
+        onDraftChange={updateDraft}
+        amountMode={amountMode}
+        onClose={close}
+        onDone={close}
+      />
+    )
+  }
 
   return (
     <EntryForm
       wallets={wallets}
       kind={kind}
       onKindChange={onKindChange}
-      walletId={defaultWalletId(active, walletId, lastWalletId)}
+      walletId={chosenWalletId}
+      draft={activeDraft}
+      onDraftChange={updateDraft}
       amountMode={amountMode}
       onClose={close}
       onDone={close}
