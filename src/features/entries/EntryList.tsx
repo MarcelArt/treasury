@@ -50,10 +50,16 @@ export function EntryList({
   entries,
   wallets,
   showWallet,
+  selectedId,
+  onSelect,
 }: {
   entries: readonly Entry[]
   wallets: readonly Wallet[]
   showWallet: boolean
+  /** Highlighted entry id in the tablet split view. */
+  selectedId?: string
+  /** When provided, clicking a row calls `onSelect(id)` instead of navigating. */
+  onSelect?: (id: string) => void
 }) {
   const { m, intlLocale } = useI18n()
   const { db } = useLedger()
@@ -112,12 +118,14 @@ export function EntryList({
           <h3 className="mx-5 mt-4 text-[13px] font-semibold text-fg-muted md:mx-6">{label(group.day)}</h3>
           <ul className="px-5 md:px-6">
             {group.entries.map((entry) => (
-              <li key={entry.id}>
+              <li key={entry.id} className="[&:has(+li_[aria-current=true])>*]:border-transparent">
                 <EntryRow
                   entry={entry}
                   wallet={byId.get(entry.walletId)}
                   otherWallet={otherWalletOf(entry)}
                   showWallet={showWallet}
+                  selected={selectedId === entry.id}
+                  onSelect={onSelect}
                 />
               </li>
             ))}

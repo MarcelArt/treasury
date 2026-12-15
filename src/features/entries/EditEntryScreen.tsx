@@ -19,27 +19,38 @@ export const UNDO_DELETE_MS = 6000
  * plain entry the wallet can change only to one with the same currency; for a
  * transfer half, editing or deleting applies to both halves.
  */
-export function EditEntryScreen({ id, amountMode }: { id: string; amountMode?: AmountMode }) {
+export function EditEntryScreen({
+  id,
+  amountMode,
+  onDone,
+}: {
+  id: string
+  amountMode?: AmountMode
+  /** Called on close, save, or delete; defaults to navigating back. */
+  onDone?: () => void
+}) {
   const entry = useEntry(id)
   const wallets = useWallets({ includeArchived: true })
-  const close = useNavigateBack()
+  const navigateBack = useNavigateBack()
+  const close = onDone ?? navigateBack
   // Set once the entry is deleted, so the screen does not flash "not found" while it leaves.
-  const [leaving, setLeaving] = useState(false)
+  const [leavingId, setLeavingId] = useState<string | null>(null)
 
-  if (leaving || entry === undefined || wallets === undefined) return null
+  if (leavingId === id || entry === undefined || wallets === undefined) return null
   const wallet = entry && wallets.find((w) => w.id === entry.walletId)
   if (!entry || !wallet) return <EntryNotFound onClose={close} />
 
   if (entry.transferId !== null) {
     return (
       <EditTransfer
+        key={entry.transferId}
         entryId={entry.id}
         transferId={entry.transferId}
         wallets={wallets}
         amountMode={amountMode}
         onClose={close}
         onDeleted={() => {
-          setLeaving(true)
+          setLeavingId(id)
           close()
         }}
       />
@@ -55,7 +66,7 @@ export function EditEntryScreen({ id, amountMode }: { id: string; amountMode?: A
       amountMode={amountMode}
       onClose={close}
       onDeleted={() => {
-        setLeaving(true)
+        setLeavingId(id)
         close()
       }}
     />

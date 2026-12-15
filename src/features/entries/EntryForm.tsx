@@ -187,7 +187,11 @@ export function EntryForm(
       noValidate
       onSubmit={(event) => void submit(event)}
       aria-labelledby={titleId}
-      className="flex min-h-dvh flex-col pt-[var(--sa-top)] pb-[calc(10px+var(--sa-bottom))] md:max-w-[520px] md:px-6 md:pt-[calc(18px+var(--sa-top))] md:pb-6 lg:grid lg:min-h-0 lg:max-w-[920px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-7 lg:px-7 lg:pb-8"
+      className={
+        amountMode === 'keypad'
+          ? 'flex min-h-dvh flex-col pt-[var(--sa-top)] pb-[calc(10px+var(--sa-bottom))] md:max-w-[520px] md:px-6 md:pt-[calc(18px+var(--sa-top))] md:pb-6 lg:grid lg:min-h-0 lg:max-w-[920px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-7 lg:px-7 lg:pb-8'
+          : 'flex min-h-full flex-col pt-[var(--sa-top)] pb-[calc(18px+var(--sa-bottom))] md:max-w-[520px] md:px-[22px] md:pt-[calc(14px+var(--sa-top))] md:pb-6'
+      }
     >
       <TopBar titleId={titleId} title={entry ? m.entries.editTitle : m.entries.addTitle} onClose={onClose} onDelete={onDelete} />
 
@@ -232,8 +236,8 @@ export function EntryForm(
         </FormRow>
       </div>
 
-      {/* Pinned to the bottom, above the keypad; from 1024px its children join the two-column grid. */}
-      <div className="mt-auto pt-3 lg:contents">
+      {/* Pinned to the bottom, above the keypad; from 1024px in keypad mode its children join the two-column grid. */}
+      <div className={amountMode === 'keypad' ? 'mt-auto pt-3 lg:contents' : 'mt-auto pt-3'}>
         {failed && (
           <p role="alert" className="mx-4 mb-2 flex items-start gap-2 text-[15px] font-semibold text-expense md:mx-0 lg:col-start-1 lg:mt-3 lg:mb-0">
             <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
@@ -259,7 +263,7 @@ export function EntryForm(
         ) : (
           <button
             type="submit"
-            className="commit mx-4 mt-[18px] flex min-h-[52px] items-center justify-center gap-2 rounded-pill text-base font-bold md:mx-0 lg:col-start-1"
+            className="commit mx-4 mt-[18px] flex min-h-[52px] w-[calc(100%-32px)] items-center justify-center gap-2 rounded-pill text-base font-bold md:mx-0 md:w-full"
           >
             <Icon name="check" size={20} strokeWidth={2.25} />
             {m.common.save}

@@ -14,22 +14,24 @@ export function EntryRow({
   wallet,
   otherWallet,
   showWallet,
+  selected = false,
+  onSelect,
 }: {
   entry: Entry
   wallet: Wallet | undefined
   /** The other half's wallet, when `entry` is half of a transfer. */
   otherWallet?: Wallet
   showWallet: boolean
+  /** Highlighted in the tablet split view (`aria-current="true"`). */
+  selected?: boolean
+  /** When set (tablet split), clicking selects the row instead of navigating. */
+  onSelect?: (id: string) => void
 }) {
   const { m, intlLocale } = useI18n()
   const time = new Intl.DateTimeFormat(intlLocale, { timeStyle: 'short' }).format(new Date(entry.occurredAt))
 
-  return (
-    <Link
-      to="/entries/$entryId"
-      params={{ entryId: entry.id }}
-      className="flex min-h-[58px] items-center justify-between gap-3 border-b border-border py-2 no-underline"
-    >
+  const content = (
+    <>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold">{entry.description}</span>
         <span className="mt-0.5 flex items-center gap-[7px] overflow-hidden text-[13px] whitespace-nowrap text-fg-muted">
@@ -57,6 +59,31 @@ export function EntryRow({
         </span>
       </span>
       {wallet && <AmountText amount={entry.amount} currency={wallet.currency} tone={entry.kind} className="text-[15px] font-semibold" />}
+    </>
+  )
+
+  if (onSelect) {
+    return (
+      <button
+        type="button"
+        aria-current={selected ? 'true' : undefined}
+        onClick={() => onSelect(entry.id)}
+        className={`flex min-h-[58px] items-center justify-between gap-3 border-b py-2 text-left ${
+          selected ? 'slot -mx-2.5 w-[calc(100%+20px)] rounded-xl border-transparent px-2.5' : 'w-full border-border'
+        }`}
+      >
+        {content}
+      </button>
+    )
+  }
+
+  return (
+    <Link
+      to="/entries/$entryId"
+      params={{ entryId: entry.id }}
+      className="flex min-h-[58px] items-center justify-between gap-3 border-b border-border py-2 no-underline"
+    >
+      {content}
     </Link>
   )
 }

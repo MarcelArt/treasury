@@ -18,6 +18,7 @@ export function Sheet({
   title,
   onClose,
   back,
+  headerAction,
   children,
 }: {
   title: string
@@ -25,6 +26,8 @@ export function Sheet({
   onClose: () => void
   /** The ‹ key's label, e.g. "Back"; without it the header has a × key. */
   back?: string
+  /** Optional control between the title and the × key (e.g. "Clear all"). */
+  headerAction?: ReactNode
   children: ReactNode
 }) {
   const { m } = useI18n()
@@ -56,6 +59,7 @@ export function Sheet({
           <h2 id={titleId} className="min-w-0 flex-1 text-[19px] leading-[1.3] font-bold">
             {title}
           </h2>
+          {headerAction}
           {!back && (
             <button type="button" className={ROUND_KEY} aria-label={m.common.close} onClick={onClose}>
               <Icon name="x" size={18} strokeWidth={2} />
