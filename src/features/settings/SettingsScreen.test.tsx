@@ -104,6 +104,16 @@ describe('SettingsScreen', () => {
     expect(within(backup).getByRole('button', { name: /^Import a backup…/ })).toHaveAttribute('aria-haspopup', 'dialog')
     expect(within(backup).getByText(/Use JSON for a complete backup\./)).toBeInTheDocument()
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(headings.slice(headings.indexOf('Sync'))).toEqual(['Sync', 'Backup', 'Tags'])
+    expect(headings.slice(headings.indexOf('Sync'))).toEqual(['Sync', 'Backup', 'Tags', 'App'])
+  })
+
+  it('ends with the App section: install and storage status', async () => {
+    await renderSettings()
+
+    const app = await screen.findByRole('region', { name: 'App' })
+    expect(within(app).getByText('Install Treasury')).toBeInTheDocument()
+    expect(await within(app).findByText('Storage')).toBeInTheDocument()
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.at(-1)).toBe('App')
   })
 })

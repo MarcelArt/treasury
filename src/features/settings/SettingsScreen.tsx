@@ -10,11 +10,12 @@ import { SyncSection } from '#/features/sync/SyncSection'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { Icon } from '#/features/ui/Icon'
 import { SlideSwitch } from '#/features/ui/SlideSwitch'
+import { InstallSection } from './InstallSection'
 import { SettingsSection } from './SettingsSection'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
 
-/** Settings, in DESIGN.md order. Language and Theme are per device; later steps add App and About. */
+/** Settings, in DESIGN.md order. Language and Theme are per device; a later step adds About. */
 export function SettingsScreen() {
   const { m, language } = useI18n()
   const { theme } = useDeviceSettings()
@@ -66,6 +67,7 @@ export function SettingsScreen() {
             <Icon name="chevRight" size={18} className="text-fg-muted" />
           </Link>
         </SettingsSection>
+        <InstallSection />
       </div>
     </>
   )

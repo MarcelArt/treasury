@@ -13,3 +13,4 @@ SPA mode (`tanstackStart({ spa: { enabled: true } })`) is also on, only so the b
 
 - The production build command is `vite build && node scripts/build-sw.mjs`.
 - Future server routes must be listed in the service worker's `navigateFallbackDenylist` (already `/api/` and `/_serverFn/`).
+- Nitro serves `.output/public` from a file list it embeds when it bundles the server, and both `_shell.html` and `sw.js` are written after that. A production-only Nitro handler, `server/post-build-files.ts`, serves those two files from disk; without it they answer 404.

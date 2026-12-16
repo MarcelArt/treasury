@@ -200,6 +200,23 @@ export const id: Messages = {
   toast: {
     undo: 'Urungkan',
   },
+  pwa: {
+    updateAvailable: 'Pembaruan tersedia',
+    reload: 'Muat ulang',
+    title: 'Aplikasi',
+    install: 'Pasang Treasury',
+    installHint: 'Terbuka di jendelanya sendiri, bahkan saat offline.',
+    installFromMenu: 'Gunakan menu browser: Instal aplikasi atau Tambahkan ke layar utama.',
+    installed: 'Terpasang di perangkat ini',
+    installedHint: 'Treasury terbuka sebagai aplikasinya sendiri, bahkan saat offline.',
+    addToHomeScreen: 'Tambahkan ke Layar Utama',
+    iosSteps: 'Di Safari, ketuk Bagikan, lalu Tambahkan ke Layar Utama.',
+    iosWhy:
+      'Safari menghapus data situs yang tidak dikunjungi selama 7 hari. Jika dipasang, Treasury menyimpan buku kas Anda di perangkat ini.',
+    storage: 'Penyimpanan',
+    storageKept: 'Dijaga oleh browser',
+    storageMayClear: 'Bisa terhapus jika ruang perangkat hampir penuh',
+  },
   auth: {
     tagline: 'Buku kas untuk dompet-dompet Anda: apa yang masuk, apa yang keluar.',
     promiseLocal: 'Disimpan di perangkat ini dulu, jadi tetap jalan tanpa internet.',

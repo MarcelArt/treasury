@@ -1,6 +1,6 @@
 // Every user-visible string lives here and in messages.id.ts. Values that need
 // a number or a name are functions. Later steps add their own sections: entries,
-// transfers, history, summary, tags, sync, backup, privacy.
+// transfers, history, summary, tags, sync, backup, pwa, privacy.
 const walletCount = (n: number) => (n === 1 ? '1 wallet' : `${n} wallets`)
 const entryCount = (n: number) => (n === 1 ? '1 entry' : `${n} entries`)
 /** "3 wallets and 52 entries", leaving out a zero. */
@@ -202,6 +202,22 @@ export const en = {
   },
   toast: {
     undo: 'Undo',
+  },
+  pwa: {
+    updateAvailable: 'Update available',
+    reload: 'Reload',
+    title: 'App',
+    install: 'Install Treasury',
+    installHint: 'Opens in its own window, even offline.',
+    installFromMenu: "Use your browser's menu: Install app or Add to Home screen.",
+    installed: 'Installed on this device',
+    installedHint: 'Treasury opens as its own app, even offline.',
+    addToHomeScreen: 'Add to Home Screen',
+    iosSteps: 'In Safari, tap Share, then Add to Home Screen.',
+    iosWhy: "Safari clears a site's data after 7 days without a visit. Installed, Treasury keeps your ledger on this device.",
+    storage: 'Storage',
+    storageKept: 'Kept by the browser',
+    storageMayClear: 'May be cleared if the device is low on space',
   },
   auth: {
     tagline: 'A cash-flow ledger for your wallets: what came in, what went out.',

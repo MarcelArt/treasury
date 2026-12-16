@@ -5,6 +5,7 @@ import type { Messages } from '#/lib/i18n/messages.en'
 import { AuthError } from '#/lib/google/auth-client'
 import type { AuthErrorCode } from '#/lib/google/auth-client'
 import { sessionStore } from '#/lib/google/session'
+import { requestPersistentStorage } from '#/lib/pwa/storage'
 import { useServices } from '#/lib/services'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import type { Language } from '#/lib/settings/device-settings'
@@ -71,6 +72,8 @@ export function SignInScreen() {
         sessionStore.clearToken()
         throw e
       }
+      // The ledger now lives on this device: ask the browser to keep it.
+      void requestPersistentStorage()
       await navigate({ to: '/' })
     } catch (e) {
       setError(e instanceof AuthError ? e.code : 'unknown')

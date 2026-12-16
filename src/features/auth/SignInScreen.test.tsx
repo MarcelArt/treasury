@@ -31,6 +31,23 @@ describe('SignInScreen', () => {
     expect(auth.calls).toEqual([{ prompt: 'select_account' }])
   })
 
+  it('asks the browser to keep this device’s storage after signing in', async () => {
+    const user = userEvent.setup()
+    const persist = vi.fn(async () => true)
+    Object.defineProperty(navigator, 'storage', { value: { persist }, configurable: true })
+    try {
+      const { services } = createFakeServices()
+      await renderSignIn(services)
+
+      await user.click(await continueButton())
+
+      expect(await screen.findByTestId('route:/')).toBeInTheDocument()
+      expect(persist).toHaveBeenCalledOnce()
+    } finally {
+      Reflect.deleteProperty(navigator, 'storage')
+    }
+  })
+
   it('says so when the popup was closed, and keeps no session', async () => {
     const user = userEvent.setup()
     const { services, auth } = createFakeServices()

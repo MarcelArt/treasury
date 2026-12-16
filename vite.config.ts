@@ -19,10 +19,22 @@ const config = defineConfig({
     devtools(),
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
-      routeRules: { '/**': { headers: { 'cross-origin-opener-policy': 'same-origin-allow-popups' } } },
+      // Files written after Nitro lists the public ones (ADR-0005).
+      handlers: ['/sw.js', '/_shell.html'].map((route) => ({
+        route,
+        handler: './server/post-build-files.ts',
+        env: 'prod',
+      })),
+      routeRules: {
+        '/**': { headers: { 'cross-origin-opener-policy': 'same-origin-allow-popups' } },
+        '/sw.js': { headers: { 'cache-control': 'no-cache' } },
+        '/manifest.webmanifest': { headers: { 'content-type': 'application/manifest+json' } },
+      },
     }),
     tailwindcss(),
-    tanstackStart(),
+    // SPA mode only so the build writes /_shell.html, the service worker's
+    // navigation fallback (ADR-0005). Routes still render only in the browser.
+    tanstackStart({ spa: { enabled: true } }),
     viteReact(),
   ],
 })
