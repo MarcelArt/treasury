@@ -59,7 +59,7 @@ Files:
 // src/lib/google/drive-client.ts (modify)
 export const LEDGER_FILE_NAME = 'treasury-data.json'
 export const FOLDER_NAME = '.treasury'
-export interface DriveFileInfo { id: string; version: string; modifiedTime: string }
+export interface DriveFileInfo { id: string; version: string; createdTime: string; modifiedTime: string }
 
 export interface DriveClient {
   getAbout(): Promise<DriveUser>
@@ -116,7 +116,7 @@ export async function runSync(deps: { db: LedgerDb; drive: DriveClient; accountI
 ```
 
    `syncOnce` performs these steps, in this order:
-   1. **Find the file.** `candidates = drive.findByRole('ledger')`. Prefer `meta.driveFileId` if it is among them, otherwise the newest. If there is none, the remote is `EMPTY_SNAPSHOT`.
+   1. **Find the file.** `candidates = drive.findByRole('ledger')`, oldest first (`createdTime`, then id). Take the oldest: every device then picks the same file, so two devices that each created one on their first sync still converge (preferring `meta.driveFileId` would keep each on its own file). If there is none, the remote is `EMPTY_SNAPSHOT`.
    2. **Download** (if found). `ledgerDocumentSchema.parse(JSON.parse(await drive.downloadFile(id)))`. If parsing fails, throw `SyncRemoteFormatError` and **never upload over it**. The UI then says "The Drive file isn't a Treasury ledger. Move it out of the `.treasury` folder or delete it."
    3. **Read local.** `local = repo.snapshot()`. Keep the `updatedAt` of every local row (`seen: Map<id, updatedAt>`).
    4. **Merge.** `r = mergeLedgers(local, remote)`.

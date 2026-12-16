@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '#/test/render'
 import { TEST_SESSION, createFakeServices, servicesWrapper, signIn } from '#/test/services'
 import { SessionProvider } from '#/features/auth/SessionProvider'
+import { SyncProvider } from '#/features/sync/SyncProvider'
 import { LedgerProvider } from '#/lib/db/ledger-context'
+import { deleteLedgerDb } from '#/lib/db/ledger-db'
 import { SETTINGS_KEY } from '#/lib/settings/device-settings'
 import { id } from '#/lib/i18n/messages.id'
 import { SettingsScreen } from './SettingsScreen'
@@ -15,12 +17,16 @@ function renderSettings() {
   return renderWithRouter(
     <SessionProvider>
       <LedgerProvider accountId={TEST_SESSION.accountId}>
-        <SettingsScreen />
+        <SyncProvider>
+          <SettingsScreen />
+        </SyncProvider>
       </LedgerProvider>
     </SessionProvider>,
     { path: '/settings', wrapper: servicesWrapper(services) },
   )
 }
+
+afterEach(() => deleteLedgerDb(TEST_SESSION.accountId))
 
 describe('SettingsScreen', () => {
   it('switches the language to Bahasa Indonesia', async () => {
@@ -77,5 +83,15 @@ describe('SettingsScreen', () => {
 
     await user.click(within(account).getByRole('button', { name: 'Sign out' }))
     expect(await screen.findByRole('dialog', { name: 'Sign out of Treasury?' })).toBeInTheDocument()
+  })
+
+  it('has a Sync section after the account, saying where the Drive copy lives', async () => {
+    await renderSettings()
+
+    const sync = await screen.findByRole('region', { name: 'Sync' })
+    expect(within(sync).getByText('My Drive › .treasury › treasury-data.json')).toBeInTheDocument()
+    expect(await within(sync).findByText('Everything is in Drive.')).toBeInTheDocument()
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.indexOf('Sync')).toBe(headings.indexOf('Google account') + 1)
   })
 })

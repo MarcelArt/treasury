@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '#/lib/i18n/i18n'
+import { SyncIndicator } from '#/features/sync/SyncIndicator'
 import { AppMark } from '#/features/ui/Icon'
 
 /**
  * A screen's header: sticky on phones, static on tablets. With `brand`, phones
  * show the app mark and name instead of the title (Home); the title is still
- * the page's heading for screen readers. `children` go on the right (step 13
- * adds the sync indicator there).
+ * the page's heading for screen readers. `children` go on the right, before
+ * the phone's sync indicator (tablets show it in the side nav).
  */
 export function ScreenHeader({
   title,
@@ -31,7 +32,12 @@ export function ScreenHeader({
       >
         {title}
       </h1>
-      {children && <div className="flex items-center gap-1.5">{children}</div>}
+      <div className="flex items-center gap-1.5">
+        {children}
+        <span className="md:hidden">
+          <SyncIndicator />
+        </span>
+      </div>
     </header>
   )
 }

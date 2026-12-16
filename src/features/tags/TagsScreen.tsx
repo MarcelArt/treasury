@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useTags } from '#/lib/db/hooks'
 import { normalizeTag } from '#/lib/ledger/tags'
+import { SyncIndicator } from '#/features/sync/SyncIndicator'
 import { Icon } from '#/features/ui/Icon'
 import { DeleteTagDialog } from './DeleteTagDialog'
 import { RenameTagDialog } from './RenameTagDialog'
@@ -33,13 +34,18 @@ export function TagsScreen() {
   return (
     <div className="md:max-w-[760px]">
       <header className="sticky top-0 z-20 bg-bg px-5 pt-[calc(4px+var(--sa-top))] pb-1 md:static md:px-6 md:pt-[calc(14px+var(--sa-top))]">
-        <Link
-          to="/settings"
-          className="-ml-2.5 inline-flex min-h-11 items-center gap-1 px-2 text-[15px] font-semibold no-underline"
-        >
-          <Icon name="chevLeft" size={20} strokeWidth={2} />
-          {m.nav.settings}
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/settings"
+            className="-ml-2.5 inline-flex min-h-11 items-center gap-1 px-2 text-[15px] font-semibold no-underline"
+          >
+            <Icon name="chevLeft" size={20} strokeWidth={2} />
+            {m.nav.settings}
+          </Link>
+          <span className="md:hidden">
+            <SyncIndicator />
+          </span>
+        </div>
         <h1 className="text-2xl font-bold tracking-[-0.01em] md:text-[26px]">{m.tags.title}</h1>
       </header>
 

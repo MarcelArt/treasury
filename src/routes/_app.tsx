@@ -2,6 +2,7 @@ import { Navigate, Outlet, createFileRoute } from '@tanstack/react-router'
 import { AppShell } from '#/features/shell/AppShell'
 import { SessionProvider } from '#/features/auth/SessionProvider'
 import { requireSession } from '#/features/auth/require-session'
+import { SyncProvider } from '#/features/sync/SyncProvider'
 import { LedgerProvider } from '#/lib/db/ledger-context'
 import { useStoredSession } from '#/lib/google/session'
 
@@ -20,9 +21,11 @@ function AppLayout() {
   return (
     <SessionProvider>
       <LedgerProvider accountId={session.accountId}>
-        <AppShell>
-          <Outlet />
-        </AppShell>
+        <SyncProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </SyncProvider>
       </LedgerProvider>
     </SessionProvider>
   )

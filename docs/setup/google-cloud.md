@@ -118,7 +118,35 @@ Google also shows a client secret. Treasury never uses it: don't copy it anywher
 
 ## How your data is stored in Drive
 
-_Step 13 (Drive sync) fills this in: the `.treasury` folder, the `treasury-data.json` file, and how devices merge._
+Treasury keeps your ledger on the device first, so it works offline. It syncs a copy to one file in your own Google Drive:
+
+```
+My Drive › .treasury › treasury-data.json
+```
+
+**What the file holds.** Every wallet and entry as JSON, in the same format as a JSON backup. Deleted entries stay in the file as records marked `"deleted": true`, so a delete on one device reaches your other devices.
+
+**How it is found.** Treasury tags the folder and the file with a hidden marker (an app property) and looks them up by that marker, not by name. You can rename `treasury-data.json`, rename `.treasury` or move them elsewhere in My Drive, and sync keeps working.
+
+**When it syncs.**
+- when the app opens
+- every 5 minutes while changes are waiting
+- when the connection comes back
+- when you switch away from the app
+- when you tap **Sync now** in **Settings › Sync**
+- before you sign out
+
+**How devices merge.** Each sync downloads the Drive file and compares it with the device record by record. For each wallet and entry, the most recent edit wins, whichever device made it, and the result is written back. Two devices that edit different entries at the same time both keep their changes. When they edit the same entry, the later edit wins. "Later" follows each device's clock, so a device whose clock is far off can win when it shouldn't.
+
+**If you trash the file or the folder.** At the next sync Treasury creates a new `.treasury` folder and `treasury-data.json` from the device's copy. Your other devices merge their own copies into it when they next sync. To start over completely, sign out on every device with **Remove this account's data from this device** ticked, then trash the folder.
+
+**"Drive file problem".** Treasury found `treasury-data.json` but couldn't read it, for example because it was edited by hand. Treasury then stops syncing and never writes over the file; your device copy is untouched. Either restore an earlier version of the file (in Drive, right-click the file → **File information** → **Manage versions**), or move the file to the trash and tap **Retry** in **Settings › Sync**, so Treasury writes a new one from this device.
+
+**What Treasury can see.** The `drive.file` permission lets Treasury see only the folder and file it created itself. It can't list, open or change anything else in your Drive.
+
+**Reconnect Drive.** Google's access token for a browser app lasts about an hour, with no way to renew it silently. When it runs out, the sync indicator turns into **Reconnect Drive**. Tap it: Google's popup opens with your account already chosen, and the sync carries on. Until you do, changes stay safe on the device. Treasury never opens the popup by itself.
+
+**Removing Treasury's access.** Open [myaccount.google.com/connections](https://myaccount.google.com/connections) (your Google Account's list of third-party apps with access), choose **Treasury**, and remove its access. Your Drive file stays where it is; delete it yourself if you no longer want it.
 
 ## Going to production
 

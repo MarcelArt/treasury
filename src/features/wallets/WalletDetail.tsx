@@ -8,6 +8,7 @@ import type { Wallet } from '#/lib/ledger/types'
 import { EntryList } from '#/features/entries/EntryList'
 import { AmountText } from '#/features/money/AmountText'
 import { Dialog } from '#/features/ui/Dialog'
+import { SyncIndicator } from '#/features/sync/SyncIndicator'
 import { Icon } from '#/features/ui/Icon'
 import { WalletForm } from './WalletForm'
 
@@ -40,11 +41,12 @@ export function WalletDetail({ walletId, onDeleted }: { walletId: string; onDele
 
   return (
     <article aria-labelledby={titleId} className="pb-4 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:px-[22px] md:pt-[calc(14px+var(--sa-top))]">
-      <div className="sticky top-0 z-20 bg-bg px-5 pt-[calc(4px+var(--sa-top))] md:hidden">
+      <div className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-bg px-5 pt-[calc(4px+var(--sa-top))] md:hidden">
         <Link to="/wallets" className="-ml-2.5 inline-flex min-h-11 items-center gap-1 px-2 text-[15px] font-semibold no-underline">
           <Icon name="chevLeft" size={20} strokeWidth={2} />
           {m.nav.wallets}
         </Link>
+        <SyncIndicator />
       </div>
       <h1 id={titleId} className="mx-5 mb-2 text-[26px] leading-tight font-bold break-words md:mx-0 md:mb-0 md:text-[19px]">
         {wallet.name}

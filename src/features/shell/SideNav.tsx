@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useI18n } from '#/lib/i18n/i18n'
+import { SyncIndicator } from '#/features/sync/SyncIndicator'
 import { AppMark, Icon } from '#/features/ui/Icon'
 import { AddEntryKey } from './Fab'
 import { NAV_ITEMS } from './nav-items'
@@ -29,8 +30,9 @@ export function SideNav() {
         ))}
       </nav>
       <AddEntryKey />
-      {/* Step 13 puts the SyncIndicator in this footer. */}
-      <div className="mt-auto" />
+      <div className="mt-auto px-2.5 pt-4">
+        <SyncIndicator />
+      </div>
     </aside>
   )
 }

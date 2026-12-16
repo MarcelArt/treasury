@@ -8,7 +8,7 @@ export const EMPTY_SNAPSHOT: LedgerSnapshot = { wallets: [], entries: [] }
  * extra local fields (such as `dirty`) never reach the JSON and key order
  * never depends on how the record was assembled.
  */
-function canonicalWallet(w: Wallet): Wallet {
+export function canonicalWallet(w: Wallet): Wallet {
   return {
     id: w.id,
     name: w.name,
@@ -20,7 +20,7 @@ function canonicalWallet(w: Wallet): Wallet {
   }
 }
 
-function canonicalEntry(e: Entry): Entry {
+export function canonicalEntry(e: Entry): Entry {
   return {
     id: e.id,
     walletId: e.walletId,
