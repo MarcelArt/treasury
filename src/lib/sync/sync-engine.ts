@@ -5,7 +5,7 @@ import type { DriveClient, DriveFileInfo } from '#/lib/google/drive-client'
 import { EMPTY_SNAPSHOT, toLedgerDocument } from '#/lib/ledger/document'
 import { ledgerDocumentSchema } from '#/lib/ledger/schema'
 import type { LedgerSnapshot } from '#/lib/ledger/types'
-import { mergeLedgers } from './merge'
+import { expireBefore, mergeLedgers } from './merge'
 
 export interface SyncResult {
   uploaded: boolean
@@ -60,10 +60,17 @@ async function syncOnce(deps: SyncDeps, attempt: 1 | 2): Promise<SyncResult> {
   }
 
   // 3. Read the local copy, remembering what each row looked like.
-  const local = await new LedgerRepo(db).snapshot()
+  let local = await new LedgerRepo(db).snapshot()
   const seen = {
     wallets: new Map(local.wallets.map((w) => [w.id, w.updatedAt])),
     entries: new Map(local.entries.map((e) => [e.id, e.updatedAt])),
+  }
+
+  // 3b. After a Replace import, nothing older than it survives: not on this
+  //     device and not in Drive, where another device may have added records.
+  const replacedAt = meta?.replacedAt ?? null
+  if (replacedAt) {
+    local = withRecords(local, await writeTombstones(db, expireBefore(local, remote, replacedAt), seen))
   }
 
   // 4. Merge.
@@ -117,7 +124,11 @@ async function syncOnce(deps: SyncDeps, attempt: 1 | 2): Promise<SyncResult> {
     remoteVersion: version,
     lastSyncedAt: syncedAt,
   }
-  await db.meta.put(next)
+  await db.transaction('rw', db.meta, async () => {
+    // A Replace made while this sync ran still waits for the next one.
+    const later = (await db.meta.get('sync'))?.replacedAt
+    await db.meta.put(later && later !== replacedAt ? { ...next, replacedAt: later } : next)
+  })
   return { uploaded, createdFile, appliedLocally, syncedAt }
 }
 
@@ -155,6 +166,32 @@ async function applyRemote(
     await db.entries.bulkPut(entries.map((e) => ({ ...e, dirty: 0 as const })))
     return wallets.length + entries.length
   })
+}
+
+/** Writes the tombstones as dirty local rows, except over rows edited since step 3. Returns those written. */
+async function writeTombstones(
+  db: LedgerDb,
+  tombstones: LedgerSnapshot,
+  seen: { wallets: Map<string, string>; entries: Map<string, string> },
+): Promise<LedgerSnapshot> {
+  if (tombstones.wallets.length === 0 && tombstones.entries.length === 0) return EMPTY_SNAPSHOT
+  return db.transaction('rw', db.wallets, db.entries, async () => {
+    const wallets = unchangedSince(tombstones.wallets, await db.wallets.bulkGet(tombstones.wallets.map((w) => w.id)), seen.wallets)
+    const entries = unchangedSince(tombstones.entries, await db.entries.bulkGet(tombstones.entries.map((e) => e.id)), seen.entries)
+    await db.wallets.bulkPut(wallets.map((w) => ({ ...w, dirty: 1 as const })))
+    await db.entries.bulkPut(entries.map((e) => ({ ...e, dirty: 1 as const })))
+    for (const w of wallets) seen.wallets.set(w.id, w.updatedAt)
+    for (const e of entries) seen.entries.set(e.id, e.updatedAt)
+    return { wallets, entries }
+  })
+}
+
+/** `base` with `changed` written over it by id. */
+function withRecords(base: LedgerSnapshot, changed: LedgerSnapshot): LedgerSnapshot {
+  const over = <T extends { id: string }>(rows: T[], next: T[]) => [
+    ...new Map([...rows, ...next].map((r) => [r.id, r])).values(),
+  ]
+  return { wallets: over(base.wallets, changed.wallets), entries: over(base.entries, changed.entries) }
 }
 
 /** The records whose local row is still as the snapshot saw it, or still absent. */

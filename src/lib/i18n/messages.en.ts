@@ -1,6 +1,12 @@
 // Every user-visible string lives here and in messages.id.ts. Values that need
 // a number or a name are functions. Later steps add their own sections: entries,
 // transfers, history, summary, tags, sync, backup, privacy.
+const walletCount = (n: number) => (n === 1 ? '1 wallet' : `${n} wallets`)
+const entryCount = (n: number) => (n === 1 ? '1 entry' : `${n} entries`)
+/** "3 wallets and 52 entries", leaving out a zero. */
+const walletsAndEntries = (wallets: number, entries: number) =>
+  [wallets > 0 && walletCount(wallets), entries > 0 && entryCount(entries)].filter(Boolean).join(' and ')
+
 export const en = {
   appName: 'Treasury',
   nav: {
@@ -253,6 +259,73 @@ export const en = {
     drivePath: 'My Drive › .treasury › treasury-data.json',
     reconnectFailed: "Couldn't reconnect to Drive. Try again.",
     wrongAccount: (email: string) => `That's a different Google account. Choose ${email} to reconnect.`,
+  },
+  backup: {
+    title: 'Backup',
+    exportJson: 'Export JSON',
+    exportJsonHint: 'Complete backup, for a full restore',
+    exportCsv: 'Export CSV',
+    exportCsvHint: 'Entries only, for spreadsheets',
+    importBackup: 'Import a backup…',
+    importHint: 'JSON or Treasury CSV',
+    csvNote:
+      "CSV leaves out archived wallets, wallets without entries and deleted entries. Use JSON for a complete backup.",
+    exportFailed: "Couldn't export. Try again.",
+    importTitle: 'Import backup',
+    reading: 'Reading the file…',
+    fileSummary: (wallets: number, entries = 0) => `${walletCount(wallets)}, ${entryCount(entries)}`,
+    savedOn: (date: string) => `exported ${date}`,
+    how: 'How should this file be imported?',
+    merge: 'Merge',
+    mergeHint: 'Add what is new. Where a wallet or entry is in both, the newer edit wins.',
+    replace: 'Replace everything',
+    replaceHint: 'Your ledger becomes exactly this file. Anything not in it is removed, here and in Drive.',
+    replaceTitle: 'Replace your whole ledger?',
+    replaceBody: (wallets: number, entries = 0) =>
+      wallets + entries === 0
+        ? 'Everything on this device is in the file. Drive matches it after the next sync.'
+        : `This removes ${walletsAndEntries(wallets, entries)} that aren't in the file, on this device and in Drive at the next sync.`,
+    importing: 'Importing…',
+    invalidTitle: "This file can't be imported",
+    invalidBody: 'Nothing was changed.',
+    unreadable: "Couldn't read the file.",
+    moreIssues: (n: number) => `+${n} more`,
+    row: (n: number) => `Row ${n}`,
+    importFailed: "Couldn't import the file. Nothing was changed.",
+    nothingChanged: 'Nothing changed: your ledger already has everything in this file.',
+    imported: (summary: string) => `Imported: ${summary}.`,
+    walletsAdded: (n: number) => `${walletCount(n)} added`,
+    walletsUpdated: (n: number) => `${walletCount(n)} updated`,
+    walletsRemoved: (n: number) => `${walletCount(n)} removed`,
+    entriesAdded: (n: number) => `${entryCount(n)} added`,
+    entriesUpdated: (n: number) => `${entryCount(n)} updated`,
+    entriesRemoved: (n: number) => `${entryCount(n)} removed`,
+    issue: {
+      notJson: () => 'Not valid JSON.',
+      notTreasury: () => "This isn't a Treasury backup.",
+      unsupportedVersion: (version: string) => `Backup version ${version} isn't supported by this version of Treasury.`,
+      invalidValue: (detail: string) => `Invalid value: ${detail}`,
+      emptyFile: () => 'The file is empty.',
+      csvQuotes: () => 'A quoted value is not closed properly.',
+      missingColumns: (columns: string) => `Missing columns: ${columns}.`,
+      extraValues: () => 'This row has more values than there are columns.',
+      walletName: () => 'The wallet name must be 1 to 60 characters.',
+      currency: (value: string) => `Currency “${value}” must be a three-letter code such as IDR.`,
+      kind: (value: string) => `Kind “${value}” must be income or expense.`,
+      amount: (value: string) =>
+        `Amount “${value}” must be a positive number with at most 2 decimals, such as 1250000.50.`,
+      description: () => 'The description must be 1 to 200 characters.',
+      dateTime: (column: string, value = '') => `${column} “${value}” is not a date and time.`,
+      walletCurrencies: (walletId: string, currencies = '') =>
+        `Wallet ${walletId} has more than one currency: ${currencies}.`,
+      duplicateId: (id: string) => `The id ${id} is used more than once.`,
+      unknownWallet: (walletId: string) => `Wallet ${walletId} isn't in the file.`,
+      transferHalves: (transferId: string) => `Transfer ${transferId} needs exactly one expense and one income.`,
+      transferAmounts: (transferId: string) => `The two halves of transfer ${transferId} have different amounts.`,
+      transferWallets: (transferId: string) => `Both halves of transfer ${transferId} are in the same wallet.`,
+      transferCurrency: (transferId: string) =>
+        `Transfer ${transferId} is between wallets with different currencies.`,
+    },
   },
 }
 

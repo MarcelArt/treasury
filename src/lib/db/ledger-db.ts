@@ -16,6 +16,11 @@ export interface SyncMeta {
   /** Drive file `version` at the last successful sync. */
   remoteVersion: string | null
   lastSyncedAt: string | null
+  /**
+   * Set by a Replace import (step 14) until the next successful sync, which
+   * removes every record older than it, here and in Drive.
+   */
+  replacedAt?: string
 }
 
 export class LedgerDb extends Dexie {

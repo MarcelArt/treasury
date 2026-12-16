@@ -29,6 +29,8 @@ export interface RenderAppOptions {
   seed?: (repo: LedgerRepo) => Promise<void>
   /** The repository's clock; default always `FIXED_TIME`. */
   clock?: () => string
+  /** Replaces some of the fake services, e.g. `now`. */
+  services?: Partial<AppServices>
 }
 
 /**
@@ -41,14 +43,14 @@ export interface RenderAppOptions {
  */
 export async function renderApp(
   ui: ReactElement,
-  { path, url, extraPaths, language, seed, clock = () => FIXED_TIME }: RenderAppOptions = {},
+  { path, url, extraPaths, language, seed, clock = () => FIXED_TIME, services: overrides }: RenderAppOptions = {},
 ): Promise<{ db: LedgerDb; repo: LedgerRepo; services: AppServices; router: AnyRouter } & RenderResult> {
   const db = new LedgerDb(`test-${crypto.randomUUID()}`)
   const repo = new LedgerRepo(db, clock)
   // Runs after the afterEach in setup.ts has unmounted the screen.
   onTestFinished(() => db.delete())
 
-  const { services } = createFakeServices()
+  const { services } = createFakeServices(overrides)
   signIn()
   if (language) deviceSettings.update({ language })
   await seed?.(repo)

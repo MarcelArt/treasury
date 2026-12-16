@@ -94,4 +94,16 @@ describe('SettingsScreen', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(headings.indexOf('Sync')).toBe(headings.indexOf('Google account') + 1)
   })
+
+  it('has a Backup section between Sync and Tags, with both exports and Import', async () => {
+    await renderSettings()
+
+    const backup = await screen.findByRole('region', { name: 'Backup' })
+    expect(within(backup).getByRole('button', { name: /^Export JSON/ })).toBeInTheDocument()
+    expect(within(backup).getByRole('button', { name: /^Export CSV/ })).toBeInTheDocument()
+    expect(within(backup).getByRole('button', { name: /^Import a backup…/ })).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(within(backup).getByText(/Use JSON for a complete backup\./)).toBeInTheDocument()
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.slice(headings.indexOf('Sync'))).toEqual(['Sync', 'Backup', 'Tags'])
+  })
 })

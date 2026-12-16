@@ -273,4 +273,48 @@ describe('runSync', () => {
     expect(drive.filesWithRole('folder')).toEqual([folder])
     expect(drive.calls).not.toContain('getFileInfo')
   })
+
+  it('after a Replace, removes records older than it, even ones only Drive has, then forgets the Replace', async () => {
+    const drive = new FakeDrive()
+    const a = device(drive)
+    const b = device(drive)
+    const { wallet } = await seed(a.repo)
+    await a.sync()
+    await b.sync()
+    b.at(T1)
+    await b.repo.addEntry({ walletId: wallet.id, kind: 'income', amount: 500, description: 'From B', tags: [] })
+    await b.sync()
+    // Device A replaces its ledger with one that only has the wallet, then syncs.
+    await a.db.meta.update('sync', { replacedAt: T2 })
+    await a.db.wallets.update(wallet.id, { updatedAt: T2, dirty: 1 })
+    a.at(T3)
+
+    await a.sync()
+
+    expect(drive.ledger().entries.every((e) => e.deleted && e.updatedAt === T2)).toBe(true)
+    expect(drive.ledger().wallets).toMatchObject([{ id: wallet.id, deleted: false }])
+    expect((await a.db.meta.get('sync'))?.replacedAt).toBeUndefined()
+    await b.sync()
+    expect((await b.repo.snapshot()).entries.filter((e) => !e.deleted)).toEqual([])
+  })
+
+  it('keeps a Replace made while a sync runs for the next sync', async () => {
+    const drive = new FakeDrive()
+    const a = device(drive)
+    await seed(a.repo)
+    drive.onBeforeUpload = async () => {
+      await a.db.meta.put({
+        key: 'sync',
+        driveFolderId: null,
+        driveFileId: null,
+        remoteVersion: null,
+        lastSyncedAt: null,
+        replacedAt: T2,
+      })
+    }
+
+    await a.sync()
+
+    expect(await a.db.meta.get('sync')).toMatchObject({ replacedAt: T2, lastSyncedAt: T0 })
+  })
 })

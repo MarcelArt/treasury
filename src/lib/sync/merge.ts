@@ -38,6 +38,35 @@ export function mergeLedgers(local: LedgerSnapshot, remote: LedgerSnapshot): Mer
   }
 }
 
+/**
+ * After a Replace import (step 14) every record the file kept, and every
+ * tombstone the replace made, carries the replace time. So any live record
+ * older than that, on this device or only in Drive, was not in the file:
+ * this returns the winning version of each as a tombstone stamped with
+ * `replacedAt`. A wallet stays while an entry that survives still uses it.
+ */
+export function expireBefore(local: LedgerSnapshot, remote: LedgerSnapshot, replacedAt: string): LedgerSnapshot {
+  const cutoff = Date.parse(replacedAt)
+  const expires = (r: { deleted: boolean; updatedAt: string }) => !r.deleted && Date.parse(r.updatedAt) < cutoff
+  const entries = winners(local.entries, remote.entries)
+  const inUse = new Set(entries.filter((e) => !e.deleted && !expires(e)).map((e) => e.walletId))
+  const wallets = winners(local.wallets, remote.wallets).filter((w) => expires(w) && !inUse.has(w.id))
+  return {
+    wallets: wallets.map((w) => ({ ...w, deleted: true, updatedAt: replacedAt })),
+    entries: entries.filter(expires).map((e) => ({ ...e, deleted: true, updatedAt: replacedAt })),
+  }
+}
+
+/** Each record's winning version under `mergeLedgers`' rules (later wins, remote on ties). */
+function winners<T extends Versioned>(local: T[], remote: T[]): T[] {
+  const byId = new Map(local.map((r) => [r.id, r]))
+  for (const theirs of remote) {
+    const mine = byId.get(theirs.id)
+    if (!mine || Date.parse(theirs.updatedAt) >= Date.parse(mine.updatedAt)) byId.set(theirs.id, theirs)
+  }
+  return [...byId.values()]
+}
+
 function mergeRecords<T extends Versioned>(local: T[], remote: T[], fingerprint: (record: T) => string): Side<T> {
   const result: Side<T> = { merged: [], applyLocally: [], needsUpload: false }
   const remoteById = new Map(remote.map((r) => [r.id, r]))

@@ -5,6 +5,7 @@ import { useTags } from '#/lib/db/hooks'
 import { deviceSettings, useDeviceSettings } from '#/lib/settings/device-settings'
 import type { Language, ThemePreference } from '#/lib/settings/device-settings'
 import { AccountSection } from '#/features/auth/AccountSection'
+import { BackupSection } from '#/features/backup/BackupSection'
 import { SyncSection } from '#/features/sync/SyncSection'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { Icon } from '#/features/ui/Icon'
@@ -13,7 +14,7 @@ import { SettingsSection } from './SettingsSection'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
 
-/** Settings, in DESIGN.md order. Language and Theme are per device; later steps add Backup, App and About. */
+/** Settings, in DESIGN.md order. Language and Theme are per device; later steps add App and About. */
 export function SettingsScreen() {
   const { m, language } = useI18n()
   const { theme } = useDeviceSettings()
@@ -51,6 +52,7 @@ export function SettingsScreen() {
         </SettingsSection>
         <AccountSection />
         <SyncSection />
+        <BackupSection />
         <SettingsSection id={tagsId} title={m.tags.title}>
           <Link
             to="/tags"

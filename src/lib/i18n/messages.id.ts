@@ -1,5 +1,9 @@
 import type { Messages } from './messages.en'
 
+/** "3 dompet dan 52 entri", leaving out a zero. */
+const walletsAndEntries = (wallets: number, entries: number) =>
+  [wallets > 0 && `${wallets} dompet`, entries > 0 && `${entries} entri`].filter(Boolean).join(' dan ')
+
 export const id: Messages = {
   appName: 'Treasury',
   nav: {
@@ -251,5 +255,73 @@ export const id: Messages = {
     drivePath: 'Drive Saya › .treasury › treasury-data.json',
     reconnectFailed: 'Tidak bisa terhubung ulang ke Drive. Coba lagi.',
     wrongAccount: (email: string) => `Itu akun Google yang lain. Pilih ${email} untuk terhubung ulang.`,
+  },
+  backup: {
+    title: 'Cadangan',
+    exportJson: 'Ekspor JSON',
+    exportJsonHint: 'Cadangan lengkap, untuk pemulihan penuh',
+    exportCsv: 'Ekspor CSV',
+    exportCsvHint: 'Hanya entri, untuk spreadsheet',
+    importBackup: 'Impor cadangan…',
+    importHint: 'JSON atau CSV Treasury',
+    csvNote:
+      'CSV tidak memuat dompet yang diarsipkan, dompet tanpa entri, dan entri yang dihapus. Gunakan JSON untuk cadangan lengkap.',
+    exportFailed: 'Tidak bisa mengekspor. Coba lagi.',
+    importTitle: 'Impor cadangan',
+    reading: 'Membaca berkas…',
+    fileSummary: (wallets: number, entries = 0) => `${wallets} dompet, ${entries} entri`,
+    savedOn: (date: string) => `diekspor ${date}`,
+    how: 'Bagaimana berkas ini diimpor?',
+    merge: 'Gabungkan',
+    mergeHint: 'Tambahkan yang baru. Jika dompet atau entri ada di keduanya, editan terbaru yang dipakai.',
+    replace: 'Ganti semuanya',
+    replaceHint: 'Buku kas Anda menjadi persis isi berkas ini. Yang tidak ada di berkas dihapus, di sini dan di Drive.',
+    replaceTitle: 'Ganti seluruh buku kas?',
+    replaceBody: (wallets: number, entries = 0) =>
+      wallets + entries === 0
+        ? 'Semua yang ada di perangkat ini juga ada di berkas. Drive akan sama dengan berkas setelah sinkronisasi berikutnya.'
+        : `Ini menghapus ${walletsAndEntries(wallets, entries)} yang tidak ada di berkas, di perangkat ini dan di Drive pada sinkronisasi berikutnya.`,
+    importing: 'Mengimpor…',
+    invalidTitle: 'Berkas ini tidak bisa diimpor',
+    invalidBody: 'Tidak ada yang diubah.',
+    unreadable: 'Berkas tidak bisa dibaca.',
+    moreIssues: (n: number) => `+${n} lainnya`,
+    row: (n: number) => `Baris ${n}`,
+    importFailed: 'Berkas tidak bisa diimpor. Tidak ada yang diubah.',
+    nothingChanged: 'Tidak ada yang berubah: buku kas Anda sudah memuat semua isi berkas ini.',
+    imported: (summary: string) => `Diimpor: ${summary}.`,
+    walletsAdded: (n: number) => `${n} dompet ditambahkan`,
+    walletsUpdated: (n: number) => `${n} dompet diperbarui`,
+    walletsRemoved: (n: number) => `${n} dompet dihapus`,
+    entriesAdded: (n: number) => `${n} entri ditambahkan`,
+    entriesUpdated: (n: number) => `${n} entri diperbarui`,
+    entriesRemoved: (n: number) => `${n} entri dihapus`,
+    issue: {
+      notJson: () => 'Bukan JSON yang valid.',
+      notTreasury: () => 'Ini bukan cadangan Treasury.',
+      unsupportedVersion: (version: string) => `Cadangan versi ${version} tidak didukung oleh Treasury versi ini.`,
+      invalidValue: (detail: string) => `Nilai tidak valid: ${detail}`,
+      emptyFile: () => 'Berkasnya kosong.',
+      csvQuotes: () => 'Ada nilai berkutip yang tidak ditutup dengan benar.',
+      missingColumns: (columns: string) => `Kolom yang tidak ada: ${columns}.`,
+      extraValues: () => 'Baris ini punya lebih banyak nilai daripada jumlah kolom.',
+      walletName: () => 'Nama dompet harus 1 sampai 60 karakter.',
+      currency: (value: string) => `Mata uang “${value}” harus kode tiga huruf seperti IDR.`,
+      kind: (value: string) => `Jenis “${value}” harus income atau expense.`,
+      amount: (value: string) =>
+        `Jumlah “${value}” harus angka positif dengan paling banyak 2 desimal, seperti 1250000.50.`,
+      description: () => 'Keterangan harus 1 sampai 200 karakter.',
+      dateTime: (column: string, value = '') => `${column} “${value}” bukan tanggal dan waktu.`,
+      walletCurrencies: (walletId: string, currencies = '') =>
+        `Dompet ${walletId} punya lebih dari satu mata uang: ${currencies}.`,
+      duplicateId: (id: string) => `Id ${id} dipakai lebih dari sekali.`,
+      unknownWallet: (walletId: string) => `Dompet ${walletId} tidak ada di berkas.`,
+      transferHalves: (transferId: string) =>
+        `Transfer ${transferId} harus punya tepat satu pengeluaran dan satu pemasukan.`,
+      transferAmounts: (transferId: string) => `Kedua bagian transfer ${transferId} punya jumlah yang berbeda.`,
+      transferWallets: (transferId: string) => `Kedua bagian transfer ${transferId} ada di dompet yang sama.`,
+      transferCurrency: (transferId: string) =>
+        `Transfer ${transferId} terjadi antara dompet dengan mata uang yang berbeda.`,
+    },
   },
 }
