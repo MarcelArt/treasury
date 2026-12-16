@@ -59,6 +59,14 @@ describe('SettingsScreen', () => {
     expect(document.documentElement.dataset.theme).toBe('light')
   })
 
+  it('links to Manage tags', async () => {
+    await renderSettings()
+
+    const tags = await screen.findByRole('region', { name: 'Tags' })
+    expect(within(tags).getByRole('link', { name: /Manage tags/ })).toHaveAttribute('href', '/tags')
+    expect(await within(tags).findByText('0 tags')).toBeInTheDocument()
+  })
+
   it('shows the signed-in Google account with Sign out', async () => {
     const user = userEvent.setup()
     await renderSettings()

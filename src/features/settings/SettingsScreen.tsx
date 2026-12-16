@@ -1,20 +1,25 @@
 import { useId } from 'react'
+import { Link } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, useI18n } from '#/lib/i18n/i18n'
+import { useTags } from '#/lib/db/hooks'
 import { deviceSettings, useDeviceSettings } from '#/lib/settings/device-settings'
 import type { Language, ThemePreference } from '#/lib/settings/device-settings'
 import { AccountSection } from '#/features/auth/AccountSection'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
+import { Icon } from '#/features/ui/Icon'
 import { SlideSwitch } from '#/features/ui/SlideSwitch'
 import { SettingsSection } from './SettingsSection'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
 
-/** Settings, in DESIGN.md order. Language and Theme are per device; later steps add Sync, Backup, Tags, App and About. */
+/** Settings, in DESIGN.md order. Language and Theme are per device; later steps add Sync, Backup, App and About. */
 export function SettingsScreen() {
   const { m, language } = useI18n()
   const { theme } = useDeviceSettings()
+  const tags = useTags()
   const languageId = useId()
   const themeId = useId()
+  const tagsId = useId()
 
   return (
     <>
@@ -44,6 +49,19 @@ export function SettingsScreen() {
           <p className="mx-5 mt-2 text-[13px] text-fg-muted md:mx-6">{m.settings.deviceOnly}</p>
         </SettingsSection>
         <AccountSection />
+        <SettingsSection id={tagsId} title={m.tags.title}>
+          <Link
+            to="/tags"
+            className="plate mx-4 flex min-h-14 items-center gap-3 rounded-plate px-4 py-2.5 no-underline md:mx-6 md:max-w-[480px]"
+          >
+            <Icon name="tag" size={20} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold">{m.tags.manage}</span>
+              {tags && <span className="mt-px block text-[13px] text-fg-muted">{m.tags.tagCount(tags.length)}</span>}
+            </span>
+            <Icon name="chevRight" size={18} className="text-fg-muted" />
+          </Link>
+        </SettingsSection>
       </div>
     </>
   )

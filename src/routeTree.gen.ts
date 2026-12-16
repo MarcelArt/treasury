@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
+import { Route as AppTagsRouteImport } from './routes/_app/tags'
 import { Route as AppWalletsRouteImport } from './routes/_app/wallets'
 import { Route as AppEntriesEntryIdRouteImport } from './routes/_app/entries/$entryId'
 import { Route as AppEntriesNewRouteImport } from './routes/_app/entries/new'
@@ -50,6 +51,11 @@ const AppSummaryRoute = AppSummaryRouteImport.update({
   path: '/summary',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTagsRoute = AppTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWalletsRoute = AppWalletsRouteImport.update({
   id: '/wallets',
   path: '/wallets',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/history': typeof AppHistoryRoute
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
+  '/tags': typeof AppTagsRoute
   '/wallets': typeof AppWalletsRouteWithChildren
   '/entries/$entryId': typeof AppEntriesEntryIdRoute
   '/entries/new': typeof AppEntriesNewRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/history': typeof AppHistoryRoute
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
+  '/tags': typeof AppTagsRoute
   '/': typeof AppIndexRoute
   '/entries/$entryId': typeof AppEntriesEntryIdRoute
   '/entries/new': typeof AppEntriesNewRoute
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/_app/history': typeof AppHistoryRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/summary': typeof AppSummaryRoute
+  '/_app/tags': typeof AppTagsRoute
   '/_app/wallets': typeof AppWalletsRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/entries/$entryId': typeof AppEntriesEntryIdRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/settings'
     | '/summary'
+    | '/tags'
     | '/wallets'
     | '/entries/$entryId'
     | '/entries/new'
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/history'
     | '/settings'
     | '/summary'
+    | '/tags'
     | '/'
     | '/entries/$entryId'
     | '/entries/new'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/_app/history'
     | '/_app/settings'
     | '/_app/summary'
+    | '/_app/tags'
     | '/_app/wallets'
     | '/_app/'
     | '/_app/entries/$entryId'
@@ -199,6 +211,13 @@ declare module '@tanstack/react-router' {
       path: '/summary'
       fullPath: '/summary'
       preLoaderRoute: typeof AppSummaryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tags': {
+      id: '/_app/tags'
+      path: '/tags'
+      fullPath: '/tags'
+      preLoaderRoute: typeof AppTagsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/wallets': {
@@ -257,6 +276,7 @@ interface AppRouteChildren {
   AppHistoryRoute: typeof AppHistoryRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSummaryRoute: typeof AppSummaryRoute
+  AppTagsRoute: typeof AppTagsRoute
   AppWalletsRoute: typeof AppWalletsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppEntriesEntryIdRoute: typeof AppEntriesEntryIdRoute
@@ -267,6 +287,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppHistoryRoute: AppHistoryRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSummaryRoute: AppSummaryRoute,
+  AppTagsRoute: AppTagsRoute,
   AppWalletsRoute: AppWalletsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppEntriesEntryIdRoute: AppEntriesEntryIdRoute,
