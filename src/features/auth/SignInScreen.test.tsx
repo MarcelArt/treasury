@@ -126,6 +126,21 @@ describe('SignInScreen', () => {
     expect(auth.preloads).toBeGreaterThan(0)
   })
 
+  it('links to the privacy page', async () => {
+    const user = userEvent.setup()
+    const { services } = createFakeServices()
+    await renderWithRouter(<SignInScreen />, {
+      path: '/signin',
+      extraPaths: ['/privacy'],
+      wrapper: servicesWrapper(services),
+    })
+
+    const link = await screen.findByRole('link', { name: 'Privacy' })
+    expect(link).toHaveAttribute('href', '/privacy')
+    await user.click(link)
+    expect(await screen.findByTestId('route:/privacy')).toBeInTheDocument()
+  })
+
   it('switches to Bahasa Indonesia', async () => {
     const user = userEvent.setup()
     const { services } = createFakeServices()

@@ -43,7 +43,7 @@ Treasury never uses a client secret or a refresh token, so there is nothing secr
 3. Leave **App logo** empty. A logo makes Google require brand verification before the consent screen shows it.
 4. Click **Save**.
 
-The `/privacy` page is published in step 16. While the project is in Testing (below), Google does not check that the link works.
+Both links must open once the app is deployed ([deploy.md](deploy.md)); `/privacy` is public and needs no sign-in. While the project is in Testing (below), Google does not check them.
 
 ## 4. Audience
 
@@ -112,7 +112,7 @@ Google also shows a client secret. Treasury never uses it: don't copy it anywher
 | "Google client ID is not configured" on the sign-in screen | `.env.local` is missing, the variable name is misspelt, or the dev server was not restarted after editing it. The name must be exactly `VITE_GOOGLE_CLIENT_ID`. |
 | `Error 400: origin_mismatch` in the popup | The page's origin is not listed under **Authorized JavaScript origins**, or is written differently. It must match exactly: `http` vs `https`, the port (`:3000`), and no trailing slash or path. Changes can take a few minutes to apply. |
 | A blank popup, or the popup closes and nothing happens | The page is missing the `Cross-Origin-Opener-Policy: same-origin-allow-popups` header, so the popup can't report back. Check with `curl -sI http://localhost:3000/ \| grep -i cross-origin-opener-policy`. `vite.config.ts` sets it for `npm run dev`, `npm run preview` and the Nitro build. |
-| `Error 403: access_denied`, "Treasury has not completed the Google verification process" | Your account is not on the **Test users** list (step 4). Add it and try again. |
+| `Error 403: access_denied`, "Treasury has not completed the Google verification process" | The project is still in Testing and your account is not on the **Test users** list (step 4). Add it and try again, or [publish the app](#going-to-production). |
 | "Allow pop-ups for this site and try again." | The browser blocked the popup. Allow pop-ups for `localhost:3000` in the address bar's pop-up indicator, then click **Continue with Google** again. |
 | "Treasury needs access to its own Drive files to store your ledger." | The Drive permission was unticked or declined in the popup. Click **Continue with Google** again and approve it. |
 
@@ -150,4 +150,38 @@ My Drive › .treasury › treasury-data.json
 
 ## Going to production
 
-_Step 16 fills this in: publishing the app, the production origin and the `/privacy` page._
+While the project is in Testing, only listed test users can sign in, and each must approve again every 7 days. Publishing removes both limits. Deploy first ([deploy.md](deploy.md)), so the links Google shows on the consent screen work.
+
+### 1. Check Branding
+
+1. Open **Google Auth Platform** → **Branding**.
+2. Confirm **Application home page** is `https://treasury.bangmarcel.art` and **Application privacy policy link** is `https://treasury.bangmarcel.art/privacy`, and that **Authorized domains** lists `bangmarcel.art`.
+3. Open both links in a private browser window. The home page shows the sign-in screen with a **Privacy** link, and `/privacy` opens without signing in.
+
+### 2. Check the client's origin
+
+1. Open **Google Auth Platform** → **Clients** → **Treasury web**.
+2. Confirm **Authorized JavaScript origins** has `https://treasury.bangmarcel.art`, written exactly like that (no trailing slash). Keep `http://localhost:3000` for development.
+
+### 3. Publish
+
+1. Open **Google Auth Platform** → **Audience**.
+2. Under **Publishing status**, click **Publish app**, then **Confirm**.
+3. The status reads **In production**.
+
+Because the only scope is `drive.file`, which is non-sensitive, publishing needs no verification review. From now on:
+- any Google account can sign in, not just the test users, and there is no 100-user cap;
+- approvals no longer expire after 7 days;
+- the **Test users** list no longer matters.
+
+To check, open `https://treasury.bangmarcel.art` in a private window and sign in with an account that was never a test user.
+
+### 4. Optional: brand verification
+
+Until the brand is verified, Google may show the domain (`bangmarcel.art`) on the consent screen instead of the name **Treasury**, and it shows no logo. Brand verification puts the name, and a logo if you add one, on the consent screen. Treasury works the same either way.
+
+1. **Prove you own the domain.** In [Google Search Console](https://search.google.com/search-console), add a **Domain** property for `bangmarcel.art`. Search Console gives you a TXT record: add it in the Cloudflare dashboard under the domain's **DNS › Records** (type `TXT`, name `@`, the value Search Console gave), then click **Verify** in Search Console. Use the same Google account that owns the Cloud project.
+2. **Optionally add the logo.** In **Branding**, upload the app mark as a square 120×120 px PNG (resize `public/icons/icon-512.png`), then **Save**.
+3. **Submit.** Open **Google Auth Platform** → **Verification Center** and submit for brand verification. Google checks that the home page and privacy policy are on the verified domain, that the home page links to the privacy policy, and that the app name matches. It usually takes a few business days; the Verification Center shows the result.
+
+Do not add scopes when you submit. A sensitive or restricted scope would turn this into a full app verification.

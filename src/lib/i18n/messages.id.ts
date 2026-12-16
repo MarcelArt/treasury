@@ -22,6 +22,7 @@ export const id: Messages = {
     themeLight: 'Terang',
     themeDark: 'Gelap',
     deviceOnly: 'Bahasa dan tema hanya berlaku di perangkat ini.',
+    about: 'Tentang',
   },
   common: {
     cancel: 'Batal',

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { LANGUAGE_NAMES, useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import { AuthError } from '#/lib/google/auth-client'
@@ -151,10 +151,9 @@ export function SignInScreen() {
             </>
           )}
           <p className="mt-3.5 text-center text-sm text-fg-muted">
-            {/* /privacy arrives in step 16. */}
-            <a href="/privacy" className="font-semibold text-fg underline-offset-[3px]">
+            <Link to="/privacy" className="font-semibold text-fg underline-offset-[3px]">
               {m.auth.privacy}
-            </a>
+            </Link>
           </p>
         </div>
       </main>

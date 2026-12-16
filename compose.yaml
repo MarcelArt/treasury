@@ -1,0 +1,17 @@
+# Treasury on the VPS (docs/setup/deploy.md). The image is built by GitHub
+# Actions when a version tag is pushed (.github/workflows/docker-publish.yml).
+# Set TREASURY_TAG in .env (for example v1.2.0) to run a specific release;
+# without it, the latest release runs.
+#
+# No ports are published: the cloudflared container on the `internet` network
+# reaches it as treasury:3000.
+services:
+  treasury:
+    image: marcelaritonang/treasury:${TREASURY_TAG:-latest}
+    container_name: treasury
+    restart: unless-stopped
+    networks: [internet]
+
+networks:
+  internet:
+    external: true

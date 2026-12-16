@@ -15,7 +15,7 @@ import { SettingsSection } from './SettingsSection'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
 
-/** Settings, in DESIGN.md order. Language and Theme are per device; a later step adds About. */
+/** Settings, in DESIGN.md order. Language and Theme are per device. */
 export function SettingsScreen() {
   const { m, language } = useI18n()
   const { theme } = useDeviceSettings()
@@ -23,6 +23,7 @@ export function SettingsScreen() {
   const languageId = useId()
   const themeId = useId()
   const tagsId = useId()
+  const aboutId = useId()
 
   return (
     <>
@@ -68,6 +69,15 @@ export function SettingsScreen() {
           </Link>
         </SettingsSection>
         <InstallSection />
+        <SettingsSection id={aboutId} title={m.settings.about}>
+          <Link
+            to="/privacy"
+            className="plate mx-4 flex min-h-14 items-center gap-3 rounded-plate px-4 py-2.5 no-underline md:mx-6 md:max-w-[480px]"
+          >
+            <span className="min-w-0 flex-1 text-[15px] font-semibold">{m.auth.privacy}</span>
+            <Icon name="chevRight" size={18} className="text-fg-muted" />
+          </Link>
+        </SettingsSection>
       </div>
     </>
   )

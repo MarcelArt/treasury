@@ -1,6 +1,6 @@
-// Every user-visible string lives here and in messages.id.ts. Values that need
-// a number or a name are functions. Later steps add their own sections: entries,
-// transfers, history, summary, tags, sync, backup, pwa, privacy.
+// Every user-visible string lives here and in messages.id.ts, except the
+// privacy page's long-form text, which keeps both languages in PrivacyPage.tsx.
+// Values that need a number or a name are functions.
 const walletCount = (n: number) => (n === 1 ? '1 wallet' : `${n} wallets`)
 const entryCount = (n: number) => (n === 1 ? '1 entry' : `${n} entries`)
 /** "3 wallets and 52 entries", leaving out a zero. */
@@ -25,6 +25,7 @@ export const en = {
     themeLight: 'Light',
     themeDark: 'Dark',
     deviceOnly: 'Language and theme apply to this device only.',
+    about: 'About',
   },
   common: {
     cancel: 'Cancel',
