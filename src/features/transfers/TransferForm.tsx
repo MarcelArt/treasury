@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Dispatch, FormEvent, ReactNode, SetStateAction } from 'react'
 import { Link } from '@tanstack/react-router'
+import { AlertCircleIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useTransferPair } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
@@ -8,18 +9,16 @@ import type { Entry, Wallet } from '#/lib/ledger/types'
 import { formatAmountForInput } from '#/lib/money/money'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import { toast } from '#/features/feedback/toast-store'
-import { AmountField } from '#/features/entries/AmountField'
-import { AmountReadout } from '#/features/entries/AmountReadout'
-import { DescriptionField, FormRow, TopBar, amountFromText } from '#/features/entries/EntryForm'
-import type { AmountMode, EntryDraft } from '#/features/entries/EntryForm'
-import { Keypad } from '#/features/entries/Keypad'
-import { applyKey, decimalChar } from '#/features/entries/keypad-text'
+import { Badge } from '#/components/ui/badge'
+import { Field, FieldError, FieldGroup, FieldLabel } from '#/components/ui/field'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '#/components/ui/select'
+import { DecimalAmountInput } from '#/features/entries/DecimalAmountInput'
+import { DescriptionField, EntryFormFooter, amountFromText } from '#/features/entries/EntryForm'
+import type { EntryDraft } from '#/features/entries/EntryForm'
 import { KindSwitch } from '#/features/entries/KindSwitch'
 import type { EntryFormKind } from '#/features/entries/KindSwitch'
 import { OccurredAtField } from '#/features/entries/OccurredAtField'
 import { TagInput } from '#/features/entries/TagInput'
-import { WalletSelect } from '#/features/entries/WalletSelect'
-import { Icon } from '#/features/ui/Icon'
 
 export type TransferFormProps =
   | {
@@ -29,16 +28,16 @@ export type TransferFormProps =
       onKindChange: (kind: EntryFormKind) => void
       draft?: EntryDraft
       onDraftChange?: Dispatch<SetStateAction<EntryDraft>>
-      amountMode?: AmountMode
-      onClose: () => void
+      onCancel: () => void
       onDone: () => void
     }
   | {
       mode: 'edit'
       transferId: string
+      /** Optional pre-loaded transfer pair to avoid a second async load inside overlays. */
+      pair?: { expense: Entry; income: Entry } | null
       wallets: readonly Wallet[]
-      amountMode?: AmountMode
-      onClose: () => void
+      onCancel: () => void
       onDone: () => void
       onDelete: () => void
       onMissing?: () => ReactNode
@@ -46,8 +45,10 @@ export type TransferFormProps =
 
 /**
  * Add or edit a transfer between two wallets that share a currency (ADR-0004).
- * In edit mode it loads both halves via `useTransferPair(transferId)` and
- * hides the kind switch, because a transfer cannot turn into a single entry.
+ * In `add` mode, `From` is locked to the selected wallet (`fromWalletId`) and
+ * only same-currency active destination wallets are offered in `To`.
+ * In `edit` mode, both linked halves are loaded via `useTransferPair` and the
+ * same-currency `From`/`To` pair, amount, description, tags, and time are editable.
  */
 export function TransferForm(props: TransferFormProps) {
   if (props.mode === 'add') {
@@ -59,8 +60,7 @@ export function TransferForm(props: TransferFormProps) {
         onKindChange={props.onKindChange}
         draft={props.draft}
         onDraftChange={props.onDraftChange}
-        amountMode={props.amountMode}
-        onClose={props.onClose}
+        onCancel={props.onCancel}
         onDone={props.onDone}
       />
     )
@@ -71,14 +71,15 @@ export function TransferForm(props: TransferFormProps) {
 
 function EditTransferLoader({
   transferId,
+  pair: providedPair,
   wallets,
-  amountMode,
-  onClose,
+  onCancel,
   onDone,
   onDelete,
   onMissing,
 }: Extract<TransferFormProps, { mode: 'edit' }>) {
-  const pair = useTransferPair(transferId)
+  const loadedPair = useTransferPair(providedPair === undefined ? transferId : null)
+  const pair = providedPair !== undefined ? providedPair : loadedPair
   if (pair === undefined) return null
 
   const hasWallets =
@@ -95,8 +96,7 @@ function EditTransferLoader({
       transferId={transferId}
       pair={pair}
       wallets={wallets}
-      amountMode={amountMode}
-      onClose={onClose}
+      onCancel={onCancel}
       onDone={onDone}
       onDelete={onDelete}
     />
@@ -105,8 +105,7 @@ function EditTransferLoader({
 
 type BodyProps = {
   wallets: readonly Wallet[]
-  amountMode?: AmountMode
-  onClose: () => void
+  onCancel: () => void
   onDone: () => void
 } & (
   | {
@@ -125,14 +124,18 @@ type BodyProps = {
 )
 
 function TransferFormBody(props: BodyProps) {
-  const { wallets, amountMode = 'keypad', onClose, onDone } = props
+  const { wallets, onCancel, onDone } = props
   const { m, intlLocale } = useI18n()
   const { repo } = useLedger()
-  const titleId = useId()
-  const fromLabelId = useId()
-  const toLabelId = useId()
+  const amountId = useId()
+  const amountErrorId = useId()
+  const fromId = useId()
+  const toId = useId()
+  const tagsId = useId()
   const tagsLabelId = useId()
+  const whenId = useId()
   const whenLabelId = useId()
+  const amountInput = useRef<HTMLInputElement>(null)
   const descriptionInput = useRef<HTMLInputElement>(null)
   const busy = useRef(false)
 
@@ -141,9 +144,19 @@ function TransferFormBody(props: BodyProps) {
   const draft = props.mode === 'add' ? props.draft : undefined
   const onDraftChange = props.mode === 'add' ? props.onDraftChange : undefined
 
-  const [fromWalletId, setFromWalletId] = useState(initialFromId)
-  const fromWallet = wallets.find((w) => w.id === fromWalletId) ?? wallets.find((w) => w.id === initialFromId)
+  const [selectedFromId, setSelectedFromId] = useState(initialFromId)
+  const fromWalletId = props.mode === 'add' ? initialFromId : selectedFromId
+  const initialFromWallet = wallets.find((w) => w.id === initialFromId)
+  const fromWallet = wallets.find((w) => w.id === fromWalletId) ?? initialFromWallet
   const fromCurrency = fromWallet?.currency ?? 'XXX'
+
+  const fromOptions = useMemo(
+    () =>
+      wallets.filter(
+        (w) => (!w.archived || w.id === initialFromId) && w.currency === (initialFromWallet?.currency ?? fromCurrency),
+      ),
+    [wallets, initialFromId, initialFromWallet?.currency, fromCurrency],
+  )
 
   const toOptions = useMemo(
     () =>
@@ -157,8 +170,6 @@ function TransferFormBody(props: BodyProps) {
     props.mode === 'edit' ? props.pair.income.walletId : (toOptions[0]?.id ?? ''),
   )
 
-  // Clear a To wallet whose currency no longer matches when From's currency changes,
-  // or re-pick when From takes To's slot.
   useEffect(() => {
     setToWalletId((current) => {
       const chosen = wallets.find((w) => w.id === current)
@@ -182,8 +193,8 @@ function TransferFormBody(props: BodyProps) {
   const [localTags, setLocalTags] = useState<string[]>(() =>
     props.mode === 'edit' ? props.pair.expense.tags : (draft?.tags ?? []),
   )
-  const [occurredAt, setOccurredAt] = useState<string | undefined>(
-    props.mode === 'edit' ? props.pair.expense.occurredAt : undefined,
+  const [localOccurredAt, setLocalOccurredAt] = useState<string | undefined>(() =>
+    props.mode === 'edit' ? props.pair.expense.occurredAt : draft?.occurredAt,
   )
   const [localDescription, setLocalDescription] = useState(() =>
     props.mode === 'edit' ? props.pair.expense.description : (draft?.description ?? ''),
@@ -194,18 +205,13 @@ function TransferFormBody(props: BodyProps) {
 
   const amountText = draft ? draft.amountText : localAmountText
   const tags = draft ? draft.tags : localTags
+  const occurredAt = draft ? draft.occurredAt : localOccurredAt
   const description = draft ? draft.description : localDescription
   const amount = amountFromText(amountText, intlLocale)
 
-  function changeAmount(next: string | ((text: string) => string)) {
-    if (draft && onDraftChange) {
-      onDraftChange((prev) => ({
-        ...prev,
-        amountText: typeof next === 'function' ? next(prev.amountText) : next,
-      }))
-    } else {
-      setLocalAmountText(next)
-    }
+  function changeAmount(next: string) {
+    if (draft && onDraftChange) onDraftChange((prev) => ({ ...prev, amountText: next }))
+    else setLocalAmountText(next)
     setAmountError(false)
   }
 
@@ -214,10 +220,22 @@ function TransferFormBody(props: BodyProps) {
     else setLocalTags(next)
   }
 
+  function changeOccurredAt(next: string | undefined) {
+    if (draft && onDraftChange) onDraftChange((prev) => ({ ...prev, occurredAt: next }))
+    else setLocalOccurredAt(next)
+  }
+
   function changeDescription(next: string) {
     if (draft && onDraftChange) onDraftChange((prev) => ({ ...prev, description: next }))
     else setLocalDescription(next)
     setDescriptionError(false)
+  }
+
+  function handleFromWalletChange(nextFromId: string) {
+    if (nextFromId === toWalletId) {
+      setToWalletId(fromWalletId)
+    }
+    setSelectedFromId(nextFromId)
   }
 
   async function submit(event: FormEvent) {
@@ -227,7 +245,7 @@ function TransferFormBody(props: BodyProps) {
     setAmountError(amount === null)
     setDescriptionError(trimmed === '')
     if (amount === null) {
-      if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
+      amountInput.current?.focus()
       return
     }
     if (trimmed === '') {
@@ -261,98 +279,79 @@ function TransferFormBody(props: BodyProps) {
     }
   }
 
-  const amountErrorText = amountError ? m.entries.amountRequired : null
-  const context = fromWallet && toWallet ? `${fromWallet.name} → ${toWallet.name}` : (fromWallet?.name ?? '')
   const canSave = toWallet !== undefined
 
   return (
-    <form
-      noValidate
-      onSubmit={(event) => void submit(event)}
-      aria-labelledby={titleId}
-      className={
-        amountMode === 'keypad'
-          ? 'flex min-h-dvh flex-col pt-[var(--sa-top)] pb-[calc(10px+var(--sa-bottom))] md:max-w-[520px] md:px-6 md:pt-[calc(18px+var(--sa-top))] md:pb-6 lg:grid lg:min-h-0 lg:max-w-[920px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-7 lg:px-7 lg:pb-8'
-          : 'flex min-h-full flex-col pt-[var(--sa-top)] pb-[calc(18px+var(--sa-bottom))] md:max-w-[520px] md:px-[22px] md:pt-[calc(14px+var(--sa-top))] md:pb-6'
-      }
-    >
-      <TopBar
-        titleId={titleId}
-        title={props.mode === 'edit' ? m.transfers.editTitle : m.entries.addTitle}
-        onClose={onClose}
-        onDelete={props.mode === 'edit' ? props.onDelete : undefined}
-      />
+    <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
+      {props.mode === 'add' && <KindSwitch value="transfer" onChange={props.onKindChange} />}
 
-      <div className="mx-4 mt-0.5 md:mx-0 lg:col-start-1">
-        {amountMode === 'keypad' ? (
-          <AmountReadout
-            text={amountText}
-            currency={fromCurrency}
-            kind="transfer"
-            context={context}
-            error={amountErrorText}
-          />
-        ) : (
-          <AmountField
-            text={amountText}
-            onTextChange={changeAmount}
-            currency={fromCurrency}
-            kind="transfer"
-            context={context}
-            error={amountErrorText}
-          />
-        )}
-      </div>
-
-      {props.mode === 'add' && (
-        <div className="mx-4 mt-2 md:mx-0 md:mt-3 lg:col-start-1">
-          <KindSwitch value="transfer" onChange={props.onKindChange} />
-        </div>
-      )}
-
-      <div className="mx-4 mt-1.5 border-t border-border md:mx-0 md:mt-2.5 lg:col-start-1">
-        <FormRow labelId={fromLabelId} label={m.transfers.from}>
-          <WalletSelect wallets={wallets} value={fromWalletId} onChange={setFromWalletId} labelledBy={fromLabelId} />
-        </FormRow>
-        <FormRow labelId={toLabelId} label={m.transfers.to}>
-          {toWallet ? (
-            <WalletSelect
-              wallets={wallets}
-              value={toWallet.id}
-              onChange={setToWalletId}
-              currency={fromCurrency}
-              exclude={[fromWalletId]}
-              labelledBy={toLabelId}
-            />
+      <FieldGroup className="gap-3">
+        <Field>
+          <FieldLabel htmlFor={props.mode === 'edit' ? fromId : undefined}>{m.transfers.from}</FieldLabel>
+          {props.mode === 'add' ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Badge variant="outline" className="max-w-full truncate">
+                {fromWallet ? `${fromWallet.name} (${fromWallet.currency})` : fromCurrency}
+              </Badge>
+              <span className="text-xs text-muted-foreground">{m.entries.lockedToWallet}</span>
+            </div>
           ) : (
-            <Link
-              to="/wallets"
-              className="min-w-0 flex-1 py-2.5 text-sm font-medium text-fg-muted underline decoration-border underline-offset-3"
-            >
-              {m.transfers.noDestination(fromCurrency)}
-            </Link>
+            <Select value={fromWalletId} onValueChange={handleFromWalletChange}>
+              <SelectTrigger id={fromId} aria-label={m.transfers.from} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {fromOptions.map((w) => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.name} ({w.currency})
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           )}
-        </FormRow>
-        <FormRow labelId={tagsLabelId} label={m.entries.tags}>
-          <TagInput value={tags} onChange={changeTags} labelledBy={tagsLabelId} />
-        </FormRow>
-        <FormRow labelId={whenLabelId} label={m.entries.when}>
-          <OccurredAtField
-            value={occurredAt}
-            onChange={setOccurredAt}
-            labelledBy={whenLabelId}
-            alwaysOpen={props.mode === 'edit'}
-          />
-        </FormRow>
-      </div>
+        </Field>
 
-      <div className={amountMode === 'keypad' ? 'mt-auto pt-3 lg:contents' : 'mt-auto pt-3'}>
-        {failed && (
-          <p role="alert" className="mx-4 mb-2 flex items-start gap-2 text-[15px] font-semibold text-expense md:mx-0 lg:col-start-1 lg:mt-3 lg:mb-0">
-            <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
-            {m.transfers.saveFailed}
-          </p>
-        )}
+        <Field>
+          <FieldLabel htmlFor={toWallet ? toId : undefined}>{m.transfers.to}</FieldLabel>
+          {toWallet ? (
+            <Select value={toWallet.id} onValueChange={setToWalletId}>
+              <SelectTrigger id={toId} aria-label={m.transfers.to} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {toOptions.map((w) => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.name} ({w.currency})
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              <Link to="/wallets" className="underline underline-offset-4 hover:text-foreground">
+                {m.transfers.noDestination(fromCurrency)}
+              </Link>
+            </p>
+          )}
+        </Field>
+
+        <Field data-invalid={amountError || undefined}>
+          <FieldLabel htmlFor={amountId}>{m.entries.amount}</FieldLabel>
+          <DecimalAmountInput
+            id={amountId}
+            inputRef={amountInput}
+            currency={fromCurrency}
+            value={amountText}
+            onChange={changeAmount}
+            invalid={amountError}
+            describedBy={amountError ? amountErrorId : undefined}
+          />
+          {amountError && <FieldError id={amountErrorId}>{m.entries.amountRequired}</FieldError>}
+        </Field>
 
         <DescriptionField
           inputRef={descriptionInput}
@@ -361,26 +360,39 @@ function TransferFormBody(props: BodyProps) {
           error={descriptionError}
         />
 
-        {amountMode === 'keypad' ? (
-          <div className="mx-4 mt-2.5 md:mx-0 md:mt-3.5 lg:col-start-2 lg:row-span-5 lg:row-start-2 lg:mt-1">
-            <Keypad
-              decimal={decimalChar(intlLocale)}
-              onKey={(key) => changeAmount((text) => applyKey(text, key, decimalChar(intlLocale)))}
-              saveLabel={m.common.save}
-              saveDisabled={!canSave}
-            />
-          </div>
-        ) : (
-          <button
-            type="submit"
-            disabled={!canSave}
-            className={`${canSave ? 'commit' : 'unavailable'} mx-4 mt-[18px] flex min-h-[52px] w-[calc(100%-32px)] items-center justify-center gap-2 rounded-pill text-base font-bold md:mx-0 md:w-full`}
-          >
-            <Icon name="check" size={20} strokeWidth={2.25} />
-            {m.common.save}
-          </button>
-        )}
-      </div>
+        <Field>
+          <FieldLabel htmlFor={tagsId} id={tagsLabelId}>
+            {m.entries.tags}
+          </FieldLabel>
+          <TagInput id={tagsId} value={tags} onChange={changeTags} labelledBy={tagsLabelId} />
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor={whenId} id={whenLabelId}>
+            {m.entries.when}
+          </FieldLabel>
+          <OccurredAtField
+            id={whenId}
+            value={occurredAt}
+            onChange={changeOccurredAt}
+            labelledBy={whenLabelId}
+            alwaysOpen={props.mode === 'edit'}
+          />
+        </Field>
+      </FieldGroup>
+
+      {failed && (
+        <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+          <AlertCircleIcon className="size-4 shrink-0" />
+          {m.transfers.saveFailed}
+        </p>
+      )}
+
+      <EntryFormFooter
+        onCancel={onCancel}
+        onDelete={props.mode === 'edit' ? props.onDelete : undefined}
+        saveDisabled={!canSave}
+      />
     </form>
   )
 }

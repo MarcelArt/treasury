@@ -1,27 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
+import { ClockIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useServices } from '#/lib/services'
-import { Icon } from '#/features/ui/Icon'
+import { Button } from '#/components/ui/button'
+import { Input } from '#/components/ui/input'
 import { fromLocalInputValue, toLocalInputValue } from './occurred-at'
 
 /**
- * DESIGN.md "When": "Now" with a Change time key, which reveals a
- * `datetime-local` input prefilled with the current local time. `value` is
- * the stored time, or `undefined` for "the moment of saving"; it stays
- * `undefined` until the input is actually changed, so the repository stamps
- * the save moment (CONTEXT.md "Occurred at"). With `alwaysOpen` (edit mode)
- * the input is always shown.
+ * Compact "When" control: shows "Now" with a "Change time" button that reveals
+ * a `datetime-local` Input prefilled with the current local time. `value` stays
+ * `undefined` until changed, so the repository stamps the save moment. With
+ * `alwaysOpen` (edit mode) the input is always visible.
  */
 export function OccurredAtField({
+  id,
   value,
   onChange,
   labelledBy,
   alwaysOpen = false,
 }: {
+  id?: string
   value: string | undefined
   onChange: (iso: string | undefined) => void
   /** Id of the visible label ("When"). */
-  labelledBy: string
+  labelledBy?: string
   alwaysOpen?: boolean
 }) {
   const { m } = useI18n()
@@ -41,52 +43,55 @@ export function OccurredAtField({
 
   if (!open) {
     return (
-      <>
-        <span className="flex-1 text-[15px] font-semibold">{m.entries.now}</span>
-        <button
+      <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 md:h-8">
+        <span className="text-sm font-medium text-foreground">{m.entries.now}</span>
+        <Button
           ref={changeKey}
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={() => {
             setDraft(toLocalInputValue(new Date(now()).toISOString()))
             focusNext.current = 'input'
             setOpen(true)
           }}
-          className="flex min-h-11 items-center gap-1.5 pr-0.5 pl-2 text-sm font-semibold whitespace-nowrap"
+          className="-mr-1.5 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
         >
-          <Icon name="clock" size={18} className="text-fg-muted" />
+          <ClockIcon data-icon="inline-start" />
           {m.entries.changeTime}
-        </button>
-      </>
+        </Button>
+      </div>
     )
   }
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2 py-1.5">
-      <span className="slot flex min-h-10 min-w-0 flex-1 items-center rounded-xl px-2.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
-        <input
-          ref={input}
-          type="datetime-local"
-          aria-labelledby={labelledBy}
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value)
-            onChange(fromLocalInputValue(event.target.value) ?? undefined)
-          }}
-          className="w-full min-w-0 bg-transparent text-[15px] font-medium outline-none"
-        />
-      </span>
+    <div className="flex min-w-0 items-center gap-2">
+      <Input
+        ref={input}
+        id={id}
+        type="datetime-local"
+        aria-labelledby={labelledBy}
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value)
+          onChange(fromLocalInputValue(event.target.value) ?? undefined)
+        }}
+        className="flex-1 tabular-nums"
+      />
       {!alwaysOpen && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => {
             onChange(undefined)
             focusNext.current = 'change'
             setOpen(false)
           }}
-          className="flex min-h-11 items-center px-1 text-sm font-semibold whitespace-nowrap"
+          className="h-9 shrink-0 md:h-8"
         >
           {m.entries.useNow}
-        </button>
+        </Button>
       )}
     </div>
   )

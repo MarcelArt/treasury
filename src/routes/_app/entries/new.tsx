@@ -1,12 +1,8 @@
-import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { z } from 'zod'
-import { EMPTY_ENTRY_DRAFT } from '#/features/entries/EntryForm'
-import type { EntryDraft } from '#/features/entries/EntryForm'
-import { NewEntryScreen } from '#/features/entries/NewEntryScreen'
 
-// Zod v4 schemas plug straight into validateSearch; .catch() turns a bad
-// value into the default instead of an error.
+// Legacy route retired in step 20: redirects wallet-scoped add links into the
+// wallet ledger overlay, or back to /wallets when no walletId is supplied.
 const newEntrySearch = z.object({
   kind: z.enum(['expense', 'income', 'transfer']).default('expense').catch('expense'),
   walletId: z.string().optional().catch(undefined),
@@ -14,20 +10,16 @@ const newEntrySearch = z.object({
 
 export const Route = createFileRoute('/_app/entries/new')({
   validateSearch: newEntrySearch,
-  component: NewEntryPage,
+  beforeLoad: ({ search }) => {
+    if (search.walletId) {
+      throw redirect({
+        to: '/wallets/$walletId',
+        params: { walletId: search.walletId },
+        search: { add: search.kind },
+        replace: true,
+      })
+    }
+    throw redirect({ to: '/wallets', replace: true })
+  },
+  component: () => null,
 })
-
-function NewEntryPage() {
-  const { kind, walletId } = Route.useSearch()
-  const navigate = Route.useNavigate()
-  const [draft, setDraft] = useState<EntryDraft>(EMPTY_ENTRY_DRAFT)
-  return (
-    <NewEntryScreen
-      kind={kind}
-      walletId={walletId}
-      draft={draft}
-      onDraftChange={setDraft}
-      onKindChange={(k) => navigate({ search: (s) => ({ ...s, kind: k }), replace: true })}
-    />
-  )
-}

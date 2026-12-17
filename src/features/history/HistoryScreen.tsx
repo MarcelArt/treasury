@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAllEntries, useTags, useWallets } from '#/lib/db/hooks'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useServices } from '#/lib/services'
-import { EditEntryScreen } from '#/features/entries/EditEntryScreen'
+import { EditEntryOverlay } from '#/features/entries/EntryOverlay'
 import { EntryList } from '#/features/entries/EntryList'
 import { localDayKey } from '#/features/entries/occurred-at'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
@@ -102,7 +102,7 @@ export function HistoryScreen({
   const detailOpen = isTablet && Boolean(filters.entry)
 
   return (
-    <div className={detailOpen ? 'md:-mb-8 md:grid md:min-h-dvh md:grid-cols-[minmax(0,1fr)_384px]' : undefined}>
+    <div>
       <div className="min-w-0 md:max-w-[760px] md:pb-8">
         <ScreenHeader title={m.nav.history} />
 
@@ -193,19 +193,13 @@ export function HistoryScreen({
         )}
       </div>
 
-      {detailOpen && filters.entry && (
-        <aside
-          aria-label={m.entries.editTitle}
-          className="min-w-0 border-l border-border bg-panel shadow-[inset_1px_0_0_var(--key-shine)]"
-        >
-          <EditEntryScreen
-            key={filters.entry}
-            id={filters.entry}
-            amountMode="field"
-            onDone={() => applyFilters({ ...filters, entry: undefined }, { replace: true })}
-          />
-        </aside>
-      )}
+      <EditEntryOverlay
+        entryId={filters.entry}
+        open={detailOpen}
+        onOpenChange={(open) => {
+          if (!open) applyFilters({ ...filters, entry: undefined }, { replace: true })
+        }}
+      />
 
       {sheetOpen && (
         <FilterSheet

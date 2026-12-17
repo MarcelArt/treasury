@@ -279,7 +279,7 @@ describe('HistoryScreen', () => {
     expect(screen.queryByText('Catering invoice')).not.toBeInTheDocument()
   })
 
-  it('(e) on tablet, clicking a row sets entry=<id>, highlights it, and edits in the side pane', async () => {
+  it('(e) on tablet, clicking a row sets entry=<id>, highlights it, and edits in the overlay dialog', async () => {
     mockTabletMatchMedia()
     const ids: SeedIds = { walletA: '', walletB: '', archivedWallet: '', kopiId: '', incomeAId: '' }
     const user = userEvent.setup()
@@ -297,18 +297,17 @@ describe('HistoryScreen', () => {
     expect(onFiltersChange).toHaveBeenLastCalledWith({ entry: ids.kopiId }, undefined)
     expect(screen.getByText('Kopi Susu Pagi').closest('button')).toHaveAttribute('aria-current', 'true')
 
-    const pane = await screen.findByRole('complementary', { name: 'Edit entry' })
-    const descField = await within(pane).findByRole('textbox', { name: 'Description' })
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' })
+    const descField = await within(dialog).findByRole('textbox', { name: 'Description' })
     expect(descField).toHaveValue('Kopi Susu Pagi')
-    // Uses field mode (no keypad) in the narrow detail pane
-    expect(within(pane).getByRole('textbox', { name: 'Amount' })).toHaveValue('2500')
-    expect(within(pane).queryByRole('group', { name: 'Amount keypad' })).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: 'Amount' })).toHaveValue('2500')
+    expect(within(dialog).queryByRole('group', { name: 'Amount keypad' })).not.toBeInTheDocument()
 
     await user.clear(descField)
     await user.type(descField, 'Kopi Susu Sore')
-    await user.click(within(pane).getByRole('button', { name: 'Save' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Edit entry' })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit entry' })).not.toBeInTheDocument())
     expect(onFiltersChange).toHaveBeenLastCalledWith({}, { replace: true })
     expect(await screen.findByText('Kopi Susu Sore')).toBeInTheDocument()
   })

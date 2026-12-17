@@ -1,62 +1,105 @@
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
+import type { Entry, EntryKind, Wallet } from '#/lib/ledger/types'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import { FIXED_TIME } from '#/test/factories'
 import { renderApp } from '#/test/render-app'
-import { NewEntryScreen } from './NewEntryScreen'
+import { EntryForm } from './EntryForm'
+import type { EntryFormKind } from './KindSwitch'
 
-const ids = { catering: '', personal: '', arisan: '' }
+const state: { personal: Wallet; catering: Wallet; entry?: Entry } = {
+  personal: null!,
+  catering: null!,
+}
 
-/**
- * Two IDR wallets, Catering (first by name) and Personal (created second and
- * used last), plus an archived Arisan.
- */
 async function seed(repo: LedgerRepo) {
-  ids.catering = (await repo.createWallet({ name: 'Catering', currency: 'IDR' })).id
-  ids.personal = (await repo.createWallet({ name: 'Personal', currency: 'IDR' })).id
-  ids.arisan = (await repo.createWallet({ name: 'Arisan', currency: 'IDR' })).id
-  await repo.updateWallet(ids.arisan, { archived: true })
-  deviceSettings.update({ lastWalletId: ids.personal })
+  state.personal = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
+  state.catering = await repo.createWallet({ name: 'Catering', currency: 'IDR' })
 }
 
-function renderNewEntry(options: { seed?: (repo: LedgerRepo) => Promise<void> } = { seed }) {
-  return renderApp(<NewEntryScreen kind="expense" onKindChange={vi.fn()} />, {
-    path: '/entries/new',
-    extraPaths: ['/', '/wallets'],
-    ...options,
+const amountInput = () => screen.getByRole('textbox', { name: 'Amount' })
+const descriptionInput = () => screen.getByRole('textbox', { name: 'Description' })
+const saveButton = () => screen.getByRole('button', { name: 'Save' })
+
+describe('EntryForm', () => {
+  it('(a) locks wallet in add and edit mode with badge and renders no wallet selector', async () => {
+    const onDone = vi.fn()
+    const onCancel = vi.fn()
+    function AddHarness() {
+      return (
+        <EntryForm
+          wallet={state.personal}
+          kind="expense"
+          onKindChange={vi.fn()}
+          onCancel={onCancel}
+          onDone={onDone}
+        />
+      )
+    }
+    const { unmount } = await renderApp(<AddHarness />, { seed })
+
+    expect(screen.getByText('Personal (IDR)')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Wallet' })).not.toBeInTheDocument()
+    expect(document.querySelector('select')).toBeNull()
+    unmount()
+
+    function EditHarness() {
+      return (
+        <EntryForm
+          wallet={state.personal}
+          entry={state.entry!}
+          kind="expense"
+          onKindChange={vi.fn()}
+          onCancel={onCancel}
+          onDone={onDone}
+          onDelete={vi.fn()}
+        />
+      )
+    }
+    await renderApp(<EditHarness />, {
+      seed: async (repo) => {
+        await seed(repo)
+        state.entry = await repo.addEntry({
+          walletId: state.personal.id,
+          kind: 'expense',
+          amount: 5_000_000,
+          description: 'Belanja pasar',
+          tags: ['pasar'],
+        })
+      },
+    })
+
+    expect(screen.getByText('Personal (IDR)')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Wallet' })).not.toBeInTheDocument()
+    expect(document.querySelector('select')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
   })
-}
 
-type User = ReturnType<typeof userEvent.setup>
-
-async function press(user: User, ...keys: string[]) {
-  const keypad = screen.getByRole('group', { name: 'Amount keypad' })
-  for (const key of keys) await user.click(within(keypad).getByRole('button', { name: key }))
-}
-
-const description = () => screen.getByRole('textbox', { name: 'Description' })
-const save = () => screen.getByRole('button', { name: 'Save' })
-
-describe('EntryForm (add)', () => {
-  it('preselects the last wallet used', async () => {
-    await renderNewEntry()
-    expect(await screen.findByRole('combobox', { name: 'Wallet' })).toHaveValue(ids.personal)
-    expect(screen.getByRole('heading', { name: 'Add entry' })).toBeInTheDocument()
-  })
-
-  it('saves an expense from the keypad, description and a tag, then goes back', async () => {
+  it('(b) writes amount, description, tags, and changed time to wallet.id via repo.addEntry', async () => {
     const user = userEvent.setup()
-    const { repo } = await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
+    const onDone = vi.fn()
+    function Harness() {
+      return (
+        <EntryForm
+          wallet={state.personal}
+          kind="expense"
+          onKindChange={vi.fn()}
+          onCancel={vi.fn()}
+          onDone={onDone}
+        />
+      )
+    }
+    const { repo } = await renderApp(<Harness />, { seed })
 
-    await press(user, '5', '0', '000')
-    await user.type(description(), 'Belanja pasar')
+    await user.type(amountInput(), '50000')
+    await user.type(descriptionInput(), 'Belanja pasar')
     await user.type(screen.getByRole('combobox', { name: 'Tags' }), 'pasar{Enter}')
-    await user.click(save())
+    await user.click(saveButton())
 
-    expect(await screen.findByTestId('route:/')).toBeInTheDocument()
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))
     const { entries } = await repo.snapshot()
     expect(entries).toHaveLength(1)
     expect(entries[0]).toMatchObject({
@@ -65,148 +108,134 @@ describe('EntryForm (add)', () => {
       description: 'Belanja pasar',
       tags: ['pasar'],
       occurredAt: FIXED_TIME,
-      walletId: ids.personal,
+      walletId: state.personal.id,
     })
-    expect(deviceSettings.get().lastWalletId).toBe(ids.personal)
+    expect(deviceSettings.get().lastWalletId).toBe(state.personal.id)
     expect(screen.getByRole('status')).toHaveTextContent('Entry saved')
   })
 
-  it('saves into the chosen wallet at a changed time, and remembers the wallet', async () => {
+  it('saves with a custom occurredAt time and supports switching kind', async () => {
     const user = userEvent.setup()
-    const { repo } = await renderNewEntry()
+    const onDone = vi.fn()
+    function Harness() {
+      const [kind, setKind] = useState<EntryFormKind>('expense')
+      return (
+        <EntryForm
+          wallet={state.catering}
+          kind={kind === 'transfer' ? 'expense' : kind}
+          onKindChange={setKind}
+          onCancel={vi.fn()}
+          onDone={onDone}
+        />
+      )
+    }
+    const { repo } = await renderApp(<Harness />, { seed })
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Wallet' }), ids.catering)
+    await user.click(screen.getByRole('radio', { name: 'Income' }))
+    expect(screen.getByRole('radio', { name: 'Income' })).toBeChecked()
+    await user.type(amountInput(), '12.50')
+    await user.type(descriptionInput(), 'Refund')
     await user.click(screen.getByRole('button', { name: 'Change time' }))
     const when = screen.getByLabelText('When')
     expect(when).toHaveFocus()
     fireEvent.change(when, { target: { value: '2026-12-01T08:30' } })
-    await press(user, '1', '2', 'Decimal separator', '5')
-    await user.type(description(), 'Kopi')
-    await user.click(save())
+    await user.click(saveButton())
 
-    await screen.findByTestId('route:/')
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))
     const [entry] = (await repo.snapshot()).entries
-    expect(entry).toMatchObject({ walletId: ids.catering, amount: 1250, occurredAt: '2026-12-01T01:30:00.000Z' })
-    expect(deviceSettings.get().lastWalletId).toBe(ids.catering)
+    expect(entry).toMatchObject({
+      kind: 'income',
+      walletId: state.catering.id,
+      amount: 1250,
+      description: 'Refund',
+      occurredAt: '2026-12-01T01:30:00.000Z',
+    })
   })
 
-  it('records an income when the kind is income', async () => {
+  it('(c) prevents save and sets data-invalid and aria-invalid when amount or description is empty', async () => {
     const user = userEvent.setup()
-    const { repo } = await renderApp(<NewEntryScreen kind="income" walletId="" onKindChange={vi.fn()} />, { seed })
+    const onDone = vi.fn()
+    function Harness() {
+      return (
+        <EntryForm
+          wallet={state.personal}
+          kind="expense"
+          onKindChange={vi.fn()}
+          onCancel={vi.fn()}
+          onDone={onDone}
+        />
+      )
+    }
+    const { repo } = await renderApp(<Harness />, { seed })
 
-    await screen.findByRole('combobox', { name: 'Wallet' })
-    expect(screen.getByRole('radio', { name: 'Income' })).toBeChecked()
-    expect(screen.getByRole('status', { name: 'Amount' })).toHaveTextContent(/^\+/)
-    await press(user, '7')
-    await user.type(description(), 'Refund{Enter}')
-
-    await waitFor(async () => expect((await repo.snapshot()).entries).toHaveLength(1))
-    expect((await repo.snapshot()).entries[0]).toMatchObject({ kind: 'income', amount: 700 })
-  })
-
-  it('asks the route to change the kind', async () => {
-    const user = userEvent.setup()
-    const onKindChange = vi.fn()
-    await renderApp(<NewEntryScreen kind="expense" onKindChange={onKindChange} />, { seed })
-
-    await user.click(await screen.findByRole('radio', { name: 'Income' }))
-    expect(onKindChange).toHaveBeenCalledWith('income')
-  })
-
-  it('preselects the wallet the route names, when it is active', async () => {
-    await renderApp(<NewEntryScreen kind="expense" walletId={'missing'} onKindChange={vi.fn()} />, { seed })
-    expect(await screen.findByRole('combobox', { name: 'Wallet' })).toHaveValue(ids.personal)
-  })
-
-  it('refuses an empty description and saves nothing', async () => {
-    const user = userEvent.setup()
-    const { repo } = await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
-
-    await press(user, '1')
-    await user.type(description(), '   ')
-    await user.click(save())
-
-    expect(screen.getByText('Add a description')).toBeInTheDocument()
-    expect(description()).toHaveAttribute('aria-invalid', 'true')
-    expect(description()).toHaveAccessibleDescription('Add a description')
-    expect(description()).toHaveFocus()
+    // Both empty
+    await user.click(saveButton())
+    expect(amountInput()).toHaveAttribute('aria-invalid', 'true')
+    expect(amountInput().closest('[data-slot="field"]')).toHaveAttribute('data-invalid', 'true')
+    expect(descriptionInput()).toHaveAttribute('aria-invalid', 'true')
+    expect(descriptionInput().closest('[data-slot="field"]')).toHaveAttribute('data-invalid', 'true')
+    expect(amountInput()).toHaveFocus()
     expect((await repo.snapshot()).entries).toHaveLength(0)
-    expect(screen.queryByTestId('route:/')).not.toBeInTheDocument()
-  })
+    expect(onDone).not.toHaveBeenCalled()
 
-  it('does not offer an archived wallet', async () => {
-    await renderNewEntry()
-    const options = within(await screen.findByRole('combobox', { name: 'Wallet' })).getAllByRole('option')
-    expect(options.map((o) => o.textContent)).toEqual(['Catering · IDR', 'Personal · IDR'])
-  })
-
-  it('sends the person to create a wallet when there is none', async () => {
-    const user = userEvent.setup()
-    await renderNewEntry({})
-
-    const link = await screen.findByRole('link', { name: 'Create a wallet first' })
-    expect(link).toHaveAttribute('href', '/wallets')
-    await user.click(link)
-    expect(await screen.findByTestId('route:/wallets')).toBeInTheDocument()
-  })
-
-  it('shows the amount error in the readout until the next key', async () => {
-    const user = userEvent.setup()
-    const { repo } = await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
-
-    await user.type(description(), 'Parkir')
-    await user.click(save())
-
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter an amount greater than 0')
+    // Valid amount, blank description
+    await user.type(amountInput(), '100')
+    await user.type(descriptionInput(), '   ')
+    await user.click(saveButton())
+    expect(amountInput()).not.toHaveAttribute('aria-invalid', 'true')
+    expect(descriptionInput()).toHaveAttribute('aria-invalid', 'true')
+    expect(descriptionInput()).toHaveAccessibleDescription('Add a description')
+    expect(descriptionInput()).toHaveFocus()
     expect((await repo.snapshot()).entries).toHaveLength(0)
-
-    await press(user, '1')
-    expect(screen.queryByText('Enter an amount greater than 0')).not.toBeInTheDocument()
+    expect(onDone).not.toHaveBeenCalled()
   })
 
-  it('treats "0," as no amount', async () => {
+  it('shows the description counter past 180 characters and updates an existing entry', async () => {
     const user = userEvent.setup()
-    const { repo } = await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
+    const onDone = vi.fn()
+    function EditHarness() {
+      const [kind, setKind] = useState<EntryKind>(state.entry!.kind)
+      return (
+        <EntryForm
+          wallet={state.personal}
+          entry={state.entry!}
+          kind={kind}
+          onKindChange={setKind}
+          onCancel={vi.fn()}
+          onDone={onDone}
+        />
+      )
+    }
+    const { repo } = await renderApp(<EditHarness />, {
+      seed: async (repo) => {
+        await seed(repo)
+        state.entry = await repo.addEntry({
+          walletId: state.personal.id,
+          kind: 'expense',
+          amount: 5_000_000,
+          description: 'Old',
+          tags: ['pasar'],
+        })
+      },
+    })
 
-    await press(user, 'Decimal separator', '0')
-    await user.type(description(), 'Nothing')
-    await user.click(save())
-
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter an amount greater than 0')
-    expect((await repo.snapshot()).entries).toHaveLength(0)
-  })
-
-  it('focuses no text field when it opens, so the phone keyboard stays closed', async () => {
-    await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
-    expect(document.activeElement).toBe(document.body)
-  })
-
-  it('closes with × without saving', async () => {
-    const user = userEvent.setup()
-    const { repo } = await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
-
-    await press(user, '5')
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    expect(await screen.findByTestId('route:/')).toBeInTheDocument()
-    expect((await repo.snapshot()).entries).toHaveLength(0)
-  })
-
-  it('shows the counter past 180 characters', async () => {
-    const user = userEvent.setup()
-    await renderNewEntry()
-    await screen.findByRole('combobox', { name: 'Wallet' })
-
-    await user.click(description())
+    expect(amountInput()).toHaveValue('50000')
+    await user.clear(descriptionInput())
+    await user.click(descriptionInput())
     await user.paste('x'.repeat(180))
     expect(screen.queryByText('180/200')).not.toBeInTheDocument()
-    await user.type(description(), 'y')
+    await user.type(descriptionInput(), 'y')
     expect(screen.getByText('181/200')).toBeInTheDocument()
-    await user.paste('z'.repeat(40))
-    expect(description()).toHaveValue(`${'x'.repeat(180)}y${'z'.repeat(19)}`)
+
+    await user.click(screen.getByRole('radio', { name: 'Income' }))
+    await user.click(saveButton())
+
+    await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1))
+    const [updated] = (await repo.snapshot()).entries
+    expect(updated).toMatchObject({
+      kind: 'income',
+      walletId: state.personal.id,
+      description: `${'x'.repeat(180)}y`,
+    })
   })
 })
