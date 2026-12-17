@@ -1,42 +1,63 @@
 import type { ReactNode } from 'react'
-import { useI18n } from '#/lib/i18n/i18n'
+import { PanelLeft } from 'lucide-react'
+import { AppMark } from '#/components/AppMark'
+import { Button } from '#/components/ui/button'
 import { SyncIndicator } from '#/features/sync/SyncIndicator'
-import { AppMark } from '#/features/ui/Icon'
+import { useI18n } from '#/lib/i18n/i18n'
+import { deviceSettings, useDeviceSettings } from '#/lib/settings/device-settings'
+
+export interface ScreenHeaderProps {
+  title: string
+  /** On phones, shows the app mark alongside the title (Home). */
+  brand?: boolean
+  /** Optional element before the title (e.g. back link or mobile wallet switcher). */
+  leading?: ReactNode
+  /** Optional inline metadata after the title (e.g. currency badge, live balance). */
+  meta?: ReactNode
+  /** Right-aligned toolbar actions. */
+  actions?: ReactNode
+  /** Backwards-compatible alias for `actions`. */
+  children?: ReactNode
+}
 
 /**
- * A screen's header: sticky on phones, static on tablets. With `brand`, phones
- * show the app mark and name instead of the title (Home); the title is still
- * the page's heading for screen readers. `children` go on the right, before
- * the phone's sync indicator (tablets show it in the side nav).
+ * Compact 44px single-line top bar shared by every screen.
+ * Includes the desktop sidebar collapse toggle (`lg:`) and falls back to the
+ * compact sync indicator on phones when no right-side actions are provided.
  */
-export function ScreenHeader({
-  title,
-  brand = false,
-  children,
-}: {
-  title: string
-  brand?: boolean
-  children?: ReactNode
-}) {
+export function ScreenHeader({ title, brand = false, leading, meta, actions, children }: ScreenHeaderProps) {
   const { m } = useI18n()
+  const { sidebarCollapsed } = useDeviceSettings()
+  const rightSlot = actions ?? children
+
   return (
-    <header className="sticky top-0 z-20 flex min-h-[52px] items-center justify-between gap-3 bg-bg px-5 pt-[calc(4px+var(--sa-top))] pb-1 md:static md:px-6 md:pt-[calc(14px+var(--sa-top))]">
-      {brand && (
-        <span className="flex items-center gap-2.5 text-lg font-bold md:hidden" aria-hidden="true">
-          <AppMark size={28} />
-          {m.appName}
-        </span>
-      )}
-      <h1
-        className={`text-2xl font-bold tracking-[-0.01em] md:text-[26px] ${brand ? 'sr-only md:not-sr-only' : ''}`}
-      >
-        {title}
-      </h1>
-      <div className="flex items-center gap-1.5">
-        {children}
-        <span className="md:hidden">
-          <SyncIndicator />
-        </span>
+    <header className="sticky top-0 z-20 flex h-[calc(2.75rem+var(--sa-top))] items-center justify-between gap-3 border-b border-border bg-card px-3 pt-[var(--sa-top)] md:px-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="hidden size-7 text-muted-foreground hover:text-foreground lg:inline-flex"
+          aria-label={m.nav.toggleSidebar}
+          aria-pressed={sidebarCollapsed}
+          onClick={() => deviceSettings.update({ sidebarCollapsed: !sidebarCollapsed })}
+        >
+          <PanelLeft className="size-4" />
+        </Button>
+        <span aria-hidden="true" className="hidden h-4 w-px flex-none bg-border lg:block" />
+        {leading}
+        {brand && <AppMark size={22} className="rounded-md md:hidden" />}
+        <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">{title}</h1>
+        {meta}
+      </div>
+      <div className="flex flex-none items-center gap-1.5">
+        {rightSlot ? (
+          rightSlot
+        ) : (
+          <span className="md:hidden">
+            <SyncIndicator compact />
+          </span>
+        )}
       </div>
     </header>
   )

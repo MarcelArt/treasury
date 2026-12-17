@@ -1,6 +1,6 @@
 import type { Messages } from '#/lib/i18n/messages.en'
 
-export type NavKey = Exclude<keyof Messages['nav'], 'label' | 'add'>
+export type NavKey = Exclude<keyof Messages['nav'], 'label' | 'add' | 'toggleSidebar'>
 
 /** The five destinations, in nav order. The key names both the label (`m.nav[key]`) and the icon. */
 export const NAV_ITEMS = [

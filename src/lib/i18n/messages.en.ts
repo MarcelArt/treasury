@@ -17,6 +17,7 @@ export const en = {
     summary: 'Summary',
     settings: 'Settings',
     add: 'Add entry',
+    toggleSidebar: 'Toggle sidebar',
   },
   settings: {
     language: 'Language',
@@ -46,6 +47,7 @@ export const en = {
     seeAll: 'See all',
   },
   wallets: {
+    activeGroup: 'Active wallets',
     newWallet: 'New wallet',
     editWallet: 'Edit wallet',
     createWallet: 'Create wallet',

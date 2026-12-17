@@ -1,6 +1,8 @@
 import { useContext } from 'react'
+import { AlertTriangle, Cloud, RefreshCw } from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/ui/tooltip'
 import { useI18n } from '#/lib/i18n/i18n'
-import { Icon } from '#/features/ui/Icon'
+import { cn } from '#/lib/utils'
 import { SyncContext } from './SyncProvider'
 import type { SyncApi } from './SyncProvider'
 import { formatAgo, useNow } from './relative-time'
@@ -34,11 +36,23 @@ export function syncView({ state, pending }: Pick<SyncApi, 'state' | 'pending'>)
 
 const IS_ERROR: ReadonlySet<SyncView> = new Set(['rate-limited', 'remote-format', 'failed'])
 
+export type SyncLabelCollapse = 'never' | 'below-lg' | 'always'
+
 /**
  * The compact status line: a glyph and 13px text. In Settings `reconnect`
  * reads "Reconnect needed", since the full-width key sits below it.
  */
-export function SyncStatus({ sync, view }: { sync: Pick<SyncApi, 'state' | 'pending'>; view: SyncView }) {
+export function SyncStatus({
+  sync,
+  view,
+  compact = false,
+  collapseLabel = 'never',
+}: {
+  sync: Pick<SyncApi, 'state' | 'pending'>
+  view: SyncView
+  compact?: boolean
+  collapseLabel?: SyncLabelCollapse
+}) {
   const { m, intlLocale } = useI18n()
   const now = useNow()
   const { state, pending } = sync
@@ -47,7 +61,7 @@ export function SyncStatus({ sync, view }: { sync: Pick<SyncApi, 'state' | 'pend
   let text: string
   switch (view) {
     case 'syncing':
-      glyph = <Icon name="history" size={16} strokeWidth={2} className="motion-safe:animate-spin" />
+      glyph = <RefreshCw className="size-3.5 flex-none motion-safe:animate-spin" aria-hidden="true" />
       text = m.sync.syncing
       break
     case 'synced':
@@ -63,37 +77,57 @@ export function SyncStatus({ sync, view }: { sync: Pick<SyncApi, 'state' | 'pend
       text = m.sync.waiting(pending)
       break
     case 'offline':
-      glyph = <Icon name="cloud" size={16} />
+      glyph = <Cloud className="size-3.5 flex-none" aria-hidden="true" />
       text = pending > 0 ? m.sync.offlineWaiting(pending) : m.sync.offline
       break
     case 'reconnect':
-      glyph = <Icon name="cloud" size={16} />
+      glyph = <Cloud className="size-3.5 flex-none" aria-hidden="true" />
       text = m.sync.reconnectNeeded
       break
     case 'rate-limited':
-      glyph = <Icon name="alert" size={16} strokeWidth={2} />
+      glyph = <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
       text = m.sync.rateLimited
       break
     case 'remote-format':
-      glyph = <Icon name="alert" size={16} strokeWidth={2} />
+      glyph = <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
       text = m.sync.remoteFormat
       break
     case 'failed':
-      glyph = <Icon name="alert" size={16} strokeWidth={2} />
+      glyph = <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
       text = m.sync.failed
       break
   }
 
-  return (
+  const labelClass =
+    collapseLabel === 'always'
+      ? 'sr-only'
+      : collapseLabel === 'below-lg'
+        ? 'sr-only lg:not-sr-only lg:truncate'
+        : 'truncate'
+
+  const status = (
     <span
       role="status"
-      className={`inline-flex min-h-8 items-center gap-[7px] text-[13px] whitespace-nowrap ${
-        IS_ERROR.has(view) ? 'font-semibold text-expense' : 'font-medium text-fg-muted'
-      }`}
+      className={cn(
+        'inline-flex min-w-0 items-center whitespace-nowrap',
+        compact ? 'min-h-7 gap-1.5 text-xs' : 'min-h-8 gap-[7px] text-[13px]',
+        IS_ERROR.has(view) ? 'font-semibold text-expense' : 'font-medium text-muted-foreground',
+      )}
     >
       {glyph}
-      {text}
+      {collapseLabel === 'never' ? text : <span className={labelClass}>{text}</span>}
     </span>
+  )
+
+  if (collapseLabel === 'never') return status
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{status}</TooltipTrigger>
+      <TooltipContent side="right" className={collapseLabel === 'below-lg' ? 'lg:hidden' : undefined}>
+        {text}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -101,36 +135,71 @@ function Dot({ hollow = false }: { hollow?: boolean }) {
   return (
     <i
       aria-hidden="true"
-      className={`block size-2 flex-none rounded-full ${
-        hollow ? 'shadow-[inset_0_0_0_1.5px_var(--color-fg-muted)]' : 'bg-income shadow-[inset_0_0_0_1px_oklch(0_0_0/.12)]'
-      }`}
+      className={cn(
+        'block size-2 flex-none rounded-full',
+        hollow ? 'shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]' : 'bg-income',
+      )}
     />
   )
 }
 
 /**
  * The compact indicator: in the header on phones, in the side-nav footer on
- * tablets. Without a valid token it is a small Reconnect Drive key, the only
- * way the app opens the Google popup after sign-in. Renders nothing outside a
- * `SyncProvider`.
+ * tablets/desktops. Without a valid token it is a small Reconnect Drive button,
+ * the only way the app opens the Google popup after sign-in. Renders nothing
+ * outside a `SyncProvider`.
  */
-export function SyncIndicator() {
+export function SyncIndicator({
+  compact = false,
+  collapseLabel = 'never',
+}: {
+  compact?: boolean
+  collapseLabel?: SyncLabelCollapse
+}) {
   const { m } = useI18n()
   const sync = useContext(SyncContext)
   if (!sync) return null
   const view = syncView(sync)
 
   if (view === 'reconnect') {
-    return (
+    const labelClass =
+      collapseLabel === 'always'
+        ? 'sr-only'
+        : collapseLabel === 'below-lg'
+          ? 'sr-only lg:not-sr-only'
+          : undefined
+
+    const button = (
       <button
         type="button"
         onClick={() => void sync.syncNow()}
-        className="key relative inline-flex min-h-9 items-center gap-1.5 rounded-[18px] px-3 text-[13px] font-bold whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
+        className={cn(
+          'inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-primary font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90',
+          collapseLabel === 'always'
+            ? 'size-8 p-0'
+            : collapseLabel === 'below-lg'
+              ? 'size-8 p-0 lg:h-7 lg:w-auto lg:px-2.5 lg:text-xs'
+              : compact
+                ? 'h-7 px-2.5 text-xs'
+                : 'min-h-8 px-3 text-[13px]',
+        )}
       >
-        <Icon name="cloud" size={16} />
-        {m.sync.reconnect}
+        <Cloud className="size-3.5 flex-none" aria-hidden="true" />
+        <span className={labelClass}>{m.sync.reconnect}</span>
       </button>
     )
+
+    if (collapseLabel === 'never') return button
+
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="right" className={collapseLabel === 'below-lg' ? 'lg:hidden' : undefined}>
+          {m.sync.reconnect}
+        </TooltipContent>
+      </Tooltip>
+    )
   }
-  return <SyncStatus sync={sync} view={view} />
+
+  return <SyncStatus sync={sync} view={view} compact={compact} collapseLabel={collapseLabel} />
 }

@@ -2,17 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '#/test/render'
+import { renderApp } from '#/test/render-app'
 import { DeviceProviders } from '#/lib/settings/device-providers'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import { en } from '#/lib/i18n/messages.en'
 import { id } from '#/lib/i18n/messages.id'
 import { AppShell } from './AppShell'
+import { ScreenHeader } from './ScreenHeader'
 
 const LABELS = ['home', 'wallets', 'history', 'summary', 'settings'] as const
+const plain = (text: string | null) => text?.replace(/\u00a0/g, ' ')
 
 function renderShell() {
   return renderWithRouter(
     <AppShell>
+      <ScreenHeader title={en.nav.history} />
       <p>content</p>
     </AppShell>,
     { path: '/history', extraPaths: ['/wallets', '/summary', '/settings'], wrapper: DeviceProviders },
@@ -24,7 +28,7 @@ describe('AppShell', () => {
     await renderShell()
 
     const navs = await screen.findAllByRole('navigation')
-    expect(navs).toHaveLength(2) // bottom (phone) and side (tablet); CSS shows one
+    expect(navs).toHaveLength(2) // bottom (phone) and side (tablet/desktop); CSS shows one
     for (const nav of navs) {
       for (const key of LABELS) {
         const link = within(nav).getByRole('link', { name: en.nav[key] })
@@ -45,6 +49,13 @@ describe('AppShell', () => {
     }
   })
 
+  it('retires the global Add entry FAB and sidebar button', async () => {
+    await renderShell()
+    await screen.findAllByRole('navigation')
+
+    expect(screen.queryByRole('link', { name: en.nav.add })).toBeNull()
+  })
+
   it('navigates to another destination', async () => {
     const user = userEvent.setup()
     await renderShell()
@@ -53,5 +64,76 @@ describe('AppShell', () => {
     await user.click(within(nav).getByRole('link', { name: en.nav.summary }))
 
     expect(await screen.findByTestId('route:/summary')).toBeInTheDocument()
+  })
+
+  it('lists active wallets with live balances in the desktop sidebar and navigates on click', async () => {
+    const user = userEvent.setup()
+    let pribadiId = ''
+
+    const { router } = await renderApp(
+      <AppShell>
+        <ScreenHeader title={en.nav.home} brand />
+      </AppShell>,
+      {
+        path: '/',
+        extraPaths: ['/wallets', '/wallets/$walletId', '/history', '/summary', '/settings'],
+        seed: async (repo) => {
+          const pribadi = await repo.createWallet({ name: 'Pribadi', currency: 'IDR' })
+          pribadiId = pribadi.id
+          await repo.addEntry({
+            walletId: pribadi.id,
+            kind: 'income',
+            amount: 481_250_000,
+            description: 'Salary',
+            tags: [],
+          })
+
+          const sewa = await repo.createWallet({ name: 'Sewa rumah', currency: 'IDR' })
+          await repo.addEntry({
+            walletId: sewa.id,
+            kind: 'expense',
+            amount: 125_000_000,
+            description: 'Roof repair',
+            tags: [],
+          })
+
+          const archived = await repo.createWallet({ name: 'Old fund', currency: 'IDR' })
+          await repo.updateWallet(archived.id, { archived: true })
+        },
+      },
+    )
+
+    const sidebar = await screen.findByRole('complementary')
+    const pribadiLink = await within(sidebar).findByRole('link', { name: /Pribadi/ })
+    const sewaLink = within(sidebar).getByRole('link', { name: /Sewa rumah/ })
+
+    expect(plain(pribadiLink.querySelector('[data-sign]')?.textContent ?? null)).toBe('IDR 4,812,500')
+    const sewaAmount = sewaLink.querySelector('[data-sign]')
+    expect(sewaAmount).toHaveAttribute('data-sign', 'negative')
+    expect(sewaAmount).toHaveClass('text-expense')
+    expect(plain(sewaAmount?.textContent ?? null)).toBe('−IDR 1,250,000')
+    expect(within(sidebar).queryByText('Old fund')).not.toBeInTheDocument()
+
+    await user.click(pribadiLink)
+    expect(await screen.findByTestId('route:/wallets/$walletId')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(`/wallets/${pribadiId}`)
+  })
+
+  it('persists desktop sidebar collapse when the topbar toggle is clicked', async () => {
+    const user = userEvent.setup()
+    await renderShell()
+
+    const toggle = await screen.findByRole('button', { name: en.nav.toggleSidebar })
+    expect(deviceSettings.get().sidebarCollapsed).toBe(false)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(toggle)
+    expect(deviceSettings.get().sidebarCollapsed).toBe(true)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-collapsed', 'true')
+
+    await user.click(toggle)
+    expect(deviceSettings.get().sidebarCollapsed).toBe(false)
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
   })
 })

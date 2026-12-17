@@ -14,6 +14,7 @@ export const id: Messages = {
     summary: 'Ringkasan',
     settings: 'Pengaturan',
     add: 'Tambah entri',
+    toggleSidebar: 'Alihkan bilah samping',
   },
   settings: {
     language: 'Bahasa',
@@ -43,6 +44,7 @@ export const id: Messages = {
     seeAll: 'Lihat semua',
   },
   wallets: {
+    activeGroup: 'Dompet aktif',
     newWallet: 'Dompet baru',
     editWallet: 'Ubah dompet',
     createWallet: 'Buat dompet',

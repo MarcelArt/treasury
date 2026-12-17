@@ -12,6 +12,8 @@ export interface DeviceSettings {
   theme: ThemePreference
   /** The wallet the last entry went into; step 08 preselects it. */
   lastWalletId: string | null
+  /** Desktop (>= 1024px) sidebar collapsed to a 52px icon rail. */
+  sidebarCollapsed: boolean
 }
 
 export const SETTINGS_KEY = 'treasury.settings'
@@ -26,6 +28,7 @@ export function defaultSettings(
     language: navigatorLanguage.toLowerCase().startsWith('id') ? 'id' : 'en',
     theme: 'system',
     lastWalletId: null,
+    sidebarCollapsed: false,
   }
 }
 
@@ -44,6 +47,7 @@ function parse(raw: string | null): DeviceSettings {
     language: LANGUAGES.includes(s.language as Language) ? (s.language as Language) : defaults.language,
     theme: THEMES.includes(s.theme as ThemePreference) ? (s.theme as ThemePreference) : defaults.theme,
     lastWalletId: typeof s.lastWalletId === 'string' ? s.lastWalletId : defaults.lastWalletId,
+    sidebarCollapsed: typeof s.sidebarCollapsed === 'boolean' ? s.sidebarCollapsed : defaults.sidebarCollapsed,
   }
 }
 

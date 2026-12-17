@@ -52,8 +52,14 @@ function GivenLedgerProvider({
   return <LedgerContext.Provider value={value}>{children}</LedgerContext.Provider>
 }
 
+export type LedgerContextValue = Ledger
+
+export function useOptionalLedger(): LedgerContextValue | null {
+  return useContext(LedgerContext)
+}
+
 export function useLedger(): Ledger {
-  const value = useContext(LedgerContext)
+  const value = useOptionalLedger()
   if (!value) throw new Error('useLedger() needs a <LedgerProvider> above it')
   return value
 }

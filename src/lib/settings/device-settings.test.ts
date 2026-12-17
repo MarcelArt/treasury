@@ -9,8 +9,13 @@ describe('defaultSettings', () => {
     expect(defaultSettings('nl-NL').language).toBe('en')
   })
 
-  it('follows the system theme and has no last wallet', () => {
-    expect(defaultSettings('en')).toEqual({ language: 'en', theme: 'system', lastWalletId: null })
+  it('follows the system theme, has no last wallet, and starts with an expanded sidebar', () => {
+    expect(defaultSettings('en')).toEqual({
+      language: 'en',
+      theme: 'system',
+      lastWalletId: null,
+      sidebarCollapsed: false,
+    })
   })
 })
 
@@ -26,7 +31,21 @@ describe('deviceSettings', () => {
 
   it('replaces an unknown value with that field’s default and keeps the rest', () => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: 'purple', language: 'id', lastWalletId: 'w1' }))
-    expect(deviceSettings.get()).toEqual({ theme: 'system', language: 'id', lastWalletId: 'w1' })
+    expect(deviceSettings.get()).toEqual({
+      theme: 'system',
+      language: 'id',
+      lastWalletId: 'w1',
+      sidebarCollapsed: false,
+    })
+  })
+
+  it('persists sidebarCollapsed per device', () => {
+    expect(deviceSettings.get().sidebarCollapsed).toBe(false)
+
+    deviceSettings.update({ sidebarCollapsed: true })
+
+    expect(localStorage.getItem(SETTINGS_KEY)).toContain('"sidebarCollapsed":true')
+    expect(deviceSettings.get().sidebarCollapsed).toBe(true)
   })
 
   it('persists an update and notifies each subscriber once', () => {
