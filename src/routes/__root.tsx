@@ -49,7 +49,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         rel: 'preload',
-        href: '/fonts/hanken-grotesk-latin-wght-normal.woff2',
+        href: '/fonts/geist-latin-wght-normal.woff2',
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',

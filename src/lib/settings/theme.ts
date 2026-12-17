@@ -4,8 +4,8 @@ import type { ThemePreference } from './device-settings'
 
 export type Theme = 'light' | 'dark'
 
-/** The light and dark `--color-bg` from DESIGN.md, for the browser's toolbar. */
-export const THEME_COLOR = { light: '#e8e6e2', dark: '#252220' } as const satisfies Record<Theme, string>
+/** The light and dark `--background` from DESIGN.md, for the browser's toolbar. */
+export const THEME_COLOR = { light: '#efede9', dark: '#131210' } as const satisfies Record<Theme, string>
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 

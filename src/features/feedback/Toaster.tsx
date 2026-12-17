@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
+import { Button } from '#/components/ui/button'
+import { cn } from '#/lib/utils'
 import { toast, useToast } from './toast-store'
 
 /**
- * DESIGN.md "Toast": an inverted-ink pill with the message and at most one
- * action. The live region is always mounted, so screen readers announce each
- * new toast. On phones it sits above the bottom navigation, or above the +
- * key when `raised`; on tablets bottom-right, 380px wide. The timer waits
- * while the pointer is over the toast or focus is inside it, so its action
- * can always be reached.
+ * Compact flat toast notification styled with `shadcn/ui` popover tokens.
+ * The live region stays mounted so screen readers announce each new toast.
+ * The timer pauses while the pointer is over the toast or focus is inside it
+ * so Undo actions can always be reached.
  */
 export function Toaster({ raised = false }: { raised?: boolean }) {
   const current = useToast()
@@ -25,9 +25,10 @@ export function Toaster({ raised = false }: { raised?: boolean }) {
   return (
     <div
       aria-live="polite"
-      className={`pointer-events-none fixed inset-x-3 z-[90] md:inset-x-auto md:right-6 md:bottom-6 md:w-[380px] ${
-        raised ? 'bottom-[calc(150px+var(--sa-bottom))]' : 'bottom-[calc(76px+var(--sa-bottom))]'
-      }`}
+      className={cn(
+        'pointer-events-none fixed inset-x-3 z-[90] md:inset-x-auto md:right-4 md:bottom-4 md:w-[340px]',
+        raised ? 'bottom-[calc(140px+var(--sa-bottom))]' : 'bottom-[calc(64px+var(--sa-bottom))]',
+      )}
     >
       {current && (
         <div
@@ -39,13 +40,15 @@ export function Toaster({ raised = false }: { raised?: boolean }) {
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
           }}
-          className="pointer-events-auto flex min-h-[52px] animate-toast-in items-center gap-3 rounded-plate bg-[var(--toast-bg)] py-1.5 pr-1.5 pl-4 text-[15px] font-medium text-[var(--toast-fg)] shadow-[0_10px_28px_var(--drop)]"
+          className="pointer-events-auto flex animate-toast-in items-center gap-3 rounded-lg border border-border bg-popover px-3.5 py-2.5 text-sm font-medium text-popover-foreground shadow-lg"
         >
           <span className="min-w-0 flex-1">{current.message}</span>
           {current.action && (
-            <button
+            <Button
               type="button"
-              className="min-h-11 flex-none rounded-xl px-3.5 font-bold text-[var(--toast-action)]"
+              size="sm"
+              variant="outline"
+              className="flex-none"
               onClick={() => {
                 const { onAction } = current.action!
                 toast.dismiss(current.id)
@@ -53,7 +56,7 @@ export function Toaster({ raised = false }: { raised?: boolean }) {
               }}
             >
               {current.action.label}
-            </button>
+            </Button>
           )}
         </div>
       )}

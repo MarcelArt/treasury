@@ -46,7 +46,13 @@ describe('applyTheme', () => {
 
     applyTheme('light')()
     expect(document.documentElement.dataset.theme).toBe('light')
+    expect(meta.content).toBe('#efede9')
     expect(meta.content).toBe(THEME_COLOR.light)
+
+    applyTheme('dark')()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(meta.content).toBe('#131210')
+    expect(meta.content).toBe(THEME_COLOR.dark)
   })
 
   it('follows OS changes while on System, until stopped', () => {

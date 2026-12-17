@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { TooltipProvider } from '#/components/ui/tooltip'
 import { I18nProvider } from '#/lib/i18n/i18n'
 import { ThemeSync } from './theme'
 
@@ -10,8 +11,10 @@ import { ThemeSync } from './theme'
 export function DeviceProviders({ children }: { children: ReactNode }) {
   return (
     <I18nProvider>
-      <ThemeSync />
-      {children}
+      <TooltipProvider>
+        <ThemeSync />
+        {children}
+      </TooltipProvider>
     </I18nProvider>
   )
 }

@@ -40,7 +40,15 @@ describe('Toaster', () => {
     render(<Toaster />)
 
     act(() => void toast.show({ message: 'Entry deleted', action: { label: 'Undo', onAction } }))
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    const status = screen.getByRole('status')
+    expect(status).toHaveClass('bg-popover', 'text-popover-foreground', 'border-border')
+
+    const undoButton = screen.getByRole('button', { name: 'Undo' })
+    expect(undoButton).toHaveAttribute('data-slot', 'button')
+    expect(undoButton).toHaveAttribute('data-variant', 'outline')
+    expect(undoButton).toHaveAttribute('data-size', 'sm')
+
+    fireEvent.click(undoButton)
 
     expect(onAction).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
