@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treasury v2 — Six compact shadcn/ui candidates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="shared/treasury-v2-sample.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:oklch(0.92 0.006 85);color:oklch(0.20 0.008 70);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;padding:32px 40px 48px;font-synthesis:none}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid oklch(0.83 0.008 85)}
+  .head h1{font:700 28px/1.15 "Hanken Grotesk",sans-serif;letter-spacing:-.015em}
+  .head p{margin-top:6px;max-width:740px;font-size:15px;color:oklch(0.40 0.01 70)}
+  .lang{display:inline-flex;flex:none;gap:2px;background:oklch(0.87 0.007 85);border:1px solid oklch(0.80 0.008 85);border-radius:7px;padding:3px;white-space:nowrap}
+  .lang button{font:600 13px "Hanken Grotesk",sans-serif;border:0;background:transparent;padding:6px 12px;border-radius:5px;cursor:pointer;color:oklch(0.38 0.01 70);white-space:nowrap}
+  .lang button[aria-pressed=true]{background:oklch(0.985 0.003 85);color:oklch(0.18 0.008 70);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
+  .card{display:flex;flex-direction:column;gap:10px}
+  .c-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .c-meta h2{font:700 17px/1.2 "Hanken Grotesk",sans-serif}
+  .c-src{font-size:14px;color:oklch(0.41 0.01 70)}
+  .badge-pick{font:600 12px/1 "Hanken Grotesk",sans-serif;background:oklch(0.20 0.008 70);color:oklch(0.97 0.004 85);padding:5px 9px;border-radius:5px;white-space:nowrap}
+  .badge-alt{font:600 12px/1 "Hanken Grotesk",sans-serif;color:oklch(0.40 0.01 70);border:1px solid oklch(0.76 0.008 85);padding:4px 8px;border-radius:5px;white-space:nowrap}
+  .c-note{font-size:14px;color:oklch(0.34 0.01 70);line-height:1.4}
+
+  /* Scaled 920x540 desktop ledger viewport inside each thumbnail cell */
+  .vp-wrap{width:100%;aspect-ratio:920/540;position:relative;border-radius:9px;overflow:hidden;border:1px solid oklch(0.78 0.008 85);background:#fff}
+  .vp{width:920px;height:540px;transform-origin:0 0;position:absolute;left:0;top:0;display:flex;overflow:hidden;font-variant-numeric:tabular-nums}
+
+  /* Shared micro-helpers inside thumbnails */
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .inc{color:oklch(0.42 0.095 150)}
+  .exp{color:oklch(0.45 0.14 32)}
+  .btn-pri{background:oklch(0.80 0.14 86);color:oklch(0.20 0.02 70);font-weight:600;border:1px solid oklch(0.73 0.13 84);display:inline-flex;align-items:center;gap:5px;padding:0 10px;height:30px;font-size:13px;white-space:nowrap}
+  .btn-out{background:transparent;border:1px solid var(--bd);color:var(--fg);font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:0 9px;height:28px;font-size:12px;white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;padding:1px 6px;font-size:12px;border:1px solid var(--bd);background:var(--mut);color:var(--fg);border-radius:4px;margin-right:4px}
+  .xf{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 6px;border-radius:4px;background:oklch(0.93 0.03 86);color:oklch(0.32 0.05 75);border:1px solid oklch(0.84 0.06 85)}
+  table.t{width:100%;border-collapse:collapse;font-size:13px}
+  table.t th{text-align:left;font-weight:600;font-size:12px;color:var(--mfg);padding:7px 10px;border-bottom:1px solid var(--bd)}
+  table.t td{padding:7px 10px;border-bottom:1px solid var(--bd);color:var(--fg)}
+  table.t th.r,table.t td.r{text-align:right}
+
+  /* 1 · Vignelli Schedule (Direction B): zero-margin flush hairline grid + Mono money columns */
+  .d1{--bg:oklch(0.975 0.004 85);--sb:oklch(0.935 0.006 85);--mut:oklch(0.935 0.006 85);--fg:oklch(0.19 0.008 70);--mfg:oklch(0.42 0.01 70);--bd:oklch(0.83 0.008 85);font-family:"Hanken Grotesk",sans-serif;background:var(--bg);color:var(--fg)}
+  .d1 .sb{width:186px;background:var(--sb);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:10px 0}
+  .d1 .sb-hd{padding:2px 12px 10px;font-weight:700;font-size:15px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:7px}
+  .d1 .sb-sec{padding:8px 12px 4px;font-size:12px;font-weight:600;color:var(--mfg)}
+  .d1 .sb-it{padding:6px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;color:var(--mfg)}
+  .d1 .sb-it.on{background:var(--bg);color:var(--fg);font-weight:600;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+  .d1 .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .d1 .top{height:44px;border-bottom:1px solid var(--bd);padding:0 14px;display:flex;align-items:center;justify-content:space-between}
+  .d1 .kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--bd)}
+  .d1 .kpi{padding:8px 14px;border-right:1px solid var(--bd)}
+  .d1 .kpi:last-child{border-right:0}
+  .d1 .kpi span{display:block;font-size:12px;color:var(--mfg)}
+  .d1 .kpi b{font:600 16px/1.25 "JetBrains Mono",monospace}
+  .d1 .fbar{height:38px;border-bottom:1px solid var(--bd);padding:0 14px;display:flex;align-items:center;gap:6px;background:oklch(0.955 0.005 85)}
+  .d1 .btn-pri,.d1 .btn-out{border-radius:4px}
+  .d1 table.t td.m,.d1 table.t th.m{font-family:"JetBrains Mono",monospace;border-left:1px solid var(--bd)}
+  .d1 table.t th{background:oklch(0.945 0.005 85)}
+
+  /* 2 · Paper Folio (Alternate): light stone inset + Newsreader serif masthead */
+  .d2{--bg:oklch(0.925 0.007 85);--card:oklch(0.99 0.003 85);--mut:oklch(0.945 0.005 85);--fg:oklch(0.20 0.008 70);--mfg:oklch(0.43 0.01 70);--bd:oklch(0.86 0.007 85);font-family:"Geist",sans-serif;background:var(--bg);color:var(--fg);padding:8px;gap:8px}
+  .d2 .sb{width:176px;padding:8px 6px;display:flex;flex-direction:column;gap:2px}
+  .d2 .sb-hd{font:600 17px "Newsreader",serif;padding:4px 8px 10px}
+  .d2 .sb-it{padding:5px 8px;border-radius:6px;font-size:13px;color:var(--mfg);display:flex;justify-content:space-between}
+  .d2 .sb-it.on{background:oklch(0.875 0.008 85);color:var(--fg);font-weight:600}
+  .d2 .sheet{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;min-width:0}
+  .d2 .mast{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:1.5px solid var(--fg)}
+  .d2 .mast h3{font:600 24px/1.1 "Newsreader",serif}
+  .d2 .mast .bal{font:600 22px/1.1 "Newsreader",serif}
+  .d2 .btn-pri,.d2 .btn-out{border-radius:6px}
+  .d2 .fbar{display:flex;gap:6px;padding:8px 0;align-items:center}
+  .d2 .foot{margin-top:auto;border-top:3px double var(--fg);padding-top:7px;display:flex;justify-content:flex-end;gap:22px;font-size:13px;font-weight:600}
+
+  /* 3 · Linear Compact (Direction A): 44px inline-balance topbar + bordered shadcn DataTable card */
+  .d3{--bg:oklch(0.955 0.005 85);--card:oklch(0.988 0.003 85);--mut:oklch(0.928 0.006 85);--fg:oklch(0.19 0.008 70);--mfg:oklch(0.42 0.01 70);--bd:oklch(0.855 0.008 85);font-family:"Geist",sans-serif;background:var(--bg);color:var(--fg)}
+  .d3 .sb{width:186px;background:oklch(0.94 0.006 85);border-right:1px solid var(--bd);padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+  .d3 .sb-hd{padding:2px 8px 8px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+  .d3 .sb-sec{padding:8px 8px 3px;font-size:12px;font-weight:500;color:var(--mfg)}
+  .d3 .sb-it{padding:5px 8px;border-radius:6px;font-size:13px;display:flex;justify-content:space-between;color:var(--mfg)}
+  .d3 .sb-it.on{background:var(--card);color:var(--fg);font-weight:600;border:1px solid var(--bd)}
+  .d3 .main{flex:1;display:flex;flex-direction:column;min-width:0;padding:0 12px 12px}
+  .d3 .top{height:44px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);margin:0 -12px 10px;padding:0 12px;background:var(--card)}
+  .d3 .btn-pri,.d3 .btn-out{border-radius:6px}
+  .d3 .fbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+  .d3 .tcard{background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:hidden;flex:1;display:flex;flex-direction:column}
+  .d3 table.t th{background:oklch(0.955 0.005 85)}
+  .d3 .tfoot{margin-top:auto;background:oklch(0.955 0.005 85);border-top:1px solid var(--bd);padding:7px 10px;display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+
+  /* 4 · Split Inspector (Alternate): 3-pane desktop with right summary/tag rail */
+  .d4{--bg:oklch(0.96 0.005 85);--card:oklch(0.99 0.003 85);--mut:oklch(0.93 0.006 85);--fg:oklch(0.20 0.008 70);--mfg:oklch(0.42 0.01 70);--bd:oklch(0.85 0.008 85);font-family:"Plus Jakarta Sans",sans-serif;background:var(--bg);color:var(--fg)}
+  .d4 .sb{width:158px;border-right:1px solid var(--bd);padding:10px 7px;background:oklch(0.938 0.006 85)}
+  .d4 .sb-hd{font-weight:700;font-size:14px;padding:2px 6px 8px}
+  .d4 .sb-it{padding:5px 7px;border-radius:6px;font-size:12px;color:var(--mfg);display:flex;justify-content:space-between}
+  .d4 .sb-it.on{background:var(--card);color:var(--fg);font-weight:700;border:1px solid var(--bd)}
+  .d4 .mid{flex:1;padding:10px 12px;min-width:0;background:var(--card)}
+  .d4 .rail{width:196px;border-left:1px solid var(--bd);padding:10px 12px;background:oklch(0.95 0.005 85);display:flex;flex-direction:column;gap:10px}
+  .d4 .btn-pri,.d4 .btn-out{border-radius:6px}
+  .d4 .bar{height:6px;border-radius:3px;background:oklch(0.86 0.008 85);overflow:hidden;margin-top:3px}
+  .d4 .bar i{display:block;height:100%;background:oklch(0.45 0.14 32)}
+
+  /* 5 · Contrast Folio (Direction C): dark charcoal Sidebar variant="inset" + bright rounded-xl sheet */
+  .d5{--bg:oklch(0.205 0.008 70);--card:oklch(0.985 0.003 85);--mut:oklch(0.935 0.006 85);--fg:oklch(0.19 0.008 70);--mfg:oklch(0.42 0.01 70);--bd:oklch(0.86 0.007 85);font-family:"Geist",sans-serif;background:var(--bg);padding:8px;gap:6px}
+  .d5 .sb{width:184px;color:oklch(0.93 0.008 85);padding:8px 6px;display:flex;flex-direction:column;gap:2px}
+  .d5 .sb-hd{font:700 15px "Plus Jakarta Sans",sans-serif;padding:2px 8px 10px;display:flex;align-items:center;gap:7px}
+  .d5 .sb-sec{padding:8px 8px 3px;font-size:12px;color:oklch(0.72 0.01 80);font-weight:500}
+  .d5 .sb-it{padding:5px 8px;border-radius:6px;font-size:13px;color:oklch(0.77 0.01 80);display:flex;justify-content:space-between}
+  .d5 .sb-it.on{background:oklch(0.285 0.009 70);color:oklch(0.96 0.006 85);font-weight:600;box-shadow:inset 3px 0 0 oklch(0.80 0.14 86)}
+  .d5 .sheet{flex:1;background:var(--card);color:var(--fg);border-radius:11px;padding:12px 15px;display:flex;flex-direction:column;min-width:0}
+  .d5 .sh-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:1px solid var(--bd)}
+  .d5 .sh-top h3{font:700 18px "Plus Jakarta Sans",sans-serif}
+  .d5 .pills{display:flex;gap:6px}
+  .d5 .pill{background:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:4px 9px;font-size:12px}
+  .d5 .btn-pri,.d5 .btn-out{border-radius:6px}
+  .d5 .foot{margin-top:auto;border-top:3px double oklch(0.30 0.008 70);padding-top:7px;display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+
+  /* 6 · Muji Modular (Alternate): Roulette East #9 functional 3px colour-coded top rules */
+  .d6{--bg:oklch(0.945 0.008 85);--card:oklch(0.985 0.004 85);--mut:oklch(0.925 0.008 85);--fg:oklch(0.20 0.008 70);--mfg:oklch(0.42 0.01 70);--bd:oklch(0.83 0.009 85);font-family:"Figtree",sans-serif;background:var(--bg);color:var(--fg)}
+  .d6 .sb{width:176px;border-right:1px solid var(--bd);padding:10px 8px;background:oklch(0.93 0.008 85)}
+  .d6 .sb-hd{font-weight:700;font-size:15px;padding:2px 6px 8px}
+  .d6 .sb-it{padding:5px 7px;font-size:13px;color:var(--mfg);display:flex;justify-content:space-between}
+  .d6 .sb-it.on{background:var(--card);color:var(--fg);font-weight:700;border:1px solid var(--bd)}
+  .d6 .main{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .d6 .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .d6 .bcell{background:var(--card);border:1px solid var(--bd);padding:7px 10px}
+  .d6 .bcell span{display:block;font-size:12px;color:var(--mfg)}
+  .d6 .bcell b{font-size:15px;font-weight:700}
+  .d6 .btn-pri,.d6 .btn-out{border-radius:3px}
+  .d6 .tbox{background:var(--card);border:1px solid var(--bd);flex:1;overflow:hidden}
+</style>
+</head>
+<body>
+  <header class="head">
+    <div>
+      <h1 id="page-title">Treasury v2: six compact shadcn/ui candidates</h1>
+      <p id="page-sub">All six share the agreed compact shadcn/ui primitives, flat 1px borders, warm-stone &amp; mustard/sage/terracotta palette, wallet-scoped Add Entry, and the Pribadi (IDR) accounting-book ledger. Three structural skeletons were picked for full interactive prototypes.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="btn-en" aria-pressed="true">English</button>
+      <button type="button" id="btn-id" aria-pressed="false">Bahasa Indonesia</button>
+    </div>
+  </header>
+
+  <main class="grid" id="board"></main>
+
+<script>
+(function () {
+  const CARDS = [
+    {
+      id: 'd1',
+      title: '1. Vignelli Schedule',
+      method: { en: 'Best designer: Massimo Vignelli', id: 'Desainer terbaik: Massimo Vignelli' },
+      pick: { en: 'Picked: Direction B', id: 'Terpilih: Arah B' },
+      isPick: true,
+      why: {
+        en: 'Zero outer margin: flush 1px architectural grid, 4-cell KPI strip, vertical column rules on Debit/Credit/Balance in JetBrains Mono.',
+        id: 'Tanpa margin luar: grid arsitektural 1px rata tepi, 4 sel ringkasan, garis kolom vertikal Debit/Kredit/Saldo dengan JetBrains Mono.',
+      },
+    },
+    {
+      id: 'd2',
+      title: '2. Paper Folio',
+      method: { en: 'Best designer: Editorial financial press', id: 'Desainer terbaik: Pers finansial editorial' },
+      pick: { en: 'Alternate', id: 'Alternatif' },
+      isPick: false,
+      why: {
+        en: 'Newsreader serif masthead & balance over a light inset paper sheet with horizontal-only rules and double-ruled closing line.',
+        id: 'Judul serif Newsreader di atas lembar kertas inset terang dengan garis horizontal dan garis ganda saldo akhir.',
+      },
+    },
+    {
+      id: 'd3',
+      title: '3. Linear Compact',
+      method: { en: 'Real reference: Linear & Mercury DataTable', id: 'Referensi nyata: Linear & Mercury DataTable' },
+      pick: { en: 'Picked: Direction A', id: 'Terpilih: Arah A' },
+      isPick: true,
+      why: {
+        en: '44px single-line topbar with inline balance puts rows 108px from the top edge; Geist throughout, bordered shadcn Card + DataTable.',
+        id: 'Bilah atas 44px dengan saldo sebaris menempatkan tabel langsung di atas; Geist, kartu DataTable shadcn berbingkai 1px.',
+      },
+    },
+    {
+      id: 'd4',
+      title: '4. Split Inspector',
+      method: { en: 'Real reference: Ramp 3-pane register', id: 'Referensi nyata: Register 3-panel Ramp' },
+      pick: { en: 'Alternate', id: 'Alternatif' },
+      isPick: false,
+      why: {
+        en: 'Three-pane desktop split with a persistent right period-breakdown & tag-bar rail; narrows the 7-column ledger at 1024px.',
+        id: 'Tiga panel desktop dengan kolom ringkasan periode & tag di kanan; mempersempit tabel 7 kolom pada layar 1024px.',
+      },
+    },
+    {
+      id: 'd5',
+      title: '5. Contrast Folio',
+      method: { en: 'Roulette Web #1: Charcoal rail + inset sheet', id: 'Rolet Web #1: Rel arang + lembar inset' },
+      pick: { en: 'Picked: Direction C', id: 'Terpilih: Arah C' },
+      isPick: true,
+      why: {
+        en: 'Dark charcoal shadcn Sidebar (variant="inset") frames a bright rounded-xl accounting sheet with Tufte rules & double-ruled footer.',
+        id: 'Sidebar shadcn arang gelap membingkai lembar buku kas terang dengan garis horizontal bersih & footer garis ganda.',
+      },
+    },
+    {
+      id: 'd6',
+      title: '6. Muji Modular',
+      method: { en: 'Roulette East #9: Ikko Tanaka functional grid', id: 'Rolet Timur #9: Grid fungsional Ikko Tanaka' },
+      pick: { en: 'Alternate', id: 'Alternatif' },
+      isPick: false,
+      why: {
+        en: 'Square 3px-radius modular bento header with functional top colour bars (balance, debit, credit, action) in Figtree.',
+        id: 'Header bento modular bersudut tegas dengan garis warna fungsional 3px (saldo, debit, kredit, aksi) memakai Figtree.',
+      },
+    },
+  ];
+
+  function sidebarItems(m) {
+    const ws = TV.activeWallets();
+    return ws.map((w) => `<div class="sb-it ${w.id === 'w1' ? 'on' : ''}"><span>${TV.esc(w.name)}</span><span class="num">${w.currency}</span></div>`).join('');
+  }
+
+  function tableRows(rows, cur, monoClass) {
+    const mc = monoClass ? ' m' : '';
+    return rows.map((r) => `
+      <tr>
+        <td class="num" style="color:var(--mfg)">${TV.shortDate(r.at)}</td>
+        <td><strong style="font-weight:600">${TV.esc(r.desc)}</strong></td>
+        <td>${r.tags.map((t) => `<span class="tag">${TV.esc(t)}</span>`).join('') || '<span style="color:var(--mfg)">—</span>'}</td>
+        <td>${r.transferId ? `<span class="xf">${TV.icon('transfer', 11, 2)} ${TV.esc(TV.transferLabel(r))}</span>` : '<span style="color:var(--mfg)">—</span>'}</td>
+        <td class="r num inc${mc}">${r.debit ? TV.fmt(r.debit, cur) : '—'}</td>
+        <td class="r num exp${mc}">${r.credit ? TV.fmt(r.credit, cur) : '—'}</td>
+        <td class="r num${mc}" style="font-weight:600">${TV.fmt(r.balance, cur)}</td>
+      </tr>`).join('');
+  }
+
+  function renderThumb(id) {
+    const m = TV.m();
+    const w = TV.wallet('w1');
+    const led = TV.computeLedger('w1', { range: 'thisMonth', sort: 'desc' });
+    const rows = led.rows.slice(0, 6);
+
+    if (id === 'd1') {
+      return `<div class="vp d1">
+        <aside class="sb">
+          <div class="sb-hd">${TV.icon('logo', 15)} <span>Treasury</span></div>
+          <div class="sb-it"><span>${m.nav.home}</span></div>
+          <div class="sb-it"><span>${m.nav.history}</span></div>
+          <div class="sb-it"><span>${m.nav.summary}</span></div>
+          <div class="sb-sec">${m.walletsGroup}</div>
+          ${sidebarItems(m)}
+        </aside>
+        <div class="main">
+          <div class="top">
+            <div style="display:flex;align-items:center;gap:8px"><strong>${w.name}</strong><span class="tag">IDR</span></div>
+            <div style="display:flex;gap:6px"><span class="btn-out">${m.editWallet}</span><span class="btn-pri">${TV.icon('plus', 13, 2.2)} ${m.addEntry}</span></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><span>${m.currentBalance}</span><b>${TV.fmt(led.walletBalance, 'IDR')}</b></div>
+            <div class="kpi"><span>${m.totalDebit}</span><b class="inc">${TV.fmt(led.totalDebit, 'IDR')}</b></div>
+            <div class="kpi"><span>${m.totalCredit}</span><b class="exp">${TV.fmt(led.totalCredit, 'IDR')}</b></div>
+            <div class="kpi"><span>${m.entriesCount(led.rows.length)}</span><b>Dec 2026</b></div>
+          </div>
+          <div class="fbar">
+            <span class="btn-out" style="flex:1;justify-content:flex-start;color:var(--mfg)">${TV.icon('search', 12)} ${m.searchPh}</span>
+            <span class="btn-out">${TV.icon('calendar', 12)} ${m.rangeThisMonth}</span>
+            <span class="btn-out">${m.typeAll}</span>
+          </div>
+          <table class="t">
+            <thead><tr><th>${m.colDate}</th><th>${m.colDesc}</th><th>${m.colTags}</th><th>${m.colTransfer}</th><th class="r m">${m.colDebit}</th><th class="r m">${m.colCredit}</th><th class="r m">${m.colBalance}</th></tr></thead>
+            <tbody>${tableRows(rows, 'IDR', true)}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+
+    if (id === 'd2') {
+      return `<div class="vp d2">
+        <aside class="sb">
+          <div class="sb-hd">Treasury</div>
+          <div class="sb-it"><span>${m.nav.home}</span></div>
+          <div class="sb-it"><span>${m.nav.history}</span></div>
+          <div class="sb-it" style="margin-top:6px;font-size:12px;font-weight:600">${m.walletsGroup}</div>
+          ${sidebarItems(m)}
+        </aside>
+        <div class="sheet">
+          <div class="mast">
+            <div><span style="font-size:12px;color:var(--mfg)">IDR</span><h3>${w.name}</h3></div>
+            <div style="display:flex;align-items:center;gap:12px"><span class="bal num">${TV.fmt(led.walletBalance, 'IDR')}</span><span class="btn-pri">${TV.icon('plus', 13, 2.2)} ${m.addEntry}</span></div>
+          </div>
+          <div class="fbar">
+            <span class="btn-out" style="flex:1;justify-content:flex-start;color:var(--mfg)">${TV.icon('search', 12)} ${m.searchPh}</span>
+            <span class="btn-out">${TV.icon('calendar', 12)} ${m.rangeThisMonth}</span>
+          </div>
+          <table class="t">
+            <thead><tr><th>${m.colDate}</th><th>${m.colDesc}</th><th>${m.colTags}</th><th>${m.colTransfer}</th><th class="r">${m.colDebit}</th><th class="r">${m.colCredit}</th><th class="r">${m.colBalance}</th></tr></thead>
+            <tbody>${tableRows(rows.slice(0, 5), 'IDR', false)}</tbody>
+          </table>
+          <div class="foot"><span class="inc">${m.colDebit}: ${TV.fmt(led.totalDebit, 'IDR')}</span><span class="exp">${m.colCredit}: ${TV.fmt(led.totalCredit, 'IDR')}</span><span>${m.closingBalance}: ${TV.fmt(led.closingBalance, 'IDR')}</span></div>
+        </div>
+      </div>`;
+    }
+
+    if (id === 'd3') {
+      return `<div class="vp d3">
+        <aside class="sb">
+          <div class="sb-hd">${TV.icon('logo', 15)} <span>Treasury</span></div>
+          <div class="sb-it"><span>${m.nav.home}</span></div>
+          <div class="sb-it"><span>${m.nav.history}</span></div>
+          <div class="sb-it"><span>${m.nav.summary}</span></div>
+          <div class="sb-sec">${m.walletsGroup}</div>
+          ${sidebarItems(m)}
+        </aside>
+        <div class="main">
+          <div class="top">
+            <div style="display:flex;align-items:center;gap:8px"><strong style="font-size:15px">${w.name}</strong><span class="tag">IDR</span><span class="num" style="font-weight:600;font-size:15px;margin-left:4px">${TV.fmt(led.walletBalance, 'IDR')}</span></div>
+            <div style="display:flex;gap:6px"><span class="btn-out">${m.editWallet}</span><span class="btn-pri">${TV.icon('plus', 13, 2.2)} ${m.addEntry}</span></div>
+          </div>
+          <div class="fbar">
+            <div style="display:flex;gap:6px;flex:1"><span class="btn-out" style="width:190px;justify-content:flex-start;color:var(--mfg)">${TV.icon('search', 12)} ${m.searchPh}</span><span class="btn-out">${TV.icon('calendar', 12)} ${m.rangeThisMonth}</span><span class="btn-out">${m.typeAll}</span></div>
+            <span style="font-size:12px;color:var(--mfg)">${m.entriesCount(led.rows.length)}</span>
+          </div>
+          <div class="tcard">
+            <table class="t">
+              <thead><tr><th>${m.colDate}</th><th>${m.colDesc}</th><th>${m.colTags}</th><th>${m.colTransfer}</th><th class="r">${m.colDebit}</th><th class="r">${m.colCredit}</th><th class="r">${m.colBalance}</th></tr></thead>
+              <tbody>${tableRows(rows, 'IDR', false)}</tbody>
+            </table>
+            <div class="tfoot">
+              <span>${m.closingBalance}: <strong class="num">${TV.fmt(led.closingBalance, 'IDR')}</strong></span>
+              <span style="display:flex;gap:14px"><span class="inc num">+${TV.fmt(led.totalDebit, 'IDR')}</span><span class="exp num">−${TV.fmt(led.totalCredit, 'IDR')}</span></span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if (id === 'd4') {
+      return `<div class="vp d4">
+        <aside class="sb">
+          <div class="sb-hd">Treasury</div>
+          <div class="sb-it"><span>${m.nav.home}</span></div>
+          <div class="sb-it"><span>${m.nav.history}</span></div>
+          <div style="padding:8px 6px 3px;font-size:12px;color:var(--mfg);font-weight:600">${m.walletsGroup}</div>
+          ${sidebarItems(m)}
+        </aside>
+        <div class="mid">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div><strong style="font-size:16px">${w.name}</strong> <span class="tag">IDR</span></div>
+            <span class="btn-pri">${TV.icon('plus', 13, 2.2)} ${m.addEntry}</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <span class="btn-out" style="flex:1;justify-content:flex-start;color:var(--mfg)">${TV.icon('search', 12)} ${m.searchPh}</span>
+            <span class="btn-out">${TV.icon('calendar', 12)} Dec 2026</span>
+          </div>
+          <table class="t">
+            <thead><tr><th>${m.colDate}</th><th>${m.colDesc}</th><th class="r">${m.colDebit}</th><th class="r">${m.colCredit}</th><th class="r">${m.colBalance}</th></tr></thead>
+            <tbody>${rows.map((r) => `<tr><td class="num" style="color:var(--mfg)">${TV.shortDate(r.at)}</td><td><strong>${TV.esc(r.desc)}</strong></td><td class="r num inc">${r.debit ? TV.fmt(r.debit, 'IDR') : '—'}</td><td class="r num exp">${r.credit ? TV.fmt(r.credit, 'IDR') : '—'}</td><td class="r num" style="font-weight:600">${TV.fmt(r.balance, 'IDR')}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <aside class="rail">
+          <div><span style="font-size:12px;color:var(--mfg)">${m.currentBalance}</span><div class="num" style="font-weight:700;font-size:18px">${TV.fmt(led.walletBalance, 'IDR')}</div></div>
+          <div><span style="font-size:12px;color:var(--mfg)">${m.totalDebit}</span><div class="num inc" style="font-weight:700;font-size:14px">${TV.fmt(led.totalDebit, 'IDR')}</div></div>
+          <div><span style="font-size:12px;color:var(--mfg)">${m.totalCredit}</span><div class="num exp" style="font-weight:700;font-size:14px">${TV.fmt(led.totalCredit, 'IDR')}</div><div class="bar"><i style="width:44%"></i></div></div>
+          <div style="margin-top:4px;font-size:12px;font-weight:600;color:var(--mfg)">${m.colTags}</div>
+          <div style="font-size:12px;display:flex;justify-content:space-between"><span>rumah</span><span class="num">Rp 1.885.000</span></div>
+          <div style="font-size:12px;display:flex;justify-content:space-between"><span>makan</span><span class="num">Rp 246.500</span></div>
+        </aside>
+      </div>`;
+    }
+
+    if (id === 'd5') {
+      return `<div class="vp d5">
+        <aside class="sb">
+          <div class="sb-hd">${TV.icon('logo', 15)} <span>Treasury</span></div>
+          <div class="sb-it"><span>${m.nav.home}</span></div>
+          <div class="sb-it"><span>${m.nav.history}</span></div>
+          <div class="sb-it"><span>${m.nav.summary}</span></div>
+          <div class="sb-sec">${m.walletsGroup}</div>
+          ${sidebarItems(m)}
+        </aside>
+        <div class="sheet">
+          <div class="sh-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px"><h3>${w.name}</h3><span class="tag">IDR</span></div>
+              <div class="num" style="font-size:19px;font-weight:700;margin-top:2px">${TV.fmt(led.walletBalance, 'IDR')}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="pills">
+                <div class="pill"><span style="color:var(--mfg)">${m.colDebit}:</span> <strong class="inc num">${TV.fmt(led.totalDebit, 'IDR')}</strong></div>
+                <div class="pill"><span style="color:var(--mfg)">${m.colCredit}:</span> <strong class="exp num">${TV.fmt(led.totalCredit, 'IDR')}</strong></div>
+              </div>
+              <span class="btn-pri">${TV.icon('plus', 13, 2.2)} ${m.addEntry}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;padding:8px 0">
+            <span class="btn-out" style="flex:1;justify-content:flex-start;color:var(--mfg)">${TV.icon('search', 12)} ${m.searchPh}</span>
+            <span class="btn-out">${TV.icon('calendar', 12)} ${m.rangeThisMonth}</span>
+            <span class="btn-out">${m.typeAll}</span>
+          </div>
+          <table class="t">
+            <thead><tr><th>${m.colDate}</th><th>${m.colDesc}</th><th>${m.colTags}</th><th>${m.colTransfer}</th><th class="r">${m.colDebit}</th><th class="r">${m.colCredit}</th><th class="r">${m.colBalance}</th></tr></thead>
+            <tbody>${tableRows(rows.slice(0, 5), 'IDR', false)}</tbody>
+          </table>
+          <div class="foot"><span>${m.entriesCount(led.rows.length)}</span><span>${m.closingBalance}: <strong class="num">${TV.fmt(led.closingBalance, 'IDR')}</strong></span></div>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="vp d6">
+      <aside class="sb">
+        <div class="sb-hd">Treasury</div>
+        <div class="sb-it"><span>${m.nav.home}</span></div>
+        <div class="sb-it"><span>${m.nav.history}</span></div>
+        <div style="padding:8px 6px 3px;font-size:12px;color:var(--mfg);font-weight:700">${m.walletsGroup}</div>
+        ${sidebarItems(m)}
+      </aside>
+      <div class="main">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;align-items:center;gap:8px"><strong style="font-size:17px">${w.name}</strong><span class="tag">IDR</span></div>
+          <div style="display:flex;gap:6px"><span class="btn-out">${TV.icon('calendar', 12)} ${m.rangeThisMonth}</span><span class="btn-pri">${TV.icon('plus', 13, 2.2)} ${m.addEntry}</span></div>
+        </div>
+        <div class="bento">
+          <div class="bcell" style="border-top:3px solid oklch(0.22 0.01 70)"><span>${m.currentBalance}</span><b class="num">${TV.fmt(led.walletBalance, 'IDR')}</b></div>
+          <div class="bcell" style="border-top:3px solid oklch(0.42 0.095 150)"><span>${m.totalDebit}</span><b class="num inc">${TV.fmt(led.totalDebit, 'IDR')}</b></div>
+          <div class="bcell" style="border-top:3px solid oklch(0.45 0.14 32)"><span>${m.totalCredit}</span><b class="num exp">${TV.fmt(led.totalCredit, 'IDR')}</b></div>
+          <div class="bcell" style="border-top:3px solid oklch(0.80 0.14 86)"><span>${m.closingBalance}</span><b class="num">${TV.fmt(led.closingBalance, 'IDR')}</b></div>
+        </div>
+        <div class="tbox">
+          <table class="t">
+            <thead><tr><th>${m.colDate}</th><th>${m.colDesc}</th><th>${m.colTags}</th><th>${m.colTransfer}</th><th class="r">${m.colDebit}</th><th class="r">${m.colCredit}</th><th class="r">${m.colBalance}</th></tr></thead>
+            <tbody>${tableRows(rows.slice(0, 5), 'IDR', false)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function scaleAll() {
+    document.querySelectorAll('.vp-wrap').forEach((wrap) => {
+      const vp = wrap.querySelector('.vp');
+      if (vp) vp.style.transform = `scale(${wrap.clientWidth / 920})`;
+    });
+  }
+
+  function draw() {
+    const lang = TV.lang;
+    document.getElementById('btn-en').setAttribute('aria-pressed', String(lang === 'en'));
+    document.getElementById('btn-id').setAttribute('aria-pressed', String(lang === 'id'));
+    document.getElementById('page-title').textContent = lang === 'id'
+      ? 'Treasury v2: enam kandidat shadcn/ui ringkas'
+      : 'Treasury v2: six compact shadcn/ui candidates';
+    document.getElementById('page-sub').textContent = lang === 'id'
+      ? 'Keenam kandidat memakai komponen shadcn/ui ringkas, garis batas 1px datar, palet batu hangat & mustard/hijau/terakota, Tambah Entri terkunci pada dompet, serta buku kas akuntansi Pribadi (IDR). Tiga kerangka struktural dipilih untuk prototipe interaktif penuh.'
+      : 'All six share the agreed compact shadcn/ui primitives, flat 1px borders, warm-stone & mustard/sage/terracotta palette, wallet-scoped Add Entry, and the Pribadi (IDR) accounting-book ledger. Three structural skeletons were picked for full interactive prototypes.';
+
+    const board = document.getElementById('board');
+    board.innerHTML = CARDS.map((c) => `
+      <article class="card">
+        <div class="c-meta">
+          <div>
+            <h2>${TV.esc(c.title)}</h2>
+            <div class="c-src">${TV.esc(c.method[lang])}</div>
+          </div>
+          <span class="${c.isPick ? 'badge-pick' : 'badge-alt'}">${TV.esc(c.pick[lang])}</span>
+        </div>
+        <div class="vp-wrap">${renderThumb(c.id)}</div>
+        <p class="c-note">${TV.esc(c.why[lang])}</p>
+      </article>`).join('');
+    scaleAll();
+  }
+
+  document.getElementById('btn-en').addEventListener('click', () => { TV.setLang('en'); draw(); });
+  document.getElementById('btn-id').addEventListener('click', () => { TV.setLang('id'); draw(); });
+  window.addEventListener('resize', scaleAll);
+  draw();
+})();
+</script>
+</body>
+</html>

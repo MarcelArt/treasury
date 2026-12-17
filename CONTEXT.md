@@ -45,12 +45,20 @@ One recorded movement of money into or out of one wallet: either an income or an
 _Avoid_: Transaction, record, row, item
 
 **Income**:
-An entry that adds its amount to its wallet's balance.
-_Avoid_: Credit, deposit
+An entry that adds its amount to its wallet's balance, recorded as a debit in the wallet's accounting view.
+_Avoid_: Deposit
 
 **Expense**:
-An entry that subtracts its amount from its wallet's balance.
-_Avoid_: Debit, spending, withdrawal
+An entry that subtracts its amount from its wallet's balance, recorded as a credit in the wallet's accounting view.
+_Avoid_: Spending, withdrawal
+
+**Debit**:
+An increase to a wallet's balance (an income or incoming transfer half), following asset cashbook accounting.
+_Avoid_: Expense, bank-statement debit
+
+**Credit**:
+A decrease to a wallet's balance (an expense or outgoing transfer half), following asset cashbook accounting.
+_Avoid_: Income, bank-statement credit
 
 **Transfer**:
 An expense in a source wallet and an income in a destination wallet with the same amount, linked to each other. Both wallets have the same currency.
@@ -61,8 +69,12 @@ How much money an entry moves, always positive. Whether it adds or subtracts com
 _Avoid_: Value, total, sum
 
 **Balance**:
-A wallet's incomes minus its expenses.
+A wallet's incomes minus its expenses up to a given point.
 _Avoid_: Opening balance, starting balance (wallets have none)
+
+**Brought-forward balance**:
+A wallet's balance immediately before the start of a filtered date range.
+_Avoid_: Opening balance, starting balance
 
 **Tag**:
 A free-text lowercase label on an entry. An entry can have any number of tags, and tags are shared across all wallets.

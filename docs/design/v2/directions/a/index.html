@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treasury v2 — Direction A: Linear Compact</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="tv-frames"></style>
+  <style>
+    /* ==========================================================================
+       Treasury v2 — Direction A ("Linear Compact") OKLCH Token Table
+       All text/surface pairings audited >= 4.5:1 WCAG AA contrast (Light & Dark)
+       --------------------------------------------------------------------------
+       Token          | Light (.da.t-light)         | Dark (.da.t-dark)
+       ---------------+-----------------------------+----------------------------
+       --bg           | oklch(0.955 0.005 85)       | oklch(0.185 0.006 70)
+       --card         | oklch(0.988 0.003 85)       | oklch(0.220 0.007 70)
+       --sidebar      | oklch(0.940 0.006 85)       | oklch(0.165 0.006 70)
+       --muted        | oklch(0.928 0.006 85)       | oklch(0.265 0.007 70)
+       --fg           | oklch(0.19 0.008 70)        | oklch(0.94 0.008 85)
+       --muted-fg     | oklch(0.41 0.010 70)        | oklch(0.74 0.012 80)
+       --primary      | oklch(0.80 0.14 86)         | oklch(0.79 0.14 86)
+       --primary-fg   | oklch(0.19 0.02 70)         | oklch(0.19 0.02 70)
+       --income       | oklch(0.41 0.095 150)       | oklch(0.79 0.09 152)
+       --expense      | oklch(0.44 0.14 32)         | oklch(0.77 0.11 36)
+       --border       | oklch(0.855 0.008 85)       | oklch(0.315 0.007 70)
+       --ring         | oklch(0.32 0.012 70)        | oklch(0.85 0.05 85)
+       --danger-bg    | oklch(0.940 0.025 32)       | oklch(0.255 0.032 32)
+       --transfer-bg  | oklch(0.940 0.022 86)       | oklch(0.265 0.024 86)
+       --home-ind     | rgba(0,0,0,.32)             | rgba(255,255,255,.48)
+       ========================================================================== */
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Geist", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: oklch(0.946 0.006 85);
+      color: oklch(0.19 0.008 70);
+    }
+    button, input { font-family: inherit; }
+    .tv-b-url { font-size: 14px; }
+
+    /* ---------- Editorial Spec Board Chrome ---------- */
+    .spec-top {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: oklch(0.976 0.004 85);
+      border-bottom: 1px solid oklch(0.850 0.008 85);
+    }
+    .spec-top-in {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .spec-brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: oklch(0.80 0.14 86);
+      color: oklch(0.19 0.02 70);
+      border: 1px solid oklch(0.72 0.13 84);
+    }
+    .spec-h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; color: oklch(0.18 0.008 70); }
+    .spec-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .spec-jump {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid oklch(0.845 0.008 85);
+      background: oklch(0.99 0.003 85);
+      color: oklch(0.22 0.008 70);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .spec-jump:hover { background: oklch(0.935 0.006 85); }
+    .lang-seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 6px;
+      background: oklch(0.922 0.006 85);
+      border: 1px solid oklch(0.845 0.008 85);
+    }
+    .lang-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: oklch(0.38 0.010 70);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .lang-btn.is-on {
+      background: oklch(0.992 0.002 85);
+      color: oklch(0.18 0.008 70);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .band-light {
+      background:
+        linear-gradient(to right, rgba(35, 30, 22, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(to bottom, rgba(35, 30, 22, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+        oklch(0.942 0.007 85);
+      color: oklch(0.19 0.008 70);
+      padding: 28px 0 56px;
+      border-bottom: 1px solid oklch(0.83 0.009 85);
+    }
+    .band-dark {
+      background:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 32px 32px,
+        oklch(0.135 0.006 70);
+      color: oklch(0.94 0.008 85);
+      padding: 44px 0 64px;
+    }
+    .band-in { max-width: 1380px; margin: 0 auto; padding: 0 24px; }
+
+    .rationale-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .rat-card {
+      background: oklch(0.986 0.003 85);
+      border: 1px solid oklch(0.855 0.008 85);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .rat-title { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: oklch(0.18 0.008 70); }
+    .rat-body { margin: 0; font-size: 14px; line-height: 1.45; color: oklch(0.38 0.010 70); }
+
+    .band-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid oklch(0.850 0.008 85);
+    }
+    .band-dark .band-head { border-bottom-color: oklch(0.275 0.007 70); }
+    .band-h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+    .band-sub { margin: 0; font-size: 14px; color: oklch(0.38 0.010 70); }
+    .band-dark .band-sub { color: oklch(0.76 0.012 80); }
+
+    .stage-block { margin-bottom: 32px; overflow-x: auto; padding-bottom: 4px; }
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      max-width: 1280px;
+    }
+    .stage-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .stage-dim {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      background: oklch(0.985 0.003 85);
+      border: 1px solid oklch(0.845 0.008 85);
+      color: oklch(0.36 0.010 70);
+    }
+    .band-dark .stage-dim {
+      background: oklch(0.215 0.007 70);
+      border-color: oklch(0.320 0.007 70);
+      color: oklch(0.78 0.012 80);
+    }
+    .stage-note { font-size: 14px; color: oklch(0.38 0.010 70); margin: 0; }
+    .band-dark .stage-note { color: oklch(0.75 0.012 80); }
+
+    .stage-pair {
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .stage-col { flex: none; }
+
+    /* ==========================================================================
+       Direction A ("Linear Compact") Application Styles (.da)
+       ========================================================================== */
+    .da.t-light {
+      --bg: oklch(0.955 0.005 85);
+      --card: oklch(0.988 0.003 85);
+      --sidebar: oklch(0.940 0.006 85);
+      --muted: oklch(0.928 0.006 85);
+      --fg: oklch(0.19 0.008 70);
+      --muted-fg: oklch(0.41 0.010 70);
+      --primary: oklch(0.80 0.14 86);
+      --primary-fg: oklch(0.19 0.02 70);
+      --income: oklch(0.41 0.095 150);
+      --expense: oklch(0.44 0.14 32);
+      --border: oklch(0.855 0.008 85);
+      --ring: oklch(0.32 0.012 70);
+      --danger-bg: oklch(0.940 0.025 32);
+      --transfer-bg: oklch(0.940 0.022 86);
+      --home-ind: rgba(0, 0, 0, .32);
+    }
+    .da.t-dark {
+      --bg: oklch(0.185 0.006 70);
+      --card: oklch(0.220 0.007 70);
+      --sidebar: oklch(0.165 0.006 70);
+      --muted: oklch(0.265 0.007 70);
+      --fg: oklch(0.94 0.008 85);
+      --muted-fg: oklch(0.74 0.012 80);
+      --primary: oklch(0.79 0.14 86);
+      --primary-fg: oklch(0.19 0.02 70);
+      --income: oklch(0.79 0.09 152);
+      --expense: oklch(0.77 0.11 36);
+      --border: oklch(0.315 0.007 70);
+      --ring: oklch(0.85 0.05 85);
+      --danger-bg: oklch(0.255 0.032 32);
+      --transfer-bg: oklch(0.265 0.024 86);
+      --home-ind: rgba(255, 255, 255, .48);
+    }
+
+    .da {
+      font-family: "Geist", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 13px;
+      line-height: 1.35;
+      user-select: none;
+    }
+    .da .num, .da table, .da time { font-variant-numeric: tabular-nums; }
+    .da svg.tv-ic { flex: none; display: block; }
+    .da input::placeholder { color: var(--muted-fg); opacity: 1; }
+
+    /* Layout Shell */
+    .da-app { display: flex; width: 100%; height: 100%; position: relative; overflow: hidden; background: var(--bg); }
+    .da-side {
+      width: 212px;
+      flex: none;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .da-side.is-rail { width: 52px; }
+    .da-side.is-tablet-rail { width: 56px; }
+
+    .da-brand {
+      height: 44px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .da-side.is-rail .da-brand, .da-side.is-tablet-rail .da-brand { justify-content: center; padding: 0; }
+    .da-logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .da-nav-sec { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+    .da-sec-lbl {
+      padding: 6px 8px 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-fg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .da-nav-btn {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted-fg);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .da-nav-btn:hover { background: var(--muted); color: var(--fg); }
+    .da-nav-btn.is-active {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+      border-color: var(--border);
+      box-shadow: inset 2px 0 0 var(--primary);
+    }
+    .da-side.is-rail .da-nav-btn, .da-side.is-tablet-rail .da-nav-btn {
+      justify-content: center;
+      padding: 0;
+      height: 34px;
+    }
+    .da-w-row { justify-content: space-between; gap: 6px; }
+    .da-w-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .da-w-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--income); flex: none; }
+    .da-w-dot.is-neg { background: var(--expense); }
+    .da-w-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .da-w-amt { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted-fg); flex: none; }
+    .da-w-amt.is-neg { color: var(--expense); font-weight: 600; }
+    .da-w-mono {
+      font-size: 12px;
+      font-weight: 600;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .da-w-mono i {
+      position: absolute;
+      top: -2px;
+      right: -5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--expense);
+    }
+
+    .da-side-foot {
+      margin-top: auto;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted-fg);
+    }
+    .da-side.is-rail .da-side-foot, .da-side.is-tablet-rail .da-side-foot { justify-content: center; padding: 8px 0; }
+    .da-sync-ic { color: var(--income); display: inline-flex; }
+
+    /* Main Workspace & 44px Single-line Header */
+    .da-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+    .da-top {
+      height: 44px;
+      flex: none;
+      padding: 0 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .da-top-l, .da-top-r { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .da-vsep { width: 1px; height: 16px; background: var(--border); flex: none; }
+    .da-w-title { font-size: 15px; font-weight: 600; color: var(--fg); white-space: nowrap; }
+    .da-bal-inline {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .da-bal-lbl { font-size: 12px; color: var(--muted-fg); }
+    .da-bal-val { font-size: 15px; font-weight: 700; color: var(--fg); }
+    .da-bal-val.is-neg { color: var(--expense); }
+
+    /* Flat shadcn Controls (h-8 = 32px, 6px radius) */
+    .da-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .da-btn:hover { background: var(--muted); }
+    .da-btn-ic { width: 30px; height: 30px; padding: 0; }
+    .da-btn-pri {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: transparent;
+      font-weight: 600;
+      padding: 0 12px;
+    }
+    .da-btn-pri:hover { filter: brightness(0.96); background: var(--primary); }
+    .da-btn-ghost { background: transparent; border-color: transparent; color: var(--muted-fg); }
+    .da-btn-ghost:hover { background: var(--muted); color: var(--fg); }
+    .da-btn.is-on {
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--ring);
+      font-weight: 600;
+    }
+
+    .da-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted-fg);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .da-badge-click { cursor: pointer; }
+    .da-badge-click:hover, .da-badge.is-on {
+      background: var(--muted);
+      color: var(--fg);
+      border-color: var(--ring);
+    }
+    .da-badge-xfer {
+      background: var(--transfer-bg);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+    .da-badge-warn {
+      background: var(--danger-bg);
+      color: var(--expense);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    /* Workspace Body & Filter Bar */
+    .da-work {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .da-fbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex: none;
+    }
+    .da-fbar-l, .da-fbar-r { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .da-search {
+      height: 32px;
+      width: 196px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted-fg);
+    }
+    .da-search input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+      font-size: 13px;
+      width: 100%;
+    }
+    .da-seg {
+      height: 32px;
+      padding: 2px;
+      border-radius: 6px;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .da-seg-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted-fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .da-seg-btn:hover { color: var(--fg); }
+    .da-seg-btn.is-on {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    /* Card + DataTable */
+    .da-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .da-ledger-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .da-subset-note {
+      padding: 6px 12px;
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--fg);
+    }
+    .da-tbl-wrap { flex: 1; min-height: 0; overflow-y: auto; }
+    .da-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .da-tbl thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 30px;
+      padding: 0 10px;
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .da-tbl th.is-r, .da-tbl td.is-r { text-align: right; }
+    .da-th-sort {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .da-th-sort:hover { color: var(--fg); }
+    .da-tbl tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    .da-tbl tbody tr:hover td { background: var(--bg); }
+    .da-td-date { color: var(--muted-fg); font-size: 12px; white-space: nowrap; }
+    .da-td-desc { font-size: 14px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .da-tags { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+    .da-amt-in { color: var(--income); font-weight: 600; }
+    .da-amt-out { color: var(--expense); font-weight: 600; }
+    .da-amt-bal { color: var(--fg); font-weight: 600; }
+    .da-amt-bal.is-neg { color: var(--expense); }
+    .da-dash { color: var(--muted-fg); }
+
+    .da-row-bf td {
+      background: var(--muted);
+      font-weight: 600;
+    }
+    .da-bf-title { font-size: 14px; font-weight: 600; color: var(--fg); display: inline-flex; align-items: center; gap: 8px; }
+
+    /* Pinned Period Summary Footer */
+    .da-sum-foot {
+      flex: none;
+      height: 42px;
+      padding: 0 12px;
+      background: var(--muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .da-sum-l, .da-sum-r { display: flex; align-items: center; gap: 16px; }
+    .da-sum-item { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted-fg); }
+    .da-sum-item strong { font-size: 13px; font-weight: 700; color: var(--fg); }
+    .da-sum-item strong.is-in { color: var(--income); }
+    .da-sum-item strong.is-out { color: var(--expense); }
+
+    /* Desktop Home Dashboard */
+    .da-home-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: none; }
+    .da-tot-card {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .da-tot-lbl { font-size: 12px; color: var(--muted-fg); display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .da-tot-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+    .da-w-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex: none; }
+    .da-w-card { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .da-w-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .da-w-link {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--fg);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .da-w-link:hover { text-decoration: underline; }
+    .da-w-card-bal { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+    .da-w-card-bal.is-neg { color: var(--expense); }
+    .da-w-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted-fg); min-height: 20px; }
+
+    .da-card-head {
+      height: 36px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Wallet-Scoped Add Entry Dialog (Desktop & Tablet) */
+    .da-modal-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(12, 11, 10, 0.46);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .da-dialog {
+      width: 432px;
+      max-width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    .da-dlg-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .da-dlg-title { font-size: 15px; font-weight: 600; margin: 0; }
+    .da-dlg-sub { font-size: 14px; color: var(--muted-fg); margin: 2px 0 0; }
+    .da-dlg-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .da-kind-grp {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .da-kind-btn {
+      height: 28px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted-fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .da-kind-btn.is-on { background: var(--card); color: var(--fg); font-weight: 600; }
+
+    .da-fld { display: flex; flex-direction: column; gap: 4px; }
+    .da-fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .da-lbl { font-size: 12px; font-weight: 500; color: var(--muted-fg); }
+    .da-inp, .da-locked-box {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .da-locked-box { background: var(--muted); justify-content: space-between; font-weight: 500; }
+    .da-inpg {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
+    .da-inpg-pre {
+      padding: 0 10px;
+      background: var(--muted);
+      border-right: 1px solid var(--border);
+      color: var(--muted-fg);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .da-inpg input {
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 0 10px;
+      width: 100%;
+    }
+    .da-to-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .da-to-opt {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .da-to-opt.is-on { border-color: var(--ring); background: var(--muted); font-weight: 600; }
+    .da-to-opt.is-dis {
+      background: var(--muted);
+      color: var(--muted-fg);
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .da-dlg-foot {
+      padding: 10px 14px;
+      background: var(--muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       Phone Mobile Wallet Ledger + Bottom Drawer (>= 44px touch targets)
+       ========================================================================== */
+    .da-m-wrap { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; background: var(--bg); }
+    .da-m-top {
+      padding: 6px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .da-m-wbtn {
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .da-m-wtitle { font-size: 15px; font-weight: 700; }
+    .da-m-add {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 0;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .da-m-chips {
+      padding: 6px 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .da-m-chip {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .da-m-chip.is-on { background: var(--muted); color: var(--fg); border-color: var(--ring); font-weight: 600; }
+
+    .da-m-sum {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .da-m-sum div { display: flex; flex-direction: column; gap: 1px; }
+    .da-m-sum span { font-size: 12px; color: var(--muted-fg); }
+    .da-m-sum strong { font-size: 13px; font-weight: 700; color: var(--fg); }
+    .da-m-sum strong.is-in { color: var(--income); }
+    .da-m-sum strong.is-out { color: var(--expense); }
+
+    .da-m-list { flex: 1; min-height: 0; overflow-y: auto; background: var(--card); }
+    .da-m-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .da-m-row-l { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .da-m-desc { font-size: 14px; font-weight: 500; color: var(--fg); }
+    .da-m-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; color: var(--muted-fg); }
+    .da-m-row-r { text-align: right; flex: none; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 3px; }
+    .da-m-amt { font-size: 14px; font-weight: 600; }
+    .da-m-bal { font-size: 12px; color: var(--muted-fg); }
+    .da-m-bf { background: var(--muted); align-items: center; }
+
+    .da-m-tabs {
+      height: 54px;
+      flex: none;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .da-m-tab {
+      min-height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--muted-fg);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+    .da-m-tab.is-on { color: var(--fg); font-weight: 600; }
+    .da-m-tab.is-on::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    /* Mobile Bottom Drawer */
+    .da-drawer-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(10, 10, 9, 0.48);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .da-drawer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      padding: 8px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 92%;
+      overflow-y: auto;
+    }
+    .da-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 2px; }
+    .da-drw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .da-m-ctl { min-height: 44px; }
+    .da-m-icon-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex: none;
+    }
+    .da-m-kind .da-kind-btn { min-height: 44px; font-size: 13px; }
+    .da-m-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .da-m-foot { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; padding-top: 2px; }
+  </style>
+</head>
+<body>
+  <header class="spec-top">
+    <div class="spec-top-in">
+      <div class="spec-brand">
+        <span class="spec-pill" id="b-badge">Treasury v2</span>
+        <h1 class="spec-h1" id="b-title">Direction A — Linear Compact</h1>
+      </div>
+      <div class="spec-actions">
+        <a class="spec-jump" href="#band-light" id="b-jump-light">Light surfaces</a>
+        <a class="spec-jump" href="#band-dark" id="b-jump-dark">Dark surfaces</a>
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="id">Bahasa Indonesia</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band-light" id="band-light">
+    <div class="band-in">
+      <div class="rationale-grid">
+        <article class="rat-card">
+          <h3 class="rat-title" id="r1-t">44px single-line wallet bar</h3>
+          <p class="rat-body" id="r1-b">Retires the bulky balance hero card. Sidebar toggle, wallet identity, live balance, and primary Add entry action share one 44px toolbar so the first ledger row begins near 108px.</p>
+        </article>
+        <article class="rat-card">
+          <h3 class="rat-title" id="r2-t">Continuous asset-cashbook ledger</h3>
+          <p class="rat-body" id="r2-b">Income posts to Debit and expense posts to Credit from zero. Date filters insert a brought-forward row, while tag or type filters dash Balance so numbers never look discontinuous.</p>
+        </article>
+        <article class="rat-card">
+          <h3 class="rat-title" id="r3-t">Three tiers, zero 3D keypad</h3>
+          <p class="rat-body" id="r3-b">Desktop collapsible wallet sidebar, tablet 56px icon rail with modal Dialog, and phone 5-tab bar with bottom Drawer and standard decimal InputGroup.</p>
+        </article>
+      </div>
+
+      <div class="band-head">
+        <h2 class="band-h2" id="lh-title">Light theme — Warm stone &amp; crisp paper</h2>
+        <p class="band-sub" id="lh-sub">Click wallets in the sidebar, toggle 11–12 Dec for brought-forward balance, filter by dapur, sort Date, or open Add entry.</p>
+      </div>
+
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div class="stage-title"><span id="l-s1-t">Desktop Wallet Accounting Ledger</span><span class="stage-dim">1280 × 720</span></div>
+          <p class="stage-note" id="l-s1-n">Pribadi (IDR) full December cashbook with inline filter bar and pinned period summary.</p>
+        </div>
+        <div id="m-light-ledger"></div>
+      </div>
+
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div class="stage-title"><span id="l-s2-t">Desktop Home Dashboard</span><span class="stage-dim">1280 × 560</span></div>
+          <p class="stage-note" id="l-s2-n">Per-currency totals, 4-column wallet grid with Below zero alert and quick + add, plus recent entries.</p>
+        </div>
+        <div id="m-light-home"></div>
+      </div>
+
+      <div class="stage-pair">
+        <div class="stage-col">
+          <div class="stage-meta">
+            <div class="stage-title"><span id="l-s3-t">Tablet Icon-Rail + Add Entry Dialog</span><span class="stage-dim">900 × 580</span></div>
+          </div>
+          <div id="m-light-tablet"></div>
+        </div>
+        <div class="stage-col">
+          <div class="stage-meta">
+            <div class="stage-title"><span id="l-s4-t">Phone Wallet Ledger</span><span class="stage-dim">390 × 844</span></div>
+          </div>
+          <div id="m-light-phone"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-dark" id="band-dark">
+    <div class="band-in">
+      <div class="band-head">
+        <h2 class="band-h2" id="dh-title">Dark theme — Deep charcoal &amp; tabular contrast</h2>
+        <p class="band-sub" id="dh-sub">Pre-set to 11–12 Dec on Desktop to surface the Rp 6.350.500 brought-forward row immediately, Transfer mode on Tablet, and Add Entry Drawer on Phone.</p>
+      </div>
+
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div class="stage-title"><span id="d-s1-t">Desktop Wallet Accounting Ledger (Brought-forward active)</span><span class="stage-dim">1280 × 720</span></div>
+          <p class="stage-note" id="d-s1-n">Filtered to 11–12 Dec showing Brought-forward balance (Rp 6.350.500) prior to Dec 11, 2026.</p>
+        </div>
+        <div id="m-dark-ledger"></div>
+      </div>
+
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div class="stage-title"><span id="d-s2-t">Desktop Home Dashboard</span><span class="stage-dim">1280 × 560</span></div>
+          <p class="stage-note" id="d-s2-n">Click any wallet card quick + button to jump into that wallet with Add Entry open.</p>
+        </div>
+        <div id="m-dark-home"></div>
+      </div>
+
+      <div class="stage-pair">
+        <div class="stage-col">
+          <div class="stage-meta">
+            <div class="stage-title"><span id="d-s3-t">Tablet Icon-Rail + Transfer Dialog</span><span class="stage-dim">900 × 580</span></div>
+          </div>
+          <div id="m-dark-tablet"></div>
+        </div>
+        <div class="stage-col">
+          <div class="stage-meta">
+            <div class="stage-title"><span id="d-s4-t">Phone Wallet Ledger + Add Entry Drawer</span><span class="stage-dim">390 × 844</span></div>
+          </div>
+          <div id="m-dark-phone"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="../../shared/treasury-v2-sample.js"></script>
+  <script>
+    (function () {
+      document.getElementById('tv-frames').textContent = TV.frameCSS;
+
+      const BOARD_COPY = {
+        en: {
+          title: 'Direction A — Linear Compact',
+          jumpLight: 'Light surfaces',
+          jumpDark: 'Dark surfaces',
+          r1t: '44px single-line wallet bar',
+          r1b: 'Retires the bulky balance hero card. Sidebar toggle, wallet identity, live balance, and primary Add entry action share one 44px toolbar so the first ledger row begins near 108px.',
+          r2t: 'Continuous asset-cashbook ledger',
+          r2b: 'Income posts to Debit and expense posts to Credit from zero. Date filters insert a brought-forward row, while tag or type filters dash Balance so numbers never look discontinuous.',
+          r3t: 'Three tiers, zero 3D keypad',
+          r3b: 'Desktop collapsible wallet sidebar, tablet 56px icon rail with modal Dialog, and phone 5-tab bar with bottom Drawer and standard decimal InputGroup.',
+          lht: 'Light theme — Warm stone & crisp paper',
+          lhs: 'Click wallets in the sidebar, toggle 11–12 Dec for brought-forward balance, filter by dapur, sort Date, or open Add entry.',
+          ls1t: 'Desktop Wallet Accounting Ledger',
+          ls1n: 'Pribadi (IDR) full December cashbook with inline filter bar and pinned period summary.',
+          ls2t: 'Desktop Home Dashboard',
+          ls2n: 'Per-currency totals, 4-column wallet grid with Below zero alert and quick + add, plus recent entries.',
+          ls3t: 'Tablet Icon-Rail + Add Entry Dialog',
+          ls4t: 'Phone Wallet Ledger',
+          dht: 'Dark theme — Deep charcoal & tabular contrast',
+          dhs: 'Pre-set to 11–12 Dec on Desktop to surface the Rp 6.350.500 brought-forward row immediately, Transfer mode on Tablet, and Add Entry Drawer on Phone.',
+          ds1t: 'Desktop Wallet Accounting Ledger (Brought-forward active)',
+          ds1n: 'Filtered to 11–12 Dec showing Brought-forward balance (Rp 6.350.500) prior to Dec 11, 2026.',
+          ds2t: 'Desktop Home Dashboard',
+          ds2n: 'Click any wallet card quick + button to jump into that wallet with Add Entry open.',
+          ds3t: 'Tablet Icon-Rail + Transfer Dialog',
+          ds4t: 'Phone Wallet Ledger + Add Entry Drawer',
+          rDec: 'Dec 2026',
+          r7: '6–12 Dec',
+          r2: '11–12 Dec',
+          curMismatch: 'USD locked',
+          cycleWallet: 'Switch wallet',
+        },
+        id: {
+          title: 'Arah A — Linear Compact',
+          jumpLight: 'Permukaan terang',
+          jumpDark: 'Permukaan gelap',
+          r1t: 'Bilah dompet satu baris 44px',
+          r1b: 'Menghapus kartu saldo besar. Tombol bilah sisi, nama dompet, saldo aktif, dan tombol Tambah entri berada dalam satu bilah 44px sehingga baris buku kas mulai di sekitar 108px.',
+          r2t: 'Buku kas akuntansi berkelanjutan',
+          r2b: 'Pemasukan dicatat ke Debit dan pengeluaran ke Kredit dari nol. Filter tanggal menampilkan baris saldo pindahan, sedangkan filter tag mengosongkan Saldo agar tetap akurat.',
+          r3t: 'Tiga tingkat layar, tanpa tombol 3D',
+          r3b: 'Bilah sisi desktop yang dapat diciutkan, rel ikon tablet 56px dengan Dialog, serta navigasi bawah 5 tab di ponsel dengan Drawer dan InputGroup desimal.',
+          lht: 'Tema terang — Batu hangat & kertas bersih',
+          lhs: 'Klik dompet di bilah sisi, pilih 11–12 Des untuk saldo pindahan, filter tag dapur, urutkan Tanggal, atau buka Tambah entri.',
+          ls1t: 'Buku Kas Akuntansi Dompet Desktop',
+          ls1n: 'Buku kas Desember penuh Pribadi (IDR) dengan bilah filter sebaris dan ringkasan periode.',
+          ls2t: 'Beranda Desktop',
+          ls2n: 'Total per mata uang, kisi 4 dompet dengan peringatan Di bawah nol dan tombol + cepat, serta entri terbaru.',
+          ls3t: 'Rel Ikon Tablet + Dialog Tambah Entri',
+          ls4t: 'Buku Kas Dompet Ponsel',
+          dht: 'Tema gelap — Arang pekat & kontras tabular',
+          dhs: 'Diatur ke 11–12 Des di Desktop untuk langsung menampilkan baris Saldo pindahan Rp 6.350.500, mode Transfer di Tablet, dan Drawer Tambah Entri di Ponsel.',
+          ds1t: 'Buku Kas Dompet Desktop (Saldo pindahan aktif)',
+          ds1n: 'Difilter ke 11–12 Des menampilkan Saldo pindahan (Rp 6.350.500) sebelum 11 Des 2026.',
+          ds2t: 'Beranda Desktop',
+          ds2n: 'Klik tombol + cepat pada kartu dompet untuk membuka dompet tersebut dengan dialog Tambah entri.',
+          ds3t: 'Rel Ikon Tablet + Dialog Transfer',
+          ds4t: 'Buku Kas Ponsel + Drawer Tambah Entri',
+          rDec: 'Des 2026',
+          r7: '6–12 Des',
+          r2: '11–12 Des',
+          curMismatch: 'USD terkunci',
+          cycleWallet: 'Ganti dompet',
+        },
+      };
+
+      const bc = () => BOARD_COPY[TV.lang];
+
+      function normalizeState(s) {
+        if (s.pickWallet) {
+          s.walletId = s.pickWallet;
+          s.view = 'wallet';
+          s.pickWallet = null;
+        }
+        if (s.cycleWallet) {
+          const list = TV.activeWallets();
+          const idx = list.findIndex((w) => w.id === s.walletId);
+          s.walletId = list[(idx + 1) % list.length].id;
+          s.cycleWallet = null;
+        }
+        if (s.toggleTag) {
+          s.tag = s.tag === s.toggleTag ? null : s.toggleTag;
+          s.toggleTag = null;
+        }
+        if (s.toggleType) {
+          s.type = s.type === s.toggleType ? 'all' : s.toggleType;
+          s.toggleType = null;
+        }
+        if (s.toggleSort) {
+          s.sort = s.sort === 'desc' ? 'asc' : 'desc';
+          s.toggleSort = null;
+        }
+        if (s.toggleRange) {
+          s.range = s.range === 'dec11_12' ? 'thisMonth' : 'dec11_12';
+          s.toggleRange = null;
+        }
+        const cur = TV.wallet(s.walletId);
+        const sameCur = TV.activeWallets().filter((w) => w.id !== cur.id && w.currency === cur.currency);
+        if (!sameCur.some((w) => w.id === s.toWallet)) {
+          s.toWallet = sameCur[0] ? sameCur[0].id : null;
+        }
+      }
+
+      function monogram(name) {
+        const parts = name.trim().split(/\s+/);
+        return (parts[0][0] + (parts[1] ? parts[1][0] : parts[0][1] || '')).toUpperCase();
+      }
+
+      function renderSidebar(s, mode) {
+        const m = TV.m();
+        const isRail = mode === 'tablet' || Boolean(s.collapsed);
+        const cls = mode === 'tablet' ? 'da-side is-tablet-rail' : (isRail ? 'da-side is-rail' : 'da-side');
+        const navItems = [
+          { key: 'home', icon: 'home', label: m.nav.home, set: 'view:home', active: s.view === 'home' },
+          { key: 'wallets', icon: 'wallets', label: m.nav.wallets, set: 'view:wallet', active: s.view !== 'home' },
+          { key: 'history', icon: 'history', label: m.nav.history, set: 'view:wallet', active: false },
+          { key: 'summary', icon: 'summary', label: m.nav.summary, set: 'view:home', active: false },
+          { key: 'settings', icon: 'settings', label: m.nav.settings, set: 'view:wallet', active: false },
+        ];
+
+        const walletsHtml = TV.activeWallets().map((w) => {
+          const bal = TV.walletBalance(w.id);
+          const neg = bal < 0;
+          const active = s.view !== 'home' && s.walletId === w.id;
+          if (isRail) {
+            return `<button type="button" class="da-nav-btn ${active ? 'is-active' : ''}" data-set="pickWallet:${w.id}" title="${TV.esc(w.name)} (${TV.fmt(bal, w.currency)})">
+              <span class="da-w-mono">${TV.esc(monogram(w.name))}${neg ? '<i></i>' : ''}</span>
+            </button>`;
+          }
+          return `<button type="button" class="da-nav-btn da-w-row ${active ? 'is-active' : ''}" data-set="pickWallet:${w.id}">
+            <span class="da-w-left">
+              <span class="da-w-dot ${neg ? 'is-neg' : ''}"></span>
+              <span class="da-w-name">${TV.esc(w.name)}</span>
+            </span>
+            <span class="da-w-amt ${neg ? 'is-neg' : ''}">${TV.fmt(bal, w.currency)}</span>
+          </button>`;
+        }).join('');
+
+        return `<aside class="${cls}">
+          <div class="da-brand">
+            <span class="da-logo-mark">${TV.icon('logo', 14, 2)}</span>
+            ${isRail ? '' : `<span>${TV.esc(m.app)}</span>`}
+          </div>
+          <nav class="da-nav-sec" aria-label="Primary">
+            ${navItems.map((it) => `
+              <button type="button" class="da-nav-btn ${it.active ? 'is-active' : ''}" data-set="${it.set}" title="${TV.esc(it.label)}">
+                ${TV.icon(it.icon, 15, 1.85)}
+                ${isRail ? '' : `<span>${TV.esc(it.label)}</span>`}
+              </button>`).join('')}
+          </nav>
+          <div class="da-nav-sec">
+            ${isRail ? '' : `<div class="da-sec-lbl"><span>${TV.esc(m.walletsGroup)}</span></div>`}
+            ${walletsHtml}
+          </div>
+          <div class="da-side-foot" title="${TV.esc(m.synced)}">
+            <span class="da-sync-ic">${TV.icon('cloudCheck', 15, 1.9)}</span>
+            ${isRail ? '' : `<span>${TV.esc(m.synced)}</span>`}
+          </div>
+        </aside>`;
+      }
+
+      function renderAddDialog(s) {
+        if (s.modal !== 'add') return '';
+        const m = TV.m();
+        const w = TV.wallet(s.walletId);
+        const kind = s.entryKind || 'expense';
+        const others = TV.activeWallets().filter((x) => x.id !== w.id);
+
+        const walletSection = kind === 'transfer'
+          ? `<div class="da-fld">
+              <span class="da-lbl">${TV.esc(m.fieldFrom)}</span>
+              <div class="da-locked-box">
+                <span class="da-w-left">${TV.icon('lock', 13, 2)}<span>${TV.esc(w.name)}</span></span>
+                <span class="da-badge">${TV.esc(w.currency)}</span>
+              </div>
+            </div>
+            <div class="da-fld">
+              <span class="da-lbl">${TV.esc(m.fieldTo)}</span>
+              <div class="da-to-grid">
+                ${others.map((o) => {
+                  const ok = o.currency === w.currency;
+                  if (!ok) {
+                    return `<div class="da-to-opt is-dis" aria-disabled="true" title="${TV.esc(bc().curMismatch)}">
+                      <span class="da-w-name">${TV.esc(o.name)}</span>
+                      <span class="da-badge">${TV.esc(o.currency)}</span>
+                    </div>`;
+                  }
+                  const on = s.toWallet === o.id;
+                  return `<button type="button" class="da-to-opt ${on ? 'is-on' : ''}" data-set="toWallet:${o.id}">
+                    <span class="da-w-name">${TV.esc(o.name)}</span>
+                    <span class="da-badge">${TV.esc(o.currency)}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>`
+          : `<div class="da-fld">
+              <span class="da-lbl">${TV.esc(m.colWallet)}</span>
+              <div class="da-locked-box">
+                <span class="da-w-left">${TV.icon('lock', 13, 2)}<span>${TV.esc(w.name)}</span></span>
+                <span class="da-badge">${TV.esc(w.currency)}</span>
+              </div>
+            </div>`;
+
+        return `<div class="da-modal-mask">
+          <div class="da-dialog" role="dialog" aria-modal="true">
+            <div class="da-dlg-head">
+              <div>
+                <h3 class="da-dlg-title">${TV.esc(m.dialogAddTitle(w.name))}</h3>
+                <p class="da-dlg-sub">${TV.esc(m.dialogWalletLocked)}</p>
+              </div>
+              <button type="button" class="da-btn da-btn-ic" data-set="modal:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 15, 2)}</button>
+            </div>
+            <div class="da-dlg-body">
+              <div class="da-kind-grp" role="group">
+                <button type="button" class="da-kind-btn ${kind === 'expense' ? 'is-on' : ''}" data-set="entryKind:expense">${TV.esc(m.typeExpense)}</button>
+                <button type="button" class="da-kind-btn ${kind === 'income' ? 'is-on' : ''}" data-set="entryKind:income">${TV.esc(m.typeIncome)}</button>
+                <button type="button" class="da-kind-btn ${kind === 'transfer' ? 'is-on' : ''}" data-set="entryKind:transfer">${TV.esc(m.typeTransfer)}</button>
+              </div>
+              ${walletSection}
+              <div class="da-fld">
+                <label class="da-lbl">${TV.esc(m.fieldAmount)}</label>
+                <div class="da-inpg">
+                  <span class="da-inpg-pre">${TV.esc(TV.curSymbol(w.currency))}</span>
+                  <input type="text" inputmode="decimal" data-bind="amount" value="${TV.esc(s.amount || '186.000')}">
+                </div>
+              </div>
+              <div class="da-fld">
+                <label class="da-lbl">${TV.esc(m.fieldDesc)}</label>
+                <input class="da-inp" type="text" data-bind="desc" value="${TV.esc(s.desc || '')}" placeholder="${TV.esc(m.fieldDescPh)}">
+              </div>
+              <div class="da-fld-row">
+                <div class="da-fld">
+                  <label class="da-lbl">${TV.esc(m.fieldTags)}</label>
+                  <input class="da-inp" type="text" data-bind="entryTags" value="${TV.esc(s.entryTags || 'dapur, pasar')}">
+                </div>
+                <div class="da-fld">
+                  <span class="da-lbl">${TV.esc(m.fieldWhen)}</span>
+                  <div class="da-inp">${TV.icon('clock', 13, 1.9)}<span>${TV.esc(m.whenNow)}</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="da-dlg-foot">
+              <button type="button" class="da-btn" data-set="modal:null">${TV.esc(m.cancel)}</button>
+              <button type="button" class="da-btn da-btn-pri" data-set="modal:null">${TV.icon('check', 14, 2.2)}<span>${TV.esc(m.saveEntry)}</span></button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderWalletMain(s, mode) {
+        const m = TV.m();
+        const c = bc();
+        const w = TV.wallet(s.walletId);
+        const ledger = TV.computeLedger(w.id, { range: s.range, type: s.type, tag: s.tag, q: s.q, sort: s.sort });
+        const liveBal = ledger.walletBalance;
+        const isTablet = mode === 'tablet';
+        const hasAnyFilter = s.range !== 'thisMonth' || s.type !== 'all' || Boolean(s.tag) || Boolean(s.q);
+
+        const bfRow = ledger.showBroughtForward
+          ? `<tr class="da-row-bf">
+              <td class="da-td-date">${TV.esc(TV.dayOnly(ledger.fromDate))}</td>
+              <td colspan="3"><span class="da-bf-title">${TV.esc(m.broughtForward)}</span> <span style="color:var(--muted-fg);font-weight:400;margin-left:6px">${TV.esc(m.beforeDate(TV.dayOnly(ledger.fromDate)))}</span></td>
+              <td class="is-r da-dash">—</td>
+              <td class="is-r da-dash">—</td>
+              <td class="is-r da-amt-bal ${ledger.broughtForward < 0 ? 'is-neg' : ''}">${TV.fmt(ledger.broughtForward, w.currency)}</td>
+            </tr>`
+          : '';
+
+        const entryRows = ledger.rows.map((e) => {
+          const xfer = TV.transferLabel(e);
+          const tagsHtml = e.tags.map((tg) =>
+            `<button type="button" class="da-badge da-badge-click ${s.tag === tg ? 'is-on' : ''}" data-set="toggleTag:${TV.esc(tg)}">${TV.esc(tg)}</button>`
+          ).join('');
+          return `<tr>
+            <td class="da-td-date">${TV.esc(TV.shortDate(e.at))}</td>
+            <td class="da-td-desc" title="${TV.esc(e.desc)}">${TV.esc(e.desc)}</td>
+            <td><div class="da-tags">${tagsHtml}</div></td>
+            <td>${xfer ? `<button type="button" class="da-badge da-badge-xfer da-badge-click" data-set="pickWallet:${e.other}">${TV.icon('transfer', 11, 2)}<span>${TV.esc(xfer)}</span></button>` : '<span class="da-dash">—</span>'}</td>
+            <td class="is-r">${e.debit ? `<span class="da-amt-in">${TV.fmt(e.debit, w.currency)}</span>` : '<span class="da-dash">—</span>'}</td>
+            <td class="is-r">${e.credit ? `<span class="da-amt-out">${TV.fmt(e.credit, w.currency)}</span>` : '<span class="da-dash">—</span>'}</td>
+            <td class="is-r">${ledger.hideRunningBalance ? '<span class="da-dash">—</span>' : `<span class="da-amt-bal ${e.balance < 0 ? 'is-neg' : ''}">${TV.fmt(e.balance, w.currency)}</span>`}</td>
+          </tr>`;
+        }).join('');
+
+        const tbodyHtml = s.sort === 'asc' ? (bfRow + entryRows) : (entryRows + bfRow);
+
+        return `<div class="da-main">
+          <header class="da-top">
+            <div class="da-top-l">
+              ${isTablet ? '' : `<button type="button" class="da-btn da-btn-ic" data-toggle="collapsed" title="Sidebar">${TV.icon('panelLeft', 15, 1.9)}</button><span class="da-vsep"></span>`}
+              <span class="da-w-title">${TV.esc(w.name)}</span>
+              <span class="da-badge">${TV.esc(w.currency)}</span>
+              <span class="da-bal-inline">
+                <span class="da-bal-lbl">${TV.esc(m.currentBalance)}</span>
+                <span class="da-bal-val ${liveBal < 0 ? 'is-neg' : ''}">${TV.fmt(liveBal, w.currency)}</span>
+              </span>
+              ${liveBal < 0 ? `<span class="da-badge da-badge-warn">${TV.icon('alert', 12, 2)}<span>${TV.esc(m.belowZero)}</span></span>` : ''}
+            </div>
+            <div class="da-top-r">
+              ${isTablet ? '' : `<button type="button" class="da-btn">${TV.icon('pencil', 13, 1.9)}<span>${TV.esc(m.editWallet)}</span></button>
+              <button type="button" class="da-btn">${TV.icon('archive', 13, 1.9)}<span>${TV.esc(m.archive)}</span></button>`}
+              <button type="button" class="da-btn da-btn-pri" data-set="modal:add">${TV.icon('plus', 14, 2.2)}<span>${TV.esc(m.addEntry)}</span></button>
+            </div>
+          </header>
+
+          <div class="da-work">
+            <div class="da-fbar">
+              <div class="da-fbar-l">
+                <label class="da-search">
+                  ${TV.icon('search', 13, 2)}
+                  <input type="text" data-bind="q" value="${TV.esc(s.q || '')}" placeholder="${TV.esc(m.searchPh)}">
+                </label>
+                <div class="da-seg" role="group">
+                  <button type="button" class="da-seg-btn ${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(c.rDec)}</button>
+                  ${isTablet ? '' : `<button type="button" class="da-seg-btn ${s.range === 'last7' ? 'is-on' : ''}" data-set="range:last7">${TV.esc(c.r7)}</button>`}
+                  <button type="button" class="da-seg-btn ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(c.r2)}</button>
+                </div>
+                ${isTablet ? '' : `<div class="da-seg" role="group">
+                  <button type="button" class="da-seg-btn ${s.type === 'all' ? 'is-on' : ''}" data-set="type:all">${TV.esc(m.typeAll)}</button>
+                  <button type="button" class="da-seg-btn ${s.type === 'income' ? 'is-on' : ''}" data-set="toggleType:income">${TV.esc(m.typeIncome)}</button>
+                  <button type="button" class="da-seg-btn ${s.type === 'expense' ? 'is-on' : ''}" data-set="toggleType:expense">${TV.esc(m.typeExpense)}</button>
+                  <button type="button" class="da-seg-btn ${s.type === 'transfer' ? 'is-on' : ''}" data-set="toggleType:transfer">${TV.esc(m.typeTransfer)}</button>
+                </div>`}
+                <button type="button" class="da-btn ${s.tag === 'dapur' ? 'is-on' : ''}" data-set="toggleTag:dapur">${TV.icon('tag', 13, 1.9)}<span>dapur</span></button>
+              </div>
+              <div class="da-fbar-r">
+                <button type="button" class="da-btn" data-set="toggleSort:1">${TV.icon('arrowUpDown', 13, 1.9)}<span>${TV.esc(s.sort === 'asc' ? m.sortOldest : m.sortNewest)}</span></button>
+                ${hasAnyFilter ? `<button type="button" class="da-btn" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>` : ''}
+              </div>
+            </div>
+
+            <div class="da-card da-ledger-card">
+              ${ledger.hideRunningBalance ? `<div class="da-subset-note">
+                <span class="da-w-left">${TV.icon('filter', 13, 2)}<span>${TV.esc(m.subsetBalanceNote)}</span></span>
+                <button type="button" class="da-btn" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+              </div>` : ''}
+              <div class="da-tbl-wrap">
+                <table class="da-tbl">
+                  <colgroup>
+                    <col style="width:118px">
+                    <col>
+                    <col style="width:${isTablet ? '122px' : '148px'}">
+                    <col style="width:${isTablet ? '132px' : '152px'}">
+                    <col style="width:116px">
+                    <col style="width:116px">
+                    <col style="width:126px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th><button type="button" class="da-th-sort" data-set="toggleSort:1"><span>${TV.esc(m.colDate)}</span>${TV.icon('arrowUpDown', 12, 2)}</button></th>
+                      <th>${TV.esc(m.colDesc)}</th>
+                      <th>${TV.esc(m.colTags)}</th>
+                      <th>${TV.esc(m.colTransfer)}</th>
+                      <th class="is-r">${TV.esc(m.colDebit)}</th>
+                      <th class="is-r">${TV.esc(m.colCredit)}</th>
+                      <th class="is-r">${TV.esc(m.colBalance)}</th>
+                    </tr>
+                  </thead>
+                  <tbody>${tbodyHtml}</tbody>
+                </table>
+              </div>
+              <footer class="da-sum-foot">
+                <div class="da-sum-l">
+                  <span class="da-badge">${TV.esc(m.entriesCount(ledger.rows.length))}</span>
+                  ${ledger.showBroughtForward ? `<span class="da-sum-item"><span>${TV.esc(m.broughtForward)}:</span><strong>${TV.fmt(ledger.broughtForward, w.currency)}</strong></span>` : ''}
+                </div>
+                <div class="da-sum-r">
+                  <span class="da-sum-item"><span>${TV.esc(m.totalDebit)}</span><strong class="is-in">${TV.fmt(ledger.totalDebit, w.currency)}</strong></span>
+                  <span class="da-sum-item"><span>${TV.esc(m.totalCredit)}</span><strong class="is-out">${TV.fmt(ledger.totalCredit, w.currency)}</strong></span>
+                  <span class="da-sum-item"><span>${TV.esc(ledger.hideRunningBalance ? m.netChange : m.closingBalance)}</span><strong class="${ledger.closingBalance < 0 ? 'is-out' : ''}">${TV.fmt(ledger.closingBalance, w.currency, ledger.hideRunningBalance ? { sign: 'always' } : {})}</strong></span>
+                </div>
+              </footer>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderHomeMain(s) {
+        const m = TV.m();
+        const totals = TV.totalsByCurrency();
+        const wallets = TV.activeWallets();
+        const recent = TV.recentAllWallets(6);
+
+        return `<div class="da-main">
+          <header class="da-top">
+            <div class="da-top-l">
+              <button type="button" class="da-btn da-btn-ic" data-toggle="collapsed" title="Sidebar">${TV.icon('panelLeft', 15, 1.9)}</button>
+              <span class="da-vsep"></span>
+              <span class="da-w-title">${TV.esc(m.nav.home)}</span>
+              <span class="da-badge">${TV.esc(m.totalsTitle)}</span>
+            </div>
+            <div class="da-top-r">
+              <button type="button" class="da-btn">${TV.icon('plus', 14, 2)}<span>${TV.esc(m.newWallet)}</span></button>
+            </div>
+          </header>
+
+          <div class="da-work">
+            <div class="da-home-totals">
+              ${totals.map((t) => {
+                const count = wallets.filter((w) => w.currency === t.currency).length;
+                return `<div class="da-card da-tot-card">
+                  <div>
+                    <div class="da-tot-lbl"><span class="da-badge">${TV.esc(t.currency)}</span><span>${TV.esc(m.totalsTitle)}</span></div>
+                    <div class="da-tot-val">${TV.fmt(t.amount, t.currency)}</div>
+                  </div>
+                  <span class="da-badge">${count} ${TV.esc(m.nav.wallets.toLowerCase())}</span>
+                </div>`;
+              }).join('')}
+            </div>
+
+            <div class="da-w-grid">
+              ${wallets.map((w) => {
+                const bal = TV.walletBalance(w.id);
+                const neg = bal < 0;
+                const cnt = TV.entries.filter((e) => e.wallet === w.id).length;
+                return `<div class="da-card da-w-card">
+                  <div class="da-w-card-top">
+                    <button type="button" class="da-w-link" data-set="pickWallet:${w.id}">
+                      <span>${TV.esc(w.name)}</span>
+                      <span class="da-badge">${TV.esc(w.currency)}</span>
+                    </button>
+                    <button type="button" class="da-btn da-btn-ic" data-quick-add="${w.id}" title="${TV.esc(m.quickAddTip)}">${TV.icon('plus', 14, 2.1)}</button>
+                  </div>
+                  <div class="da-w-card-bal ${neg ? 'is-neg' : ''}">${TV.fmt(bal, w.currency)}</div>
+                  <div class="da-w-card-meta">
+                    <span>${TV.esc(m.entriesCount(cnt))}</span>
+                    ${neg ? `<span class="da-badge da-badge-warn">${TV.icon('alert', 12, 2)}<span>${TV.esc(m.belowZero)}</span></span>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+
+            <div class="da-card da-ledger-card">
+              <div class="da-card-head">
+                <span>${TV.esc(m.recentEntries)}</span>
+                <button type="button" class="da-btn da-btn-ghost" data-set="view:wallet">${TV.esc(m.viewHistory)}</button>
+              </div>
+              <div class="da-tbl-wrap">
+                <table class="da-tbl">
+                  <colgroup>
+                    <col style="width:128px">
+                    <col style="width:160px">
+                    <col>
+                    <col style="width:140px">
+                    <col style="width:140px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>${TV.esc(m.colDate)}</th>
+                      <th>${TV.esc(m.colWallet)}</th>
+                      <th>${TV.esc(m.colDesc)}</th>
+                      <th class="is-r">${TV.esc(m.colDebit)}</th>
+                      <th class="is-r">${TV.esc(m.colCredit)}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${recent.map((e) => {
+                      const w = TV.wallet(e.wallet);
+                      const xfer = TV.transferLabel(e);
+                      return `<tr>
+                        <td class="da-td-date">${TV.esc(TV.shortDate(e.at))}</td>
+                        <td><button type="button" class="da-badge da-badge-click" data-set="pickWallet:${w.id}">${TV.esc(w.name)} (${TV.esc(w.currency)})</button></td>
+                        <td class="da-td-desc">${TV.esc(e.desc)} ${xfer ? `<span class="da-badge da-badge-xfer">${TV.icon('transfer', 11, 2)}<span>${TV.esc(xfer)}</span></span>` : ''}</td>
+                        <td class="is-r">${e.kind === 'income' ? `<span class="da-amt-in">${TV.fmt(e.amount, w.currency)}</span>` : '<span class="da-dash">—</span>'}</td>
+                        <td class="is-r">${e.kind === 'expense' ? `<span class="da-amt-out">${TV.fmt(e.amount, w.currency)}</span>` : '<span class="da-dash">—</span>'}</td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderDesktop(s) {
+        normalizeState(s);
+        return `<div class="da-app">
+          ${renderSidebar(s, 'desktop')}
+          ${s.view === 'home' ? renderHomeMain(s) : renderWalletMain(s, 'desktop')}
+          ${renderAddDialog(s)}
+        </div>`;
+      }
+
+      function renderTablet(s) {
+        normalizeState(s);
+        return `<div class="da-app">
+          ${renderSidebar(s, 'tablet')}
+          ${s.view === 'home' ? renderHomeMain(s) : renderWalletMain(s, 'tablet')}
+          ${renderAddDialog(s)}
+        </div>`;
+      }
+
+      function renderPhoneDrawer(s, w, ledger) {
+        if (!s.drawer) return '';
+        const m = TV.m();
+        const c = bc();
+
+        if (s.drawer === 'filter') {
+          return `<div class="da-drawer-mask">
+            <div class="da-drawer" role="dialog" aria-modal="true">
+              <div class="da-handle"></div>
+              <div class="da-drw-head">
+                <h3 class="da-dlg-title">${TV.esc(m.filtersTitle)}</h3>
+                <button type="button" class="da-m-icon-close" data-set="drawer:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 16, 2)}</button>
+              </div>
+              <div class="da-fld">
+                <span class="da-lbl">${TV.esc(m.walletsGroup)}</span>
+                <div class="da-m-pills">
+                  ${TV.activeWallets().map((x) => `<button type="button" class="da-m-chip ${x.id === w.id ? 'is-on' : ''}" data-set="walletId:${x.id}">${TV.esc(x.name)}</button>`).join('')}
+                </div>
+              </div>
+              <div class="da-fld">
+                <span class="da-lbl">${TV.esc(m.colDate)}</span>
+                <div class="da-m-pills">
+                  <button type="button" class="da-m-chip ${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(c.rDec)}</button>
+                  <button type="button" class="da-m-chip ${s.range === 'last7' ? 'is-on' : ''}" data-set="range:last7">${TV.esc(c.r7)}</button>
+                  <button type="button" class="da-m-chip ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(c.r2)}</button>
+                </div>
+              </div>
+              <div class="da-fld">
+                <span class="da-lbl">${TV.esc(m.fieldTags)}</span>
+                <div class="da-m-pills">
+                  <button type="button" class="da-m-chip ${!s.tag ? 'is-on' : ''}" data-set="tag:null">${TV.esc(m.tagAll)}</button>
+                  ${['dapur', 'rumah', 'transport', 'pasar'].map((tg) => `<button type="button" class="da-m-chip ${s.tag === tg ? 'is-on' : ''}" data-set="toggleTag:${tg}">${tg}</button>`).join('')}
+                </div>
+              </div>
+              <div class="da-m-foot">
+                <button type="button" class="da-btn da-m-ctl" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+                <button type="button" class="da-btn da-btn-pri da-m-ctl" data-set="drawer:null">${TV.esc(m.applyFilters(ledger.rows.length))}</button>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        const kind = s.entryKind || 'expense';
+        const others = TV.activeWallets().filter((x) => x.id !== w.id);
+        return `<div class="da-drawer-mask">
+          <div class="da-drawer" role="dialog" aria-modal="true">
+            <div class="da-handle"></div>
+            <div class="da-drw-head">
+              <div>
+                <h3 class="da-dlg-title">${TV.esc(m.dialogAddTitle(w.name))}</h3>
+                <p class="da-dlg-sub">${TV.esc(m.dialogWalletLocked)}</p>
+              </div>
+              <button type="button" class="da-m-icon-close" data-set="drawer:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 16, 2)}</button>
+            </div>
+            <div class="da-kind-grp da-m-kind" role="group">
+              <button type="button" class="da-kind-btn ${kind === 'expense' ? 'is-on' : ''}" data-set="entryKind:expense">${TV.esc(m.typeExpense)}</button>
+              <button type="button" class="da-kind-btn ${kind === 'income' ? 'is-on' : ''}" data-set="entryKind:income">${TV.esc(m.typeIncome)}</button>
+              <button type="button" class="da-kind-btn ${kind === 'transfer' ? 'is-on' : ''}" data-set="entryKind:transfer">${TV.esc(m.typeTransfer)}</button>
+            </div>
+            ${kind === 'transfer' ? `<div class="da-fld">
+              <span class="da-lbl">${TV.esc(m.fieldTo)} (${TV.esc(m.fieldFrom)}: ${TV.esc(w.name)})</span>
+              <div class="da-to-grid">
+                ${others.map((o) => o.currency !== w.currency
+                  ? `<div class="da-to-opt da-m-ctl is-dis" aria-disabled="true"><span class="da-w-name">${TV.esc(o.name)}</span><span class="da-badge">${TV.esc(o.currency)}</span></div>`
+                  : `<button type="button" class="da-to-opt da-m-ctl ${s.toWallet === o.id ? 'is-on' : ''}" data-set="toWallet:${o.id}"><span class="da-w-name">${TV.esc(o.name)}</span></button>`
+                ).join('')}
+              </div>
+            </div>` : `<div class="da-locked-box da-m-ctl">
+              <span class="da-w-left">${TV.icon('lock', 14, 2)}<span>${TV.esc(w.name)}</span></span>
+              <span class="da-badge">${TV.esc(w.currency)}</span>
+            </div>`}
+            <div class="da-fld">
+              <label class="da-lbl">${TV.esc(m.fieldAmount)}</label>
+              <div class="da-inpg da-m-ctl">
+                <span class="da-inpg-pre">${TV.esc(TV.curSymbol(w.currency))}</span>
+                <input type="text" inputmode="decimal" data-bind="amount" value="${TV.esc(s.amount || '186.000')}">
+              </div>
+            </div>
+            <div class="da-fld">
+              <label class="da-lbl">${TV.esc(m.fieldDesc)}</label>
+              <input class="da-inp da-m-ctl" type="text" data-bind="desc" value="${TV.esc(s.desc || '')}" placeholder="${TV.esc(m.fieldDescPh)}">
+            </div>
+            <div class="da-fld-row">
+              <input class="da-inp da-m-ctl" type="text" data-bind="entryTags" value="${TV.esc(s.entryTags || 'dapur, pasar')}" aria-label="${TV.esc(m.fieldTags)}">
+              <div class="da-inp da-m-ctl">${TV.icon('clock', 14, 1.9)}<span>${TV.esc(m.whenNow)}</span></div>
+            </div>
+            <div class="da-m-foot">
+              <button type="button" class="da-btn da-m-ctl" data-set="drawer:filter">${TV.icon('filter', 14, 1.9)}<span>${TV.esc(m.clearFilters)}</span></button>
+              <button type="button" class="da-btn da-btn-pri da-m-ctl" data-set="drawer:null">${TV.icon('check', 15, 2.2)}<span>${TV.esc(m.saveEntry)}</span></button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      function renderPhone(s) {
+        normalizeState(s);
+        const m = TV.m();
+        const c = bc();
+        const w = TV.wallet(s.walletId);
+        const ledger = TV.computeLedger(w.id, { range: s.range, type: s.type, tag: s.tag, q: s.q, sort: s.sort });
+
+        const bfItem = ledger.showBroughtForward
+          ? `<div class="da-m-row da-m-bf">
+              <div class="da-m-row-l">
+                <div class="da-m-desc">${TV.esc(m.broughtForward)}</div>
+                <div class="da-m-meta"><span>${TV.esc(m.beforeDate(TV.dayOnly(ledger.fromDate)))}</span></div>
+              </div>
+              <div class="da-m-row-r">
+                <div class="da-m-amt">${TV.fmt(ledger.broughtForward, w.currency)}</div>
+              </div>
+            </div>`
+          : '';
+
+        const items = ledger.rows.map((e) => {
+          const xfer = TV.transferLabel(e);
+          const isIn = e.kind === 'income';
+          return `<div class="da-m-row">
+            <div class="da-m-row-l">
+              <div class="da-m-desc">${TV.esc(e.desc)}</div>
+              <div class="da-m-meta">
+                <span>${TV.esc(TV.shortDate(e.at))}</span>
+                ${xfer ? `<span class="da-badge da-badge-xfer">${TV.icon('transfer', 11, 2)}<span>${TV.esc(xfer)}</span></span>` : ''}
+                ${e.tags.map((tg) => `<span class="da-badge">${TV.esc(tg)}</span>`).join('')}
+              </div>
+            </div>
+            <div class="da-m-row-r">
+              <div class="da-m-amt ${isIn ? 'da-amt-in' : 'da-amt-out'}">${TV.fmt(e.amount, w.currency, { sign: 'kind', kind: e.kind })}</div>
+              <div class="da-m-bal">${ledger.hideRunningBalance ? '—' : TV.fmt(e.balance, w.currency)}</div>
+            </div>
+          </div>`;
+        }).join('');
+
+        return `<div class="da-m-wrap">
+          <header class="da-m-top">
+            <button type="button" class="da-m-wbtn" data-set="cycleWallet:1" title="${TV.esc(c.cycleWallet)}">
+              <span class="da-m-wtitle">${TV.esc(w.name)}</span>
+              <span class="da-badge">${TV.esc(w.currency)}</span>
+              ${TV.icon('chevUpDown', 14, 2)}
+            </button>
+            <button type="button" class="da-m-add" data-set="drawer:add">${TV.icon('plus', 15, 2.2)}<span>${TV.esc(m.addEntry)}</span></button>
+          </header>
+
+          <div class="da-m-chips">
+            <button type="button" class="da-m-chip ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="toggleRange:1">
+              ${TV.icon('calendar', 13, 2)}
+              <span>${TV.esc(s.range === 'dec11_12' ? c.r2 : c.rDec)}</span>
+            </button>
+            <button type="button" class="da-m-chip ${s.tag === 'dapur' ? 'is-on' : ''}" data-set="toggleTag:dapur">
+              ${TV.icon('tag', 13, 2)}<span>dapur</span>
+            </button>
+            <button type="button" class="da-m-chip ${s.drawer === 'filter' ? 'is-on' : ''}" data-set="drawer:filter" style="margin-left:auto">
+              ${TV.icon('filter', 13, 2)}<span>${TV.esc(m.colDate)}</span>
+            </button>
+          </div>
+
+          <div class="da-m-sum">
+            <div><span>${TV.esc(m.totalDebit)}</span><strong class="is-in">${TV.fmt(ledger.totalDebit, w.currency)}</strong></div>
+            <div><span>${TV.esc(m.totalCredit)}</span><strong class="is-out">${TV.fmt(ledger.totalCredit, w.currency)}</strong></div>
+            <div><span>${TV.esc(ledger.hideRunningBalance ? m.netChange : m.closingBalance)}</span><strong>${TV.fmt(ledger.closingBalance, w.currency)}</strong></div>
+          </div>
+
+          ${ledger.hideRunningBalance ? `<div class="da-subset-note"><span>${TV.esc(m.subsetBalanceNote)}</span></div>` : ''}
+
+          <div class="da-m-list">
+            ${s.sort === 'asc' ? (bfItem + items) : (items + bfItem)}
+          </div>
+
+          <nav class="da-m-tabs" aria-label="Mobile">
+            ${[
+              { k: 'home', ic: 'home', l: m.nav.home },
+              { k: 'wallets', ic: 'wallets', l: m.nav.wallets },
+              { k: 'history', ic: 'history', l: m.nav.history },
+              { k: 'summary', ic: 'summary', l: m.nav.summary },
+              { k: 'settings', ic: 'settings', l: m.nav.settings },
+            ].map((t) => `<button type="button" class="da-m-tab ${(s.mTab || 'wallets') === t.k ? 'is-on' : ''}" data-set="mTab:${t.k}">
+              ${TV.icon(t.ic, 17, 1.9)}
+              <span>${TV.esc(t.l)}</span>
+            </button>`).join('')}
+          </nav>
+
+          ${renderPhoneDrawer(s, w, ledger)}
+        </div>`;
+      }
+
+      /* Mount Light Band (4 interactive devices) */
+      TV.mount(document.getElementById('m-light-ledger'), {
+        shell: 'browser', width: 1280, height: 720, themeClass: 'da t-light', isDark: false,
+        state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', collapsed: false, modal: null, entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: 'Belanja pasar pagi', entryTags: 'dapur, pasar' },
+        render: renderDesktop,
+      });
+      TV.mount(document.getElementById('m-light-home'), {
+        shell: 'browser', width: 1280, height: 560, themeClass: 'da t-light', isDark: false,
+        state: { view: 'home', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', collapsed: false, modal: null, entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: '', entryTags: 'dapur' },
+        render: renderDesktop,
+      });
+      TV.mount(document.getElementById('m-light-tablet'), {
+        shell: 'tablet', width: 900, height: 580, themeClass: 'da t-light', isDark: false,
+        state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', modal: 'add', entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: 'Belanja pasar', entryTags: 'dapur, pasar' },
+        render: renderTablet,
+      });
+      TV.mount(document.getElementById('m-light-phone'), {
+        shell: 'phone', themeClass: 'da t-light', isDark: false,
+        state: { walletId: 'w1', range: 'dec11_12', type: 'all', tag: null, q: '', sort: 'desc', drawer: null, entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: 'Belanja pasar', entryTags: 'dapur, pasar', mTab: 'wallets' },
+        render: renderPhone,
+      });
+
+      /* Mount Dark Band (4 interactive devices) */
+      TV.mount(document.getElementById('m-dark-ledger'), {
+        shell: 'browser', width: 1280, height: 720, themeClass: 'da t-dark', isDark: true,
+        state: { view: 'wallet', walletId: 'w1', range: 'dec11_12', type: 'all', tag: null, q: '', sort: 'desc', collapsed: false, modal: null, entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: 'Belanja pasar pagi', entryTags: 'dapur, pasar' },
+        render: renderDesktop,
+      });
+      TV.mount(document.getElementById('m-dark-home'), {
+        shell: 'browser', width: 1280, height: 560, themeClass: 'da t-dark', isDark: true,
+        state: { view: 'home', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', collapsed: false, modal: null, entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: '', entryTags: 'dapur' },
+        render: renderDesktop,
+      });
+      TV.mount(document.getElementById('m-dark-tablet'), {
+        shell: 'tablet', width: 900, height: 580, themeClass: 'da t-dark', isDark: true,
+        state: { view: 'wallet', walletId: 'w1', range: 'dec11_12', type: 'all', tag: null, q: '', sort: 'desc', modal: 'add', entryKind: 'transfer', toWallet: 'w2', amount: '186.000', desc: 'Modal belanja tambahan', entryTags: 'modal, dapur' },
+        render: renderTablet,
+      });
+      TV.mount(document.getElementById('m-dark-phone'), {
+        shell: 'phone', themeClass: 'da t-dark', isDark: true,
+        state: { walletId: 'w1', range: 'dec11_12', type: 'all', tag: null, q: '', sort: 'desc', drawer: 'add', entryKind: 'expense', toWallet: 'w2', amount: '186.000', desc: 'Belanja pasar', entryTags: 'dapur, pasar', mTab: 'wallets' },
+        render: renderPhone,
+      });
+
+      function syncBoardCopy() {
+        const c = bc();
+        const map = {
+          'b-title': c.title,
+          'b-jump-light': c.jumpLight,
+          'b-jump-dark': c.jumpDark,
+          'r1-t': c.r1t, 'r1-b': c.r1b,
+          'r2-t': c.r2t, 'r2-b': c.r2b,
+          'r3-t': c.r3t, 'r3-b': c.r3b,
+          'lh-title': c.lht, 'lh-sub': c.lhs,
+          'l-s1-t': c.ls1t, 'l-s1-n': c.ls1n,
+          'l-s2-t': c.ls2t, 'l-s2-n': c.ls2n,
+          'l-s3-t': c.ls3t, 'l-s4-t': c.ls4t,
+          'dh-title': c.dht, 'dh-sub': c.dhs,
+          'd-s1-t': c.ds1t, 'd-s1-n': c.ds1n,
+          'd-s2-t': c.ds2t, 'd-s2-n': c.ds2n,
+          'd-s3-t': c.ds3t, 'd-s4-t': c.ds4t,
+        };
+        Object.entries(map).forEach(([id, txt]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        });
+        document.querySelectorAll('[data-lang]').forEach((btn) => {
+          btn.classList.toggle('is-on', btn.dataset.lang === TV.lang);
+        });
+      }
+
+      document.querySelectorAll('[data-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => TV.setLang(btn.dataset.lang));
+      });
+      document.addEventListener('tv:lang', syncBoardCopy);
+      syncBoardCopy();
+    })();
+  </script>
+</body>
+</html>

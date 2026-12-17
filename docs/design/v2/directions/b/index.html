@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasury v2 — Direction B: Vignelli Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="../../shared/treasury-v2-sample.js"></script>
+  <style id="tv-frame-css"></style>
+  <style>
+    /* ==========================================================================
+     * Direction B — "Vignelli Schedule" Pre-Audited OKLCH Token Schedule
+     * --------------------------------------------------------------------------
+     * Token          | Light (.db.t-light)       | Dark (.db.t-dark)
+     * ---------------|---------------------------|------------------------------
+     * --bg           | oklch(0.980 0.004 85)     | oklch(0.195 0.006 70)
+     * --surface      | oklch(0.955 0.005 85)     | oklch(0.225 0.007 70)
+     * --sidebar      | oklch(0.935 0.006 85)     | oklch(0.170 0.006 70)
+     * --muted        | oklch(0.930 0.006 85)     | oklch(0.255 0.007 70)
+     * --fg           | oklch(0.185 0.008 70)     | oklch(0.940 0.008 85)
+     * --muted-fg     | oklch(0.410 0.010 70)     | oklch(0.740 0.012 80)
+     * --primary      | oklch(0.800 0.140 86)     | oklch(0.790 0.140 86)
+     * --primary-fg   | oklch(0.190 0.020 70)     | oklch(0.190 0.020 70)
+     * --income       | oklch(0.410 0.095 150)    | oklch(0.790 0.090 152)
+     * --expense      | oklch(0.440 0.140 32)     | oklch(0.770 0.110 36)
+     * --border       | oklch(0.835 0.008 85)     | oklch(0.320 0.007 70)
+     * --ring         | oklch(0.280 0.012 70)     | oklch(0.850 0.050 85)
+     * ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Hanken Grotesk", system-ui, -apple-system, sans-serif; font-size: 14px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; color: inherit; }
+    ::placeholder { color: var(--muted-fg); opacity: 1; }
+    .tv-b-url, .tv-b-tab { font-size: 14px !important; }
+    .tv-ic { flex: none; display: block; }
+
+    /* ---------- Swiss Architectural Broadsheet Showcase Board ---------- */
+    .sheet-band-light {
+      --sh-bg: oklch(0.930 0.007 85); --sh-cell: oklch(0.962 0.005 85);
+      --sh-fg: oklch(0.180 0.008 70); --sh-sub: oklch(0.370 0.010 70); --sh-rule: oklch(0.790 0.009 85);
+      background: var(--sh-bg); color: var(--sh-fg);
+    }
+    .sheet-band-dark {
+      --sh-bg: oklch(0.140 0.006 70); --sh-cell: oklch(0.175 0.006 70);
+      --sh-fg: oklch(0.940 0.008 85); --sh-sub: oklch(0.750 0.012 80); --sh-rule: oklch(0.285 0.007 70);
+      background: var(--sh-bg); color: var(--sh-fg); border-top: 2px solid oklch(0.320 0.007 70);
+    }
+    .broadsheet { max-width: 1420px; margin: 0 auto; border-left: 1px solid var(--sh-rule); border-right: 1px solid var(--sh-rule); }
+    .mast-bar { position: sticky; top: 0; z-index: 60; background: oklch(0.955 0.005 85); color: oklch(0.180 0.008 70); border-bottom: 2px solid oklch(0.180 0.008 70); }
+    .mast-grid { max-width: 1420px; margin: 0 auto; border-left: 1px solid oklch(0.790 0.009 85); border-right: 1px solid oklch(0.790 0.009 85); display: grid; grid-template-columns: 1.3fr 1.1fr auto; }
+    .mast-cell { padding: 12px 18px; border-right: 1px solid oklch(0.790 0.009 85); display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+    .mast-cell:last-child { border-right: 0; flex-direction: row; align-items: center; gap: 10px; }
+    .mast-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .mast-sub { margin: 0; font-size: 14px; color: oklch(0.370 0.010 70); }
+    .sh-seg { display: inline-flex; border: 1px solid oklch(0.720 0.010 80); border-radius: 5px; overflow: hidden; background: oklch(0.980 0.004 85); }
+    .sh-seg button, .sh-jump { border: 0; background: transparent; padding: 6px 11px; font-size: 13px; font-weight: 600; cursor: pointer; color: oklch(0.185 0.008 70); text-decoration: none; }
+    .sh-seg button + button { border-left: 1px solid oklch(0.720 0.010 80); }
+    .sh-seg button.is-on { background: oklch(0.800 0.140 86); color: oklch(0.190 0.020 70); }
+    .sh-jump { border: 1px solid oklch(0.720 0.010 80); border-radius: 5px; background: oklch(0.980 0.004 85); }
+    .band-head { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--sh-rule); background: var(--sh-cell); }
+    .band-head > div { padding: 16px 22px; }
+    .band-head > div + div { border-left: 1px solid var(--sh-rule); }
+    .band-head h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+    .band-head p { margin: 0; font-size: 14px; color: var(--sh-sub); }
+    .stage-block { border-bottom: 1px solid var(--sh-rule); }
+    .stage-meta { display: grid; grid-template-columns: 330px 1fr; border-bottom: 1px solid var(--sh-rule); background: var(--sh-cell); }
+    .stage-meta > div { padding: 10px 22px; font-size: 14px; }
+    .stage-meta > div:first-child { font-weight: 600; }
+    .stage-meta > div + div { border-left: 1px solid var(--sh-rule); color: var(--sh-sub); }
+    .stage-canvas { padding: 24px 22px 28px; overflow-x: auto; }
+    .stage-pair { display: flex; align-items: flex-start; gap: 24px; min-width: 1338px; }
+
+    /* ---------- Direction B App Theme Tokens ---------- */
+    .db { font-family: "Hanken Grotesk", system-ui, -apple-system, sans-serif; color: var(--fg); background: var(--bg); width: 100%; height: 100%; position: relative; user-select: none; }
+    .db.t-light {
+      --bg: oklch(0.980 0.004 85); --surface: oklch(0.955 0.005 85); --sidebar: oklch(0.935 0.006 85); --muted: oklch(0.930 0.006 85);
+      --fg: oklch(0.185 0.008 70); --muted-fg: oklch(0.410 0.010 70);
+      --primary: oklch(0.800 0.140 86); --primary-fg: oklch(0.190 0.020 70);
+      --income: oklch(0.410 0.095 150); --expense: oklch(0.440 0.140 32);
+      --border: oklch(0.835 0.008 85); --ring: oklch(0.280 0.012 70);
+      --home-ind: rgba(0, 0, 0, .32); --bal-tint: oklch(0.966 0.005 85);
+    }
+    .db.t-dark {
+      --bg: oklch(0.195 0.006 70); --surface: oklch(0.225 0.007 70); --sidebar: oklch(0.170 0.006 70); --muted: oklch(0.255 0.007 70);
+      --fg: oklch(0.940 0.008 85); --muted-fg: oklch(0.740 0.012 80);
+      --primary: oklch(0.790 0.140 86); --primary-fg: oklch(0.190 0.020 70);
+      --income: oklch(0.790 0.090 152); --expense: oklch(0.770 0.110 36);
+      --border: oklch(0.320 0.007 70); --ring: oklch(0.850 0.050 85);
+      --home-ind: rgba(255, 255, 255, .48); --bal-tint: oklch(0.210 0.006 70);
+    }
+
+    /* Strictly >= 14.5px on EVERY JetBrains Mono element */
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 14.5px; letter-spacing: -0.02em; }
+    .tab-sans { font-variant-numeric: tabular-nums; }
+    .c-inc { color: var(--income); }
+    .c-exp { color: var(--expense); }
+
+    /* ---------- Desktop & Tablet Shell: Sidebar + Flush Register ---------- */
+    .app-shell { display: flex; width: 100%; height: 100%; overflow: hidden; }
+    .sb { width: 208px; flex: none; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .sb.is-rail { width: 56px; }
+    .sb-top { height: 46px; border-bottom: 1px solid var(--border); padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+    .sb.is-rail .sb-top { justify-content: center; padding: 0; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 5px; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; flex: none; }
+    .sb-sec { padding: 8px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+    .sb-lbl { padding: 2px 8px 5px; font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+    .sb-btn { height: 32px; padding: 0 9px; border: 1px solid transparent; border-radius: 5px; background: transparent; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--fg); cursor: pointer; position: relative; text-align: left; }
+    .sb-btn:hover { background: var(--muted); }
+    .sb-btn.is-active { background: var(--bg); border-color: var(--border); font-weight: 600; }
+    .sb-btn.is-active::before { content: ""; position: absolute; left: -1px; top: 5px; bottom: 5px; width: 3px; border-radius: 2px; background: var(--primary); }
+    .sb-btn-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sb-btn-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb.is-rail .sb-sec { align-items: center; padding: 8px 6px; }
+    .sb.is-rail .sb-btn { width: 38px; height: 34px; padding: 0; justify-content: center; font-size: 12.5px; font-weight: 600; }
+    .sb-foot { margin-top: auto; border-top: 1px solid var(--border); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .sb.is-rail .sb-foot { align-items: center; padding: 8px 4px; }
+    .sync-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--income); font-weight: 500; padding: 0 2px; }
+
+    /* ---------- Buttons & Badges ---------- */
+    .btn { height: 30px; padding: 0 10px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+    .btn:hover { background: var(--surface); }
+    .btn-icon { width: 28px; height: 28px; padding: 0; }
+    .btn-pri { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .btn-pri:hover { filter: brightness(0.97); background: var(--primary); }
+    .badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 600; color: var(--muted-fg); white-space: nowrap; }
+    .badge-warn { color: var(--expense); border-color: var(--expense); background: var(--bg); }
+
+    /* ---------- Main Flush Register Workspace ---------- */
+    .ws { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .ws-head { height: 46px; border-bottom: 1px solid var(--border); padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; background: var(--bg); }
+    .ws-hl, .ws-hr { display: flex; align-items: center; gap: 8px; }
+    .crumb-btn { border: 0; background: transparent; padding: 2px 4px; font-size: 13.5px; color: var(--muted-fg); cursor: pointer; border-radius: 4px; }
+    .crumb-btn:hover { background: var(--surface); color: var(--fg); }
+    .ws-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+
+    /* 4-cell flush divided accounting summary strip */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--border); background: var(--surface); flex: none; }
+    .kpi-cell { padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .kpi-cell + .kpi-cell { border-left: 1px solid var(--border); }
+    .kpi-lbl { font-size: 12.5px; font-weight: 500; color: var(--muted-fg); }
+    .kpi-val { font-size: 18px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-sub { font-size: 12.5px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Flush 42px Inline Filter Toolbar */
+    .f-bar { height: 42px; border-bottom: 1px solid var(--border); padding: 0 12px; display: flex; align-items: center; gap: 7px; flex: none; background: var(--bg); overflow-x: auto; }
+    .f-search { height: 28px; width: 178px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); padding: 0 8px; display: flex; align-items: center; gap: 6px; flex: none; }
+    .f-search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 14px; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--surface); flex: none; }
+    .seg button { height: 26px; padding: 0 8px; border: 0; background: transparent; font-size: 12.5px; font-weight: 500; color: var(--muted-fg); cursor: pointer; white-space: nowrap; }
+    .seg button + button { border-left: 1px solid var(--border); }
+    .seg button:hover { color: var(--fg); }
+    .seg button.is-on { background: var(--fg); color: var(--bg); font-weight: 600; }
+    .subset-banner { height: 32px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--muted); display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--fg); flex: none; }
+
+    /* Full-bleed Ruled Accounting-Book Table */
+    .tbl-wrap { flex: 1; min-height: 0; overflow: auto; background: var(--bg); }
+    table.acct { width: 100%; border-collapse: separate; border-spacing: 0; }
+    table.acct th { position: sticky; top: 0; z-index: 5; height: 33px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--muted-fg); text-align: left; white-space: nowrap; }
+    table.acct td { height: 39px; padding: 0 12px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+    table.acct tbody tr:hover td { background: var(--surface); }
+    table.acct th.r, table.acct td.r { text-align: right; }
+    table.acct th.v-rule, table.acct td.v-rule { border-left: 1px solid var(--border); }
+    table.acct td.bal-col { background: var(--bal-tint); font-weight: 600; }
+    .td-date { font-size: 13px; color: var(--muted-fg); width: 112px; }
+    .td-desc { font-size: 14px; font-weight: 500; color: var(--fg); max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+    .tag-btn { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; margin-right: 4px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); font-size: 12px; font-weight: 500; color: var(--muted-fg); cursor: pointer; }
+    .tag-btn.is-on, .tag-btn:hover { border-color: var(--fg); color: var(--fg); }
+    .xfer-pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); font-size: 12.5px; font-weight: 500; color: var(--fg); }
+    tr.bf-row td { height: 36px; background: var(--surface); font-size: 14px; }
+    tr.tot-row td { position: sticky; bottom: 0; z-index: 4; height: 40px; background: var(--surface); border-top: 2px solid var(--fg); border-bottom: 0; font-weight: 600; }
+
+    /* ---------- Desktop Home Dashboard Schedule ---------- */
+    .cur-strip { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); background: var(--surface); flex: none; }
+    .cur-cell { padding: 11px 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .cur-cell + .cur-cell { border-left: 1px solid var(--border); }
+    .cur-val { font-size: 21px; font-weight: 600; }
+    .w-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--border); background: var(--bg); flex: none; }
+    .w-cell { padding: 11px 14px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .w-cell + .w-cell { border-left: 1px solid var(--border); }
+    .w-cell:hover { background: var(--surface); }
+    .w-top, .w-bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .w-link { border: 0; background: transparent; padding: 0; font-size: 14.5px; font-weight: 600; color: var(--fg); cursor: pointer; text-align: left; }
+    .w-bal { font-size: 17px; font-weight: 600; }
+    .sec-bar { height: 33px; padding: 0 14px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; flex: none; }
+
+    /* ---------- Add Entry shadcn Dialog ---------- */
+    .dlg-ov { position: absolute; inset: 0; z-index: 40; background: rgba(0, 0, 0, .44); display: grid; place-items: center; padding: 16px; }
+    .dlg { width: 446px; max-width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(0, 0, 0, .28); overflow: hidden; }
+    .dlg-hd { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dlg-title { font-size: 16px; font-weight: 700; margin: 0 0 3px; }
+    .dlg-lock { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted-fg); }
+    .dlg-bd { padding: 13px 16px; display: flex; flex-direction: column; gap: 11px; }
+    .kind-grp { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--surface); }
+    .kind-grp button { height: 32px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: var(--muted-fg); cursor: pointer; }
+    .kind-grp button + button { border-left: 1px solid var(--border); }
+    .kind-grp button.is-on { background: var(--fg); color: var(--bg); }
+    .fld { display: flex; flex-direction: column; gap: 4px; }
+    .fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fld-lbl { font-size: 12.5px; font-weight: 600; color: var(--muted-fg); }
+    .inp-grp { height: 38px; border: 1px solid var(--border); border-radius: 5px; display: flex; overflow: hidden; background: var(--bg); }
+    .amt-pre { padding: 0 11px; background: var(--surface); border-right: 1px solid var(--border); display: grid; place-items: center; font-size: 15px; font-weight: 600; color: var(--muted-fg); }
+    .amt-inp { border: 0; outline: 0; background: transparent; width: 100%; padding: 0 11px; font-size: 16px; font-weight: 600; }
+    .inp-box { height: 34px; border: 1px solid var(--border); border-radius: 5px; padding: 0 10px; background: var(--bg); font-size: 14px; display: flex; align-items: center; gap: 6px; width: 100%; }
+    .inp-box.is-locked { background: var(--surface); color: var(--muted-fg); }
+    input.inp-box { outline: 0; }
+    .dlg-ft { padding: 11px 16px; border-top: 1px solid var(--border); background: var(--surface); display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* ---------- Phone Mobile Ledger & Bottom Drawer ---------- */
+    .m-shell { display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--bg); position: relative; }
+    .m-head { height: 48px; padding: 0 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; }
+    .m-wstrip { height: 36px; padding: 0 10px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: none; }
+    .m-wpill { height: 25px; padding: 0 9px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); font-size: 12.5px; font-weight: 500; color: var(--muted-fg); cursor: pointer; white-space: nowrap; }
+    .m-wpill.is-on { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+    .m-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border); background: var(--surface); flex: none; }
+    .m-kpi { padding: 7px 10px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .m-kpi + .m-kpi { border-left: 1px solid var(--border); }
+    .m-kpi-l { font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+    .m-kpi-v { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-fbar { height: 40px; padding: 0 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: none; }
+    .m-list { flex: 1; min-height: 0; overflow-y: auto; }
+    .m-row { padding: 9px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .m-row-l { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .m-desc { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12px; color: var(--muted-fg); }
+    .m-row-r { text-align: right; flex: none; display: flex; flex-direction: column; gap: 2px; }
+    .m-amt { font-size: 14.5px; font-weight: 600; }
+    .m-bal { font-size: 12.5px; color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+    .m-nav { height: 54px; border-top: 1px solid var(--border); background: var(--sidebar); display: grid; grid-template-columns: repeat(5, 1fr); flex: none; }
+    .m-tab { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500; color: var(--muted-fg); cursor: pointer; position: relative; padding: 0; }
+    .m-tab.is-on { color: var(--fg); font-weight: 700; }
+    .m-tab.is-on::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 2.5px; background: var(--primary); }
+    .drw-ov { position: absolute; inset: 0; z-index: 35; background: rgba(0, 0, 0, .46); display: flex; flex-direction: column; justify-content: flex-end; }
+    .drw { background: var(--bg); border-top: 1px solid var(--border); border-radius: 12px 12px 0 0; max-height: 88%; display: flex; flex-direction: column; overflow: hidden; }
+    .drw-grab { width: 36px; height: 4px; border-radius: 99px; background: var(--border); margin: 8px auto 4px; flex: none; }
+    .drw-hd { padding: 6px 14px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .drw-bd { padding: 12px 14px; display: flex; flex-direction: column; gap: 11px; overflow-y: auto; }
+    .drw-ft { padding: 10px 14px; border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 8px; }
+    .btn-touch { height: 40px; flex: 1; font-size: 14px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="mast-bar">
+    <div class="mast-grid">
+      <div class="mast-cell">
+        <h1 class="mast-title" id="b-title">Treasury — Vignelli Schedule</h1>
+        <p class="mast-sub" id="b-sub">Zero-margin flush divided register with continuous 1px structural rules on shadcn/ui.</p>
+      </div>
+      <div class="mast-cell">
+        <div style="font-size:14px;font-weight:600" id="b-spec1">Type: Hanken Grotesk + JetBrains Mono (tabular numerals)</div>
+        <div class="mast-sub" id="b-spec2">Asset cashbook accounting: Debit increases balance, Credit decreases balance.</div>
+      </div>
+      <div class="mast-cell">
+        <a class="sh-jump" href="#light-band" id="b-jump-l">Light schedule</a>
+        <a class="sh-jump" href="#dark-band" id="b-jump-d">Dark blueprint</a>
+        <div class="sh-seg" role="group" aria-label="Language">
+          <button type="button" id="lang-en" data-lang="en">English</button>
+          <button type="button" id="lang-id" data-lang="id">Bahasa Indonesia</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="sheet-band-light" id="light-band">
+    <div class="broadsheet">
+      <div class="band-head">
+        <div>
+          <h2 id="lh-title">Light schedule — Warm unbleached paper &amp; ink hairlines</h2>
+          <p id="lh-desc">Every panel shares continuous 1px borders edge-to-edge without outer card margins or floating shadows.</p>
+        </div>
+        <div><p id="lh-note">Try clicking wallets in the sidebar, switching 11–12 Dec vs Dec 2026, filtering by #dapur, collapsing the sidebar, or opening Add entry.</p></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div id="ls1-t">Desktop wallet accounting ledger (1280×720)</div>
+          <div id="ls1-d">Filtered to 11–12 Dec on Pribadi: highlights Brought-forward balance (Rp 6.350.500), 4 entries, and pinned period totals.</div>
+        </div>
+        <div class="stage-canvas"><div id="m-light-ledger"></div></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div id="ls2-t">Desktop home overview (1280×560)</div>
+          <div id="ls2-d">Divided IDR and USD currency strip, 4-column flush wallet grid with Sewa rumah warning badge and quick + entry trigger.</div>
+        </div>
+        <div class="stage-canvas"><div id="m-light-home"></div></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div id="ls3-t">Tablet icon-rail (900×580) &amp; Phone ledger (390×844)</div>
+          <div id="ls3-d">Tablet mounts 56px rail with wallet-scoped Add entry Dialog open (click Transfer to inspect locked source); Phone shows 5-tab ledger without FAB.</div>
+        </div>
+        <div class="stage-canvas"><div class="stage-pair"><div id="m-light-tablet"></div><div id="m-light-phone"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet-band-dark" id="dark-band">
+    <div class="broadsheet">
+      <div class="band-head">
+        <div>
+          <h2 id="dh-title">Dark blueprint — Charcoal slate &amp; high-contrast mustard</h2>
+          <p id="dh-desc">Identical structural grid rendered in warm charcoal OKLCH surfaces with sage debit and terracotta credit figures.</p>
+        </div>
+        <div><p id="dh-note">Desktop starts on full Dec 2026 schedule (all 9 Pribadi entries); Dark phone opens the bottom Drawer with live switcher controls.</p></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div id="ds1-t">Desktop wallet accounting ledger (1280×720)</div>
+          <div id="ds1-d">Full Dec 2026 schedule on Pribadi showing all 9 chronological entries, transfer links, and vertical Debit / Credit / Balance rules.</div>
+        </div>
+        <div class="stage-canvas"><div id="m-dark-ledger"></div></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div id="ds2-t">Desktop home overview (1280×560)</div>
+          <div id="ds2-d">Multi-currency cash position and cross-wallet recent entries schedule in dark charcoal tokens.</div>
+        </div>
+        <div class="stage-canvas"><div id="m-dark-home"></div></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-meta">
+          <div id="ds3-t">Tablet icon-rail (900×580) &amp; Phone bottom drawer (390×844)</div>
+          <div id="ds3-d">Tablet shows Transfer mode inside Add entry Dialog; Dark phone opens bottom Drawer with instant tabs for Filters, Add entry, and Ledger.</div>
+        </div>
+        <div class="stage-canvas"><div class="stage-pair"><div id="m-dark-tablet"></div><div id="m-dark-phone"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      document.getElementById('tv-frame-css').textContent = TV.frameCSS;
+
+      const EXTRA = {
+        en: {
+          bSub: 'Zero-margin flush divided register with continuous 1px structural rules on shadcn/ui.',
+          bSpec1: 'Type: Hanken Grotesk + JetBrains Mono (tabular numerals)',
+          bSpec2: 'Asset cashbook accounting: Debit increases balance, Credit decreases balance.',
+          jumpL: 'Light schedule', jumpD: 'Dark blueprint',
+          lhTitle: 'Light schedule — Warm unbleached paper & ink hairlines',
+          lhDesc: 'Every panel shares continuous 1px borders edge-to-edge without outer card margins or floating shadows.',
+          lhNote: 'Try clicking wallets in the sidebar, switching 11–12 Dec vs Dec 2026, filtering by #dapur, collapsing the sidebar, or opening Add entry.',
+          ls1T: 'Desktop wallet accounting ledger (1280×720)',
+          ls1D: 'Filtered to 11–12 Dec on Pribadi: highlights Brought-forward balance (Rp 6.350.500), 4 entries, and pinned period totals.',
+          ls2T: 'Desktop home overview (1280×560)',
+          ls2D: 'Divided IDR and USD currency strip, 4-column flush wallet grid with Sewa rumah warning badge and quick + entry trigger.',
+          ls3T: 'Tablet icon-rail (900×580) & Phone ledger (390×844)',
+          ls3D: 'Tablet mounts 56px rail with wallet-scoped Add entry Dialog open (click Transfer to inspect locked source); Phone shows 5-tab ledger without FAB.',
+          dhTitle: 'Dark blueprint — Charcoal slate & high-contrast mustard',
+          dhDesc: 'Identical structural grid rendered in warm charcoal OKLCH surfaces with sage debit and terracotta credit figures.',
+          dhNote: 'Desktop starts on full Dec 2026 schedule (all 9 Pribadi entries); Dark phone opens the bottom Drawer with live switcher controls.',
+          ds1T: 'Desktop wallet accounting ledger (1280×720)',
+          ds1D: 'Full Dec 2026 schedule on Pribadi showing all 9 chronological entries, transfer links, and vertical Debit / Credit / Balance rules.',
+          ds2T: 'Desktop home overview (1280×560)',
+          ds2D: 'Multi-currency cash position and cross-wallet recent entries schedule in dark charcoal tokens.',
+          ds3T: 'Tablet icon-rail (900×580) & Phone bottom drawer (390×844)',
+          ds3D: 'Tablet shows Transfer mode inside Add entry Dialog; Dark phone opens bottom Drawer with instant tabs for Filters, Add entry, and Ledger.',
+          inflowsSub: 'Inflows in period', outflowsSub: 'Outflows in period',
+          withBfSub: 'With brought-forward', endPeriodSub: 'End of period', netFilterSub: 'Period net movement',
+          periodTotals: 'Period totals', rMonth: 'Dec 2026', r2d: '11–12 Dec', r7d: '6–12 Dec',
+          idrSub: '3 active IDR wallets', usdSub: '1 active USD wallet',
+          sameCurOnly: 'Same-currency wallets only', ledgerBtn: 'Ledger', filtersBtn: 'Filters',
+        },
+        id: {
+          bSub: 'Register terbagi rata tanpa margin luar dengan garis struktural 1px pada shadcn/ui.',
+          bSpec1: 'Tipografi: Hanken Grotesk + JetBrains Mono (angka tabular)',
+          bSpec2: 'Buku kas aset: Debit menambah saldo dompet, Kredit mengurangi saldo dompet.',
+          jumpL: 'Jadwal terang', jumpD: 'Cetak biru gelap',
+          lhTitle: 'Jadwal terang — Kertas hangat & garis struktural 1px',
+          lhDesc: 'Setiap panel berbagi batas 1px dari tepi ke tepi tanpa margin kartu mengambang.',
+          lhNote: 'Klik dompet di bilah sisi, ubah rentang 11–12 Des vs Des 2026, filter #dapur, lipat bilah sisi, atau buka Tambah entri.',
+          ls1T: 'Buku kas akuntansi dompet desktop (1280×720)',
+          ls1D: 'Rentang 11–12 Des pada Pribadi: menampilkan Saldo pindahan (Rp 6.350.500), 4 entri, dan baris total periode.',
+          ls2T: 'Ringkasan beranda desktop (1280×560)',
+          ls2D: 'Strip total IDR dan USD terbagi, kisi 4 dompet rata tepi dengan peringatan Sewa rumah dan tombol cepat +.',
+          ls3T: 'Rel ikon tablet (900×580) & Buku kas ponsel (390×844)',
+          ls3D: 'Tablet menampilkan rel 56px dengan Dialog Tambah entri terbuka; Ponsel menampilkan buku kas 5 tab tanpa tombol mengambang.',
+          dhTitle: 'Cetak biru gelap — Batu arang & aksen mustard kontras tinggi',
+          dhDesc: 'Kisi struktural identik dalam permukaan OKLCH gelap dengan angka debit hijau sage dan kredit terakota.',
+          dhNote: 'Desktop menampilkan jadwal penuh Des 2026 (9 entri Pribadi); Ponsel gelap membuka Drawer bawah interaktif.',
+          ds1T: 'Buku kas akuntansi dompet desktop (1280×720)',
+          ds1D: 'Jadwal penuh Des 2026 pada Pribadi dengan 9 entri kronologis, tautan transfer, dan garis kolom Debit / Kredit / Saldo.',
+          ds2T: 'Ringkasan beranda desktop (1280×560)',
+          ds2D: 'Posisi kas lintas mata uang dan tabel entri terbaru dalam tema gelap.',
+          ds3T: 'Rel ikon tablet (900×580) & Drawer bawah ponsel (390×844)',
+          ds3D: 'Tablet menampilkan mode Transfer pada Dialog Tambah entri; Ponsel gelap membuka Drawer Filter dan Tambah entri.',
+          inflowsSub: 'Masuk periode ini', outflowsSub: 'Keluar periode ini',
+          withBfSub: 'Termasuk saldo pindahan', endPeriodSub: 'Akhir periode', netFilterSub: 'Selisih bersih filter',
+          periodTotals: 'Total periode', rMonth: 'Des 2026', r2d: '11–12 Des', r7d: '6–12 Des',
+          idrSub: '3 dompet IDR aktif', usdSub: '1 dompet USD aktif',
+          sameCurOnly: 'Hanya dompet semata uang', ledgerBtn: 'Buku kas', filtersBtn: 'Filter',
+        },
+      };
+      const x = () => EXTRA[TV.lang];
+
+      function normalizeState(s) {
+        if (s.view && s.view.indexOf('wallet:') === 0) {
+          s.walletId = s.view.slice(7);
+          s.view = 'wallet';
+          s.modal = null;
+          s.drawer = null;
+        }
+        if (s.drawer === 'openAdd') s.drawer = 'add';
+        const w = TV.wallet(s.walletId || 'w1');
+        const peers = TV.activeWallets().filter((p) => p.id !== w.id && p.currency === w.currency);
+        if (!s.toWallet || !peers.some((p) => p.id === s.toWallet)) s.toWallet = peers[0] ? peers[0].id : null;
+      }
+
+      function monogram(name) {
+        const parts = name.split(/\s+/);
+        return parts.length > 1 ? (parts[0][0] + parts[1][0]) : name.slice(0, 2);
+      }
+
+      function renderSidebar(s, forceRail) {
+        const m = TV.m();
+        const rail = Boolean(forceRail || s.sidebarCollapsed);
+        const navs = [
+          { icon: 'home', label: m.nav.home, act: s.view === 'home', set: 'view:home' },
+          { icon: 'wallets', label: m.nav.wallets, act: s.view !== 'home', set: 'view:wallet' },
+          { icon: 'history', label: m.nav.history, act: false, set: 'view:wallet' },
+          { icon: 'summary', label: m.nav.summary, act: false, set: 'view:home' },
+          { icon: 'settings', label: m.nav.settings, act: false, set: 'view:wallet' },
+        ];
+        return `
+          <aside class="sb ${rail ? 'is-rail' : ''}">
+            <div class="sb-top">
+              <div class="brand">
+                <span class="brand-mark">${TV.icon('logo', 15, 2.1)}</span>
+                ${rail ? '' : `<span>${TV.esc(m.app)}</span>`}
+              </div>
+              ${forceRail ? '' : `<button type="button" class="btn btn-icon" data-toggle="sidebarCollapsed" title="Toggle sidebar">${TV.icon('panelLeft', 14)}</button>`}
+            </div>
+            <div class="sb-sec">
+              ${navs.map((n) => `<button type="button" class="sb-btn ${n.act ? 'is-active' : ''}" data-set="${n.set}" title="${TV.esc(n.label)}"><span class="sb-btn-l">${TV.icon(n.icon, 15)} ${rail ? '' : `<span>${TV.esc(n.label)}</span>`}</span></button>`).join('')}
+            </div>
+            <div class="sb-sec">
+              ${rail ? '' : `<div class="sb-lbl">${TV.esc(m.walletsGroup)}</div>`}
+              ${TV.activeWallets().map((w) => {
+                const on = s.view !== 'home' && s.walletId === w.id;
+                const neg = TV.walletBalance(w.id) < 0;
+                return `<button type="button" class="sb-btn ${on ? 'is-active' : ''}" data-set="view:wallet:${w.id}" title="${TV.esc(w.name)} (${w.currency})">
+                  ${rail ? `<span>${TV.esc(monogram(w.name))}</span>` : `<span class="sb-btn-l"><span ${neg ? 'class="c-exp"' : ''}>${TV.esc(w.name)}</span></span><span class="badge ${neg ? 'badge-warn' : ''}">${w.currency}</span>`}
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="sb-foot">
+              <div class="sync-row" title="${TV.esc(m.synced)}">${TV.icon('cloudCheck', 15)}${rail ? '' : `<span>${TV.esc(m.synced)}</span>`}</div>
+              ${rail ? '' : `<button type="button" class="btn" style="width:100%;justify-content:flex-start" data-set="view:home">${TV.icon('plus', 13, 2)}<span>${TV.esc(m.newWallet)}</span></button>`}
+            </div>
+          </aside>`;
+      }
+
+      function renderEntryFields(s, w) {
+        const m = TV.m();
+        const kind = s.entryKind || 'expense';
+        const peers = TV.activeWallets().filter((p) => p.id !== w.id && p.currency === w.currency);
+        const curTag = s.draftTag || 'dapur';
+        return `
+          <div class="kind-grp" role="group">
+            <button type="button" class="${kind === 'expense' ? 'is-on' : ''}" data-set="entryKind:expense">${TV.esc(m.typeExpense)}</button>
+            <button type="button" class="${kind === 'income' ? 'is-on' : ''}" data-set="entryKind:income">${TV.esc(m.typeIncome)}</button>
+            <button type="button" class="${kind === 'transfer' ? 'is-on' : ''}" data-set="entryKind:transfer">${TV.esc(m.typeTransfer)}</button>
+          </div>
+          ${kind === 'transfer' ? `
+            <div class="fld-row">
+              <div class="fld">
+                <span class="fld-lbl">${TV.esc(m.fieldFrom)}</span>
+                <div class="inp-box is-locked">${TV.icon('lock', 13)}<span>${TV.esc(w.name)} (${w.currency})</span></div>
+              </div>
+              <div class="fld">
+                <span class="fld-lbl">${TV.esc(m.fieldTo)}</span>
+                ${peers.length
+                  ? `<div class="seg" style="height:34px;width:100%">${peers.map((p) => `<button type="button" style="flex:1;height:32px" class="${s.toWallet === p.id ? 'is-on' : ''}" data-set="toWallet:${p.id}">${TV.esc(p.name)}</button>`).join('')}</div>`
+                  : `<div class="inp-box is-locked"><span>${TV.esc(x().sameCurOnly)}</span></div>`}
+              </div>
+            </div>` : ''}
+          <div class="fld">
+            <span class="fld-lbl">${TV.esc(m.fieldAmount)}</span>
+            <div class="inp-grp">
+              <span class="amt-pre mono">${TV.esc(TV.curSymbol(w.currency))}</span>
+              <input type="text" inputmode="decimal" class="amt-inp mono" data-bind="amountDraft" value="${TV.esc(s.amountDraft || '186.000')}" aria-label="${TV.esc(m.fieldAmount)}" />
+            </div>
+          </div>
+          <div class="fld">
+            <span class="fld-lbl">${TV.esc(m.fieldDesc)}</span>
+            <input type="text" class="inp-box" data-bind="descDraft" value="${TV.esc(s.descDraft ?? 'Belanja pasar')}" placeholder="${TV.esc(m.fieldDescPh)}" aria-label="${TV.esc(m.fieldDesc)}" />
+          </div>
+          <div class="fld-row">
+            <div class="fld">
+              <span class="fld-lbl">${TV.esc(m.fieldTags)}</span>
+              <div class="inp-box" style="padding:0 6px;gap:4px">
+                ${['dapur', 'pasar', 'rumah'].map((tg) => `<button type="button" class="tag-btn ${curTag === tg ? 'is-on' : ''}" style="margin:0" data-set="draftTag:${tg}">#${tg}</button>`).join('')}
+              </div>
+            </div>
+            <div class="fld">
+              <span class="fld-lbl">${TV.esc(m.fieldWhen)}</span>
+              <div class="inp-box tab-sans">${TV.icon('clock', 13)}<span>${TV.esc(m.whenNow)}</span></div>
+            </div>
+          </div>`;
+      }
+
+      function renderAddDialog(s, w) {
+        const m = TV.m();
+        return `
+          <div class="dlg-ov">
+            <div class="dlg" role="dialog" aria-modal="true">
+              <div class="dlg-hd">
+                <div>
+                  <h3 class="dlg-title">${TV.esc(m.dialogAddTitle(w.name))}</h3>
+                  <div class="dlg-lock">${TV.icon('lock', 13)}<span>${TV.esc(w.name)} (${w.currency}) — ${TV.esc(m.dialogWalletLocked)}</span></div>
+                </div>
+                <button type="button" class="btn btn-icon" data-set="modal:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 14)}</button>
+              </div>
+              <div class="dlg-bd">${renderEntryFields(s, w)}</div>
+              <div class="dlg-ft">
+                <button type="button" class="btn" data-set="modal:null">${TV.esc(m.cancel)}</button>
+                <button type="button" class="btn btn-pri" data-set="modal:null">${TV.icon('check', 14, 2.2)}<span>${TV.esc(m.saveEntry)}</span></button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderWalletWorkspace(s, isTablet) {
+        const m = TV.m();
+        const w = TV.wallet(s.walletId || 'w1');
+        const led = TV.computeLedger(w.id, { range: s.range, type: s.type, tag: s.tag, q: s.q, sort: s.sort });
+        const allCount = TV.entries.filter((e) => e.wallet === w.id).length;
+        const bfRow = led.showBroughtForward ? `
+          <tr class="bf-row">
+            <td class="td-date tab-sans">${TV.esc(m.beforeDate(led.fromDate))}</td>
+            <td colspan="${isTablet ? 2 : 3}" style="font-weight:600">${TV.esc(m.broughtForward)}</td>
+            <td class="r v-rule mono" style="color:var(--muted-fg)">—</td>
+            <td class="r v-rule mono" style="color:var(--muted-fg)">—</td>
+            <td class="r v-rule bal-col mono">${TV.esc(TV.fmt(led.broughtForward, w.currency))}</td>
+          </tr>` : '';
+
+        return `
+          <main class="ws">
+            <header class="ws-head">
+              <div class="ws-hl">
+                ${isTablet ? '' : `<button type="button" class="crumb-btn" data-set="view:home">${TV.esc(m.nav.home)}</button><span style="color:var(--muted-fg)">/</span>`}
+                <span class="ws-title">${TV.esc(w.name)}</span>
+                <span class="badge">${w.currency}</span>
+                ${led.walletBalance < 0 ? `<span class="badge badge-warn">${TV.icon('alert', 12)}<span>${TV.esc(m.belowZero)}</span></span>` : ''}
+                <span class="badge tab-sans">${TV.esc(m.entriesCount(led.rows.length))}</span>
+              </div>
+              <div class="ws-hr">
+                <button type="button" class="btn">${TV.icon('pencil', 13)}<span>${TV.esc(m.editWallet)}</span></button>
+                ${isTablet ? '' : `<button type="button" class="btn">${TV.icon('archive', 13)}<span>${TV.esc(m.archive)}</span></button>`}
+                <button type="button" class="btn btn-pri" data-set="modal:add">${TV.icon('plus', 14, 2.2)}<span>${TV.esc(m.addEntry)}</span></button>
+              </div>
+            </header>
+            <section class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-lbl">${TV.esc(m.currentBalance)}</span>
+                <span class="kpi-val mono ${led.walletBalance < 0 ? 'c-exp' : ''}">${TV.esc(TV.fmt(led.walletBalance, w.currency))}</span>
+                <span class="kpi-sub tab-sans">${TV.esc(m.entriesCount(allCount))}</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-lbl">${TV.esc(m.totalDebit)}</span>
+                <span class="kpi-val mono c-inc">${TV.esc(led.totalDebit ? TV.fmt(led.totalDebit, w.currency, { sign: 'kind', kind: 'income' }) : TV.fmt(0, w.currency))}</span>
+                <span class="kpi-sub">${TV.esc(x().inflowsSub)}</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-lbl">${TV.esc(m.totalCredit)}</span>
+                <span class="kpi-val mono c-exp">${TV.esc(led.totalCredit ? TV.fmt(led.totalCredit, w.currency, { sign: 'kind', kind: 'expense' }) : TV.fmt(0, w.currency))}</span>
+                <span class="kpi-sub">${TV.esc(x().outflowsSub)}</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-lbl">${TV.esc(led.hideRunningBalance ? m.netChange : m.closingBalance)}</span>
+                <span class="kpi-val mono ${led.closingBalance < 0 ? 'c-exp' : ''}">${TV.esc(TV.fmt(led.closingBalance, w.currency, led.hideRunningBalance ? { sign: 'always' } : {}))}</span>
+                <span class="kpi-sub">${TV.esc(led.hideRunningBalance ? x().netFilterSub : (led.showBroughtForward ? x().withBfSub : x().endPeriodSub))}</span>
+              </div>
+            </section>
+            <div class="f-bar">
+              <label class="f-search">${TV.icon('search', 13)}<input type="text" data-bind="q" value="${TV.esc(s.q || '')}" placeholder="${TV.esc(m.searchPh)}" /></label>
+              <div class="seg">
+                <button type="button" class="${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(x().rMonth)}</button>
+                <button type="button" class="${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(x().r2d)}</button>
+                ${isTablet ? '' : `<button type="button" class="${s.range === 'last7' ? 'is-on' : ''}" data-set="range:last7">${TV.esc(x().r7d)}</button>`}
+              </div>
+              <div class="seg">
+                <button type="button" class="${s.type === 'all' ? 'is-on' : ''}" data-set="type:all">${TV.esc(m.typeAll)}</button>
+                <button type="button" class="${s.type === 'income' ? 'is-on' : ''}" data-set="type:income">${TV.esc(m.colDebit)}</button>
+                <button type="button" class="${s.type === 'expense' ? 'is-on' : ''}" data-set="type:expense">${TV.esc(m.colCredit)}</button>
+                <button type="button" class="${s.type === 'transfer' ? 'is-on' : ''}" data-set="type:transfer">${TV.esc(m.typeTransfer)}</button>
+              </div>
+              ${isTablet ? '' : `<div class="seg">
+                <button type="button" class="${!s.tag ? 'is-on' : ''}" data-set="tag:null">${TV.esc(m.tagAll)}</button>
+                <button type="button" class="${s.tag === 'dapur' ? 'is-on' : ''}" data-set="tag:dapur">#dapur</button>
+                <button type="button" class="${s.tag === 'rumah' ? 'is-on' : ''}" data-set="tag:rumah">#rumah</button>
+              </div>`}
+              <div style="flex:1"></div>
+              <button type="button" class="btn" style="height:26px;padding:0 8px;font-size:12.5px" data-set="sort:${s.sort === 'asc' ? 'desc' : 'asc'}">${TV.icon('arrowUpDown', 12)}<span>${TV.esc(s.sort === 'asc' ? m.sortOldest : m.sortNewest)}</span></button>
+              <button type="button" class="btn" style="height:26px;padding:0 8px;font-size:12.5px" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+            </div>
+            ${led.hideRunningBalance ? `<div class="subset-banner"><span>${TV.esc(m.subsetBalanceNote)}</span><button type="button" class="btn" style="height:24px;font-size:12px" data-reset-filters="1">${TV.esc(m.clearFilters)}</button></div>` : ''}
+            <div class="tbl-wrap">
+              <table class="acct">
+                <thead>
+                  <tr>
+                    <th>${TV.esc(m.colDate)}</th>
+                    <th>${TV.esc(m.colDesc)}</th>
+                    ${isTablet ? '' : `<th>${TV.esc(m.colTags)}</th>`}
+                    <th>${TV.esc(m.colTransfer)}</th>
+                    <th class="r v-rule">${TV.esc(m.colDebit)}</th>
+                    <th class="r v-rule">${TV.esc(m.colCredit)}</th>
+                    <th class="r v-rule">${TV.esc(m.colBalance)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${s.sort === 'asc' ? bfRow : ''}
+                  ${led.rows.map((e) => `<tr>
+                    <td class="td-date tab-sans">${TV.esc(TV.shortDate(e.at))}</td>
+                    <td class="td-desc">${TV.esc(e.desc)}</td>
+                    ${isTablet ? '' : `<td>${e.tags.map((tg) => `<button type="button" class="tag-btn ${s.tag === tg ? 'is-on' : ''}" data-set="tag:${s.tag === tg ? 'null' : tg}">#${TV.esc(tg)}</button>`).join('')}</td>`}
+                    <td>${e.transferId ? `<span class="xfer-pill">${TV.icon('transfer', 12)}<span>${TV.esc(TV.transferLabel(e))}</span></span>` : ''}</td>
+                    <td class="r v-rule mono ${e.debit ? 'c-inc' : ''}" style="${e.debit ? '' : 'color:var(--muted-fg)'}">${e.debit ? TV.esc(TV.fmt(e.debit, w.currency, { sign: 'kind', kind: 'income' })) : '—'}</td>
+                    <td class="r v-rule mono ${e.credit ? 'c-exp' : ''}" style="${e.credit ? '' : 'color:var(--muted-fg)'}">${e.credit ? TV.esc(TV.fmt(e.credit, w.currency, { sign: 'kind', kind: 'expense' })) : '—'}</td>
+                    <td class="r v-rule bal-col mono ${!led.hideRunningBalance && e.balance < 0 ? 'c-exp' : ''}" style="${led.hideRunningBalance ? 'color:var(--muted-fg)' : ''}">${led.hideRunningBalance ? '—' : TV.esc(TV.fmt(e.balance, w.currency))}</td>
+                  </tr>`).join('')}
+                  ${s.sort !== 'asc' ? bfRow : ''}
+                  <tr class="tot-row">
+                    <td colspan="${isTablet ? 3 : 4}" style="font-size:14px">${TV.esc(x().periodTotals)} (${TV.esc(m.entriesCount(led.rows.length))})</td>
+                    <td class="r v-rule mono c-inc">${TV.esc(led.totalDebit ? TV.fmt(led.totalDebit, w.currency, { sign: 'kind', kind: 'income' }) : TV.fmt(0, w.currency))}</td>
+                    <td class="r v-rule mono c-exp">${TV.esc(led.totalCredit ? TV.fmt(led.totalCredit, w.currency, { sign: 'kind', kind: 'expense' }) : TV.fmt(0, w.currency))}</td>
+                    <td class="r v-rule bal-col mono ${led.closingBalance < 0 ? 'c-exp' : ''}">${TV.esc(TV.fmt(led.closingBalance, w.currency, led.hideRunningBalance ? { sign: 'always' } : {}))}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </main>`;
+      }
+
+      function renderHomeWorkspace() {
+        const m = TV.m();
+        const totals = TV.totalsByCurrency();
+        const recent = TV.recentAllWallets(6);
+        return `
+          <main class="ws">
+            <header class="ws-head">
+              <div class="ws-hl"><span class="ws-title">${TV.esc(m.nav.home)}</span><span class="badge tab-sans">${TV.esc(TV.dayOnly(TV.today))}</span></div>
+              <div class="ws-hr">
+                <span class="badge" style="color:var(--income)">${TV.icon('cloudCheck', 13)}<span>${TV.esc(m.synced)}</span></span>
+                <button type="button" class="btn" data-set="view:wallet:w1">${TV.icon('plus', 13, 2)}<span>${TV.esc(m.newWallet)}</span></button>
+              </div>
+            </header>
+            <section class="cur-strip">
+              ${totals.map((t) => `<div class="cur-cell">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><span class="badge">${t.currency}</span><span style="font-size:12.5px;color:var(--muted-fg);font-weight:500">${TV.esc(m.totalsTitle)}</span></div>
+                  <div class="cur-val mono">${TV.esc(TV.fmt(t.amount, t.currency))}</div>
+                </div>
+                <span style="font-size:13px;color:var(--muted-fg)">${TV.esc(t.currency === 'IDR' ? x().idrSub : x().usdSub)}</span>
+              </div>`).join('')}
+            </section>
+            <section class="w-grid">
+              ${TV.activeWallets().map((w) => {
+                const bal = TV.walletBalance(w.id);
+                const cnt = TV.entries.filter((e) => e.wallet === w.id).length;
+                return `<div class="w-cell">
+                  <div class="w-top">
+                    <div style="display:flex;align-items:center;gap:6px;min-width:0"><button type="button" class="w-link" data-set="view:wallet:${w.id}">${TV.esc(w.name)}</button><span class="badge">${w.currency}</span></div>
+                    <button type="button" class="btn btn-icon" data-quick-add="${w.id}" title="${TV.esc(m.quickAddTip)}">${TV.icon('plus', 14, 2.1)}</button>
+                  </div>
+                  <div class="w-bal mono ${bal < 0 ? 'c-exp' : ''}">${TV.esc(TV.fmt(bal, w.currency))}</div>
+                  <div class="w-bot">
+                    <span style="font-size:12.5px;color:var(--muted-fg)" class="tab-sans">${TV.esc(m.entriesCount(cnt))}</span>
+                    ${bal < 0 ? `<span class="badge badge-warn">${TV.icon('alert', 12)}<span>${TV.esc(m.belowZero)}</span></span>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </section>
+            <div class="sec-bar">
+              <span>${TV.esc(m.recentEntries)}</span>
+              <button type="button" class="crumb-btn" style="font-weight:600;color:var(--fg)" data-set="view:wallet:w1">${TV.esc(m.viewHistory)}</button>
+            </div>
+            <div class="tbl-wrap">
+              <table class="acct">
+                <thead>
+                  <tr><th>${TV.esc(m.colDate)}</th><th>${TV.esc(m.colWallet)}</th><th>${TV.esc(m.colDesc)}</th><th class="r v-rule">${TV.esc(m.colDebit)}</th><th class="r v-rule">${TV.esc(m.colCredit)}</th></tr>
+                </thead>
+                <tbody>
+                  ${recent.map((e) => {
+                    const w = TV.wallet(e.wallet);
+                    const isInc = e.kind === 'income';
+                    return `<tr>
+                      <td class="td-date tab-sans">${TV.esc(TV.shortDate(e.at))}</td>
+                      <td><button type="button" class="tag-btn" data-set="view:wallet:${w.id}">${TV.esc(w.name)} (${w.currency})</button></td>
+                      <td class="td-desc">${TV.esc(e.desc)}</td>
+                      <td class="r v-rule mono ${isInc ? 'c-inc' : ''}" style="${isInc ? '' : 'color:var(--muted-fg)'}">${isInc ? TV.esc(TV.fmt(e.amount, w.currency, { sign: 'kind', kind: 'income' })) : '—'}</td>
+                      <td class="r v-rule mono ${!isInc ? 'c-exp' : ''}" style="${!isInc ? '' : 'color:var(--muted-fg)'}">${!isInc ? TV.esc(TV.fmt(e.amount, w.currency, { sign: 'kind', kind: 'expense' })) : '—'}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </main>`;
+      }
+
+      function renderDesktop(s) {
+        normalizeState(s);
+        const w = TV.wallet(s.walletId || 'w1');
+        return `<div class="db ${s.theme}"><div class="app-shell">${renderSidebar(s, false)}${s.view === 'home' ? renderHomeWorkspace(s) : renderWalletWorkspace(s, false)}</div>${s.modal === 'add' ? renderAddDialog(s, w) : ''}</div>`;
+      }
+
+      function renderTablet(s) {
+        normalizeState(s);
+        const w = TV.wallet(s.walletId || 'w1');
+        return `<div class="db ${s.theme}"><div class="app-shell">${renderSidebar(s, true)}${s.view === 'home' ? renderHomeWorkspace(s) : renderWalletWorkspace(s, true)}</div>${s.modal === 'add' ? renderAddDialog(s, w) : ''}</div>`;
+      }
+
+      function renderPhone(s) {
+        normalizeState(s);
+        const m = TV.m();
+        const w = TV.wallet(s.walletId || 'w1');
+        const led = TV.computeLedger(w.id, { range: s.range, type: s.type, tag: s.tag, q: s.q, sort: s.sort });
+        const drawerHtml = s.drawer ? `
+          <div class="drw-ov">
+            <div class="drw" role="dialog" aria-modal="true">
+              <div class="drw-grab"></div>
+              <div class="drw-hd">
+                <div class="seg">
+                  <button type="button" class="${s.drawer === 'add' ? 'is-on' : ''}" data-set="drawer:add">${TV.esc(m.addEntry)}</button>
+                  <button type="button" class="${s.drawer === 'filter' ? 'is-on' : ''}" data-set="drawer:filter">${TV.esc(x().filtersBtn)}</button>
+                  <button type="button" data-set="drawer:null">${TV.esc(x().ledgerBtn)}</button>
+                </div>
+                <button type="button" class="btn btn-icon" data-set="drawer:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 14)}</button>
+              </div>
+              ${s.drawer === 'add' ? `
+                <div class="drw-bd"><div style="font-size:14px;font-weight:600">${TV.esc(m.dialogAddTitle(w.name))}</div>${renderEntryFields(s, w)}</div>
+                <div class="drw-ft">
+                  <button type="button" class="btn btn-touch" data-set="drawer:null">${TV.esc(m.cancel)}</button>
+                  <button type="button" class="btn btn-pri btn-touch" data-set="drawer:null">${TV.esc(m.saveEntry)}</button>
+                </div>` : `
+                <div class="drw-bd">
+                  <div style="font-size:15px;font-weight:700">${TV.esc(m.filtersTitle)}</div>
+                  <div class="fld">
+                    <span class="fld-lbl">${TV.esc(m.colDate)}</span>
+                    <div class="seg" style="width:100%">
+                      <button type="button" style="flex:1;height:32px" class="${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(x().rMonth)}</button>
+                      <button type="button" style="flex:1;height:32px" class="${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(x().r2d)}</button>
+                      <button type="button" style="flex:1;height:32px" class="${s.range === 'last7' ? 'is-on' : ''}" data-set="range:last7">${TV.esc(x().r7d)}</button>
+                    </div>
+                  </div>
+                  <div class="fld">
+                    <span class="fld-lbl">${TV.esc(m.typeAll)}</span>
+                    <div class="seg" style="width:100%">
+                      <button type="button" style="flex:1;height:32px" class="${s.type === 'all' ? 'is-on' : ''}" data-set="type:all">${TV.esc(m.typeAll)}</button>
+                      <button type="button" style="flex:1;height:32px" class="${s.type === 'income' ? 'is-on' : ''}" data-set="type:income">${TV.esc(m.colDebit)}</button>
+                      <button type="button" style="flex:1;height:32px" class="${s.type === 'expense' ? 'is-on' : ''}" data-set="type:expense">${TV.esc(m.colCredit)}</button>
+                    </div>
+                  </div>
+                  <div class="fld">
+                    <span class="fld-lbl">${TV.esc(m.colTags)}</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px">
+                      <button type="button" class="m-wpill ${!s.tag ? 'is-on' : ''}" data-set="tag:null">${TV.esc(m.tagAll)}</button>
+                      ${['dapur', 'rumah', 'transport', 'pasar'].map((tg) => `<button type="button" class="m-wpill ${s.tag === tg ? 'is-on' : ''}" data-set="tag:${tg}">#${tg}</button>`).join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="drw-ft">
+                  <button type="button" class="btn btn-touch" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+                  <button type="button" class="btn btn-pri btn-touch" data-set="drawer:null">${TV.esc(m.applyFilters(led.rows.length))}</button>
+                </div>`}
+            </div>
+          </div>` : '';
+
+        const homeBody = `
+          <header class="m-head">
+            <span style="font-size:16px;font-weight:700">${TV.esc(m.nav.home)}</span>
+            <span class="badge" style="color:var(--income)">${TV.icon('cloudCheck', 12)}<span>${TV.esc(m.syncedShort)}</span></span>
+          </header>
+          <section class="m-kpis" style="grid-template-columns:1fr 1fr">
+            ${TV.totalsByCurrency().map((t) => `<div class="m-kpi"><span class="m-kpi-l">${t.currency}</span><span class="m-kpi-v mono">${TV.esc(TV.fmt(t.amount, t.currency))}</span></div>`).join('')}
+          </section>
+          <div class="m-list">
+            ${TV.activeWallets().map((pw) => {
+              const bal = TV.walletBalance(pw.id);
+              return `<div class="m-row" style="align-items:center">
+                <div class="m-row-l">
+                  <button type="button" class="w-link" data-set="view:wallet:${pw.id}">${TV.esc(pw.name)} (${pw.currency})</button>
+                  ${bal < 0 ? `<span class="badge badge-warn" style="width:fit-content">${TV.esc(m.belowZero)}</span>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="m-amt mono ${bal < 0 ? 'c-exp' : ''}">${TV.esc(TV.fmt(bal, pw.currency))}</span>
+                  <button type="button" class="btn btn-icon" data-set="view:wallet:${pw.id}">${TV.icon('chevRight', 14)}</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+
+        const walletBody = `
+          <header class="m-head">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:16px;font-weight:700">${TV.esc(w.name)}</span><span class="badge">${w.currency}</span></div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="btn" style="height:34px" data-set="drawer:filter">${TV.icon('filter', 13)}<span>${TV.esc(x().filtersBtn)}</span></button>
+              <button type="button" class="btn btn-pri" style="height:34px" data-set="drawer:add">${TV.icon('plus', 14, 2.2)}<span>${TV.esc(m.addEntry)}</span></button>
+            </div>
+          </header>
+          <div class="m-wstrip">
+            ${TV.activeWallets().map((pw) => `<button type="button" class="m-wpill ${pw.id === w.id ? 'is-on' : ''}" data-set="walletId:${pw.id}">${TV.esc(pw.name)}</button>`).join('')}
+          </div>
+          <section class="m-kpis">
+            <div class="m-kpi"><span class="m-kpi-l">${TV.esc(m.colDebit)}</span><span class="m-kpi-v mono c-inc">${TV.esc(led.totalDebit ? TV.fmt(led.totalDebit, w.currency, { sign: 'kind', kind: 'income' }) : TV.fmt(0, w.currency))}</span></div>
+            <div class="m-kpi"><span class="m-kpi-l">${TV.esc(m.colCredit)}</span><span class="m-kpi-v mono c-exp">${TV.esc(led.totalCredit ? TV.fmt(led.totalCredit, w.currency, { sign: 'kind', kind: 'expense' }) : TV.fmt(0, w.currency))}</span></div>
+            <div class="m-kpi"><span class="m-kpi-l">${TV.esc(m.colBalance)}</span><span class="m-kpi-v mono ${led.closingBalance < 0 ? 'c-exp' : ''}">${TV.esc(TV.fmt(led.closingBalance, w.currency))}</span></div>
+          </section>
+          <div class="m-fbar">
+            <button type="button" class="m-wpill ${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(x().rMonth)}</button>
+            <button type="button" class="m-wpill ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(x().r2d)}</button>
+            <button type="button" class="m-wpill ${s.tag === 'dapur' ? 'is-on' : ''}" data-set="tag:${s.tag === 'dapur' ? 'null' : 'dapur'}">#dapur</button>
+            ${led.hideRunningBalance ? `<button type="button" class="m-wpill" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>` : ''}
+          </div>
+          <div class="m-list">
+            ${led.rows.map((e) => `<div class="m-row">
+              <div class="m-row-l">
+                <div class="m-desc">${TV.esc(e.desc)}</div>
+                <div class="m-meta"><span class="tab-sans">${TV.esc(TV.shortDate(e.at))}</span>${e.transferId ? `<span class="badge">${TV.esc(TV.transferLabel(e))}</span>` : ''}${e.tags.map((tg) => `<span class="badge">#${TV.esc(tg)}</span>`).join('')}</div>
+              </div>
+              <div class="m-row-r">
+                <span class="m-amt mono ${e.kind === 'income' ? 'c-inc' : 'c-exp'}">${TV.esc(TV.fmt(e.amount, w.currency, { sign: 'kind', kind: e.kind }))}</span>
+                <span class="m-bal">${led.hideRunningBalance ? '—' : TV.esc(TV.fmt(e.balance, w.currency))}</span>
+              </div>
+            </div>`).join('')}
+            ${led.showBroughtForward ? `<div class="m-row" style="background:var(--surface)">
+              <div class="m-row-l"><div class="m-desc" style="font-weight:600">${TV.esc(m.broughtForward)}</div><div class="m-meta tab-sans">${TV.esc(m.beforeDate(led.fromDate))}</div></div>
+              <div class="m-row-r"><span class="m-amt mono">${TV.esc(TV.fmt(led.broughtForward, w.currency))}</span></div>
+            </div>` : ''}
+          </div>`;
+
+        return `
+          <div class="db ${s.theme}">
+            <div class="m-shell">
+              ${s.view === 'home' ? homeBody : walletBody}
+              <nav class="m-nav">
+                ${[
+                  { ic: 'home', l: m.nav.home, on: s.view === 'home', set: 'view:home' },
+                  { ic: 'wallets', l: m.nav.wallets, on: s.view !== 'home', set: 'view:wallet' },
+                  { ic: 'history', l: m.nav.history, on: false, set: 'view:wallet' },
+                  { ic: 'summary', l: m.nav.summary, on: false, set: 'view:home' },
+                  { ic: 'settings', l: m.nav.settings, on: false, set: 'view:wallet' },
+                ].map((t) => `<button type="button" class="m-tab ${t.on ? 'is-on' : ''}" data-set="${t.set}">${TV.icon(t.ic, 17)}<span>${TV.esc(t.l)}</span></button>`).join('')}
+              </nav>
+              ${drawerHtml}
+            </div>
+          </div>`;
+      }
+
+      const base = { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', sidebarCollapsed: false, modal: null, entryKind: 'expense', amountDraft: '186.000', descDraft: 'Belanja pasar', draftTag: 'dapur', drawer: null };
+
+      TV.mount(document.getElementById('m-light-ledger'), { shell: 'browser', themeClass: '', isDark: false, width: 1280, height: 720, state: Object.assign({}, base, { theme: 't-light', range: 'dec11_12' }), render: renderDesktop });
+      TV.mount(document.getElementById('m-light-home'), { shell: 'browser', themeClass: '', isDark: false, width: 1280, height: 560, state: Object.assign({}, base, { theme: 't-light', view: 'home' }), render: renderDesktop });
+      TV.mount(document.getElementById('m-light-tablet'), { shell: 'tablet', themeClass: '', width: 900, height: 580, state: Object.assign({}, base, { theme: 't-light', range: 'dec11_12', modal: 'add', entryKind: 'expense' }), render: renderTablet });
+      TV.mount(document.getElementById('m-light-phone'), { shell: 'phone', themeClass: 'db t-light', state: Object.assign({}, base, { theme: 't-light', range: 'dec11_12', drawer: null }), render: renderPhone });
+
+      TV.mount(document.getElementById('m-dark-ledger'), { shell: 'browser', themeClass: '', isDark: true, width: 1280, height: 720, state: Object.assign({}, base, { theme: 't-dark', range: 'thisMonth' }), render: renderDesktop });
+      TV.mount(document.getElementById('m-dark-home'), { shell: 'browser', themeClass: '', isDark: true, width: 1280, height: 560, state: Object.assign({}, base, { theme: 't-dark', view: 'home' }), render: renderDesktop });
+      TV.mount(document.getElementById('m-dark-tablet'), { shell: 'tablet', themeClass: '', width: 900, height: 580, state: Object.assign({}, base, { theme: 't-dark', range: 'thisMonth', modal: 'add', entryKind: 'transfer', amountDraft: '186.000', descDraft: 'Dana perbaikan atap', draftTag: 'rumah' }), render: renderTablet });
+      TV.mount(document.getElementById('m-dark-phone'), { shell: 'phone', themeClass: 'db t-dark', state: Object.assign({}, base, { theme: 't-dark', range: 'thisMonth', drawer: 'filter' }), render: renderPhone });
+
+      function syncBoardCopy() {
+        const t = x();
+        const map = {
+          'b-sub': t.bSub, 'b-spec1': t.bSpec1, 'b-spec2': t.bSpec2, 'b-jump-l': t.jumpL, 'b-jump-d': t.jumpD,
+          'lh-title': t.lhTitle, 'lh-desc': t.lhDesc, 'lh-note': t.lhNote, 'ls1-t': t.ls1T, 'ls1-d': t.ls1D, 'ls2-t': t.ls2T, 'ls2-d': t.ls2D, 'ls3-t': t.ls3T, 'ls3-d': t.ls3D,
+          'dh-title': t.dhTitle, 'dh-desc': t.dhDesc, 'dh-note': t.dhNote, 'ds1-t': t.ds1T, 'ds1-d': t.ds1D, 'ds2-t': t.ds2T, 'ds2-d': t.ds2D, 'ds3-t': t.ds3T, 'ds3-d': t.ds3D,
+        };
+        Object.keys(map).forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = map[id]; });
+        document.getElementById('lang-en').classList.toggle('is-on', TV.lang === 'en');
+        document.getElementById('lang-id').classList.toggle('is-on', TV.lang === 'id');
+      }
+
+      document.querySelectorAll('[data-lang]').forEach((btn) => btn.addEventListener('click', () => TV.setLang(btn.dataset.lang)));
+      document.addEventListener('tv:lang', syncBoardCopy);
+      syncBoardCopy();
+    })();
+  </script>
+</body>
+</html>

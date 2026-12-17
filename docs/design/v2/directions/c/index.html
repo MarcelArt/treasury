@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treasury v2 — Direction C: Contrast Folio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style id="tv-frame-css"></style>
+  <style>
+    /* ==========================================================================
+       Direction C ("Contrast Folio") — Pre-Audited OKLCH Token Table
+       --------------------------------------------------------------------------
+       Role             | Light (.dc.t-light)       | Dark (.dc.t-dark)
+       -----------------+---------------------------+----------------------------
+       --shell-bg       | oklch(0.205 0.008 70)     | oklch(0.145 0.006 70)
+       --shell-fg       | oklch(0.94 0.008 85)      | oklch(0.94 0.008 85)
+       --shell-muted    | oklch(0.75 0.012 80)      | oklch(0.73 0.012 80)
+       --shell-active   | oklch(0.285 0.009 70)     | oklch(0.235 0.008 70)
+       --bg             | oklch(0.986 0.003 85)     | oklch(0.210 0.007 70)
+       --card           | oklch(0.986 0.003 85)     | oklch(0.235 0.007 70)
+       --muted          | oklch(0.942 0.006 85)     | oklch(0.265 0.007 70)
+       --zebra          | oklch(0.968 0.004 85)     | oklch(0.225 0.007 70)
+       --fg             | oklch(0.19 0.008 70)      | oklch(0.94 0.008 85)
+       --muted-fg       | oklch(0.41 0.010 70)      | oklch(0.74 0.012 80)
+       --primary        | oklch(0.80 0.14 86)       | oklch(0.79 0.14 86)
+       --primary-fg     | oklch(0.19 0.02 70)       | oklch(0.19 0.02 70)
+       --income         | oklch(0.41 0.095 150)     | oklch(0.79 0.09 152)
+       --expense        | oklch(0.44 0.14 32)       | oklch(0.77 0.11 36)
+       --border         | oklch(0.86 0.008 85)      | oklch(0.320 0.007 70)
+       ========================================================================== */
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Geist", system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+    body { background: oklch(0.952 0.006 85); color: oklch(0.19 0.008 70); }
+    button, input, select { font-family: inherit; font-variant-numeric: tabular-nums; }
+    .tv-b-url { font-size: 14px; }
+
+    .dc.t-light {
+      --shell-bg: oklch(0.205 0.008 70);
+      --shell-fg: oklch(0.94 0.008 85);
+      --shell-muted: oklch(0.75 0.012 80);
+      --shell-active: oklch(0.285 0.009 70);
+      --shell-line: oklch(0.295 0.008 70);
+      --shell-warn: oklch(0.81 0.11 40);
+      --bg: oklch(0.986 0.003 85);
+      --card: oklch(0.986 0.003 85);
+      --muted: oklch(0.942 0.006 85);
+      --zebra: oklch(0.968 0.004 85);
+      --bf-bg: oklch(0.948 0.016 86);
+      --fg: oklch(0.19 0.008 70);
+      --muted-fg: oklch(0.41 0.010 70);
+      --primary: oklch(0.80 0.14 86);
+      --primary-fg: oklch(0.19 0.02 70);
+      --income: oklch(0.41 0.095 150);
+      --expense: oklch(0.44 0.14 32);
+      --border: oklch(0.86 0.008 85);
+      --home-ind: rgba(0,0,0,.32);
+    }
+
+    .dc.t-dark {
+      --shell-bg: oklch(0.145 0.006 70);
+      --shell-fg: oklch(0.94 0.008 85);
+      --shell-muted: oklch(0.73 0.012 80);
+      --shell-active: oklch(0.235 0.008 70);
+      --shell-line: oklch(0.245 0.007 70);
+      --shell-warn: oklch(0.79 0.11 38);
+      --bg: oklch(0.210 0.007 70);
+      --card: oklch(0.235 0.007 70);
+      --muted: oklch(0.265 0.007 70);
+      --zebra: oklch(0.225 0.007 70);
+      --bf-bg: oklch(0.255 0.020 84);
+      --fg: oklch(0.94 0.008 85);
+      --muted-fg: oklch(0.74 0.012 80);
+      --primary: oklch(0.79 0.14 86);
+      --primary-fg: oklch(0.19 0.02 70);
+      --income: oklch(0.79 0.09 152);
+      --expense: oklch(0.77 0.11 36);
+      --border: oklch(0.320 0.007 70);
+      --home-ind: rgba(255,255,255,.48);
+    }
+
+    /* ---------- Asymmetric Contrast-Folio Showcase Poster ---------- */
+    .folio-wrap { max-width: 1384px; margin: 0 auto; padding: 0 24px; }
+    .folio-mast { background: oklch(0.18 0.008 70); color: oklch(0.95 0.008 85); border-bottom: 3px solid oklch(0.80 0.14 86); padding: 28px 0 26px; }
+    .folio-mast-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: end; }
+    .folio-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: oklch(0.84 0.12 86); border-left: 3px solid oklch(0.80 0.14 86); padding-left: 10px; margin-bottom: 10px; }
+    .folio-mast h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; color: oklch(0.96 0.006 85); }
+    .folio-lead { font-size: 15px; line-height: 1.55; color: oklch(0.80 0.010 82); margin: 0; max-width: 680px; }
+    .folio-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+    .folio-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .f-seg { display: inline-flex; background: oklch(0.24 0.008 70); padding: 3px; border-radius: 8px; border: 1px solid oklch(0.31 0.008 70); }
+    .f-seg button { border: 0; background: transparent; color: oklch(0.88 0.008 85); font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    .f-seg button.is-on { background: oklch(0.80 0.14 86); color: oklch(0.19 0.02 70); }
+    .f-jump { text-decoration: none; font-size: 13px; font-weight: 500; color: oklch(0.90 0.008 85); background: oklch(0.24 0.008 70); border: 1px solid oklch(0.32 0.008 70); padding: 7px 12px; border-radius: 8px; }
+    .f-jump:hover { background: oklch(0.28 0.009 70); }
+    .folio-specs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .f-spec { font-size: 12px; font-weight: 500; color: oklch(0.84 0.010 82); background: oklch(0.23 0.008 70); border: 1px solid oklch(0.30 0.008 70); padding: 4px 10px; border-radius: 6px; }
+
+    .folio-band { padding: 40px 0 52px; }
+    .band-day { background: oklch(0.952 0.006 85); color: oklch(0.19 0.008 70); }
+    .band-night { background: oklch(0.125 0.006 70); color: oklch(0.94 0.008 85); border-top: 1px solid oklch(0.25 0.007 70); }
+    .band-head { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: end; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid oklch(0.85 0.008 85); }
+    .band-night .band-head { grid-template-columns: 1.15fr 1fr; border-bottom-color: oklch(0.25 0.007 70); }
+    .band-head h2 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 23px; font-weight: 700; letter-spacing: -0.015em; margin: 4px 0 0; }
+    .band-tag { font-size: 13px; font-weight: 600; color: oklch(0.39 0.012 70); }
+    .band-night .band-tag { color: oklch(0.82 0.12 86); }
+    .band-note { font-size: 14px; line-height: 1.5; margin: 0; color: oklch(0.36 0.010 70); }
+    .band-night .band-note { color: oklch(0.77 0.012 80); }
+
+    .stage-block { margin-bottom: 34px; }
+    .stage-block:last-child { margin-bottom: 0; }
+    .stage-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; max-width: 1280px; }
+    .stage-title { font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 700; }
+    .stage-hint { font-size: 14px; color: oklch(0.38 0.010 70); }
+    .band-night .stage-hint { color: oklch(0.76 0.012 80); }
+    .stage-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .stage-pair { display: flex; align-items: flex-start; gap: 24px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+
+    /* ---------- Direction C App Shell: Charcoal Rail + Inset Warm-Paper Sheet ---------- */
+    .dc-app { width: 100%; height: 100%; background: var(--shell-bg); color: var(--fg); display: flex; padding: 8px; gap: 8px; position: relative; overflow: hidden; }
+    .dc-side { width: 214px; flex: none; color: var(--shell-fg); display: flex; flex-direction: column; padding: 4px 4px 6px; user-select: none; }
+    .dc-side.is-col { width: 52px; align-items: center; }
+    .dc-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 10px; border-bottom: 1px solid var(--shell-line); margin-bottom: 8px; width: 100%; }
+    .dc-side.is-col .dc-brand { justify-content: center; padding: 6px 0 10px; }
+    .dc-brand-l { display: flex; align-items: center; gap: 8px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 700; color: var(--shell-fg); }
+    .dc-logo-box { width: 26px; height: 26px; border-radius: 6px; background: var(--primary); color: var(--primary-fg); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .dc-sync-pill { font-size: 12px; font-weight: 500; color: var(--shell-muted); display: inline-flex; align-items: center; gap: 4px; }
+
+    .dc-nav-grp { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+    .dc-grp-lbl { font-size: 12px; font-weight: 600; color: var(--shell-muted); padding: 10px 8px 4px; }
+    .dc-nav-btn { border: 0; background: transparent; color: var(--shell-muted); height: 32px; padding: 0 10px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; width: 100%; }
+    .dc-nav-btn:hover { background: var(--shell-active); color: var(--shell-fg); }
+    .dc-nav-btn.is-on { background: var(--shell-active); color: var(--shell-fg); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+    .dc-nav-l { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-w-name { font-family: "Plus Jakarta Sans", sans-serif; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-w-bal { font-size: 12px; color: var(--shell-muted); flex: none; }
+    .dc-nav-btn.is-on .dc-w-bal { color: var(--shell-fg); }
+    .dc-w-bal.is-neg { color: var(--shell-warn); font-weight: 600; }
+    .dc-side.is-col .dc-nav-btn { justify-content: center; padding: 0; width: 40px; height: 34px; margin: 0 auto; }
+    .dc-side-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--shell-line); display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .dc-mono { font-family: "Plus Jakarta Sans", sans-serif; font-size: 12px; font-weight: 700; }
+
+    /* Tablet 56px Charcoal Icon-Rail */
+    .dc-rail { width: 48px; flex: none; color: var(--shell-fg); display: flex; flex-direction: column; align-items: center; padding: 4px 0; gap: 4px; }
+    .dc-rail-sep { width: 28px; height: 1px; background: var(--shell-line); margin: 4px 0; }
+    .dc-rail-btn { width: 38px; height: 34px; border-radius: 6px; border: 0; background: transparent; color: var(--shell-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; font-weight: 700; }
+    .dc-rail-btn:hover { background: var(--shell-active); color: var(--shell-fg); }
+    .dc-rail-btn.is-on { background: var(--shell-active); color: var(--shell-fg); box-shadow: inset 3px 0 0 var(--primary); }
+
+    /* Inset Warm-Paper Accounting Sheet */
+    .dc-sheet { flex: 1; min-width: 0; background: var(--bg); color: var(--fg); border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .dc.t-light .dc-sheet { border-color: rgba(0,0,0,0.08); }
+
+    /* Compact Split Masthead */
+    .dc-mast { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+    .dc-mast-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dc-mast-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .dc-icon-btn { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+    .dc-icon-btn:hover { background: var(--muted); }
+    .dc-w-title { font-family: "Plus Jakarta Sans", sans-serif; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin: 0; white-space: nowrap; }
+    .dc-cur-badge { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); }
+    .dc-bal-inline { display: flex; align-items: baseline; gap: 6px; padding-left: 8px; border-left: 1px solid var(--border); white-space: nowrap; }
+    .dc-bal-lbl { font-size: 12px; color: var(--muted-fg); white-space: nowrap; }
+    .dc-bal-val { font-size: 17px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+    .dc-bal-val.is-neg { color: var(--expense); }
+    .dc-warn-pill { font-size: 12px; font-weight: 600; color: var(--expense); background: var(--muted); border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+    .dc-mpills { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 7px; background: var(--zebra); overflow: hidden; flex: none; }
+    .dc-mpill { padding: 4px 10px; display: inline-flex; align-items: baseline; gap: 5px; font-size: 12px; border-right: 1px solid var(--border); white-space: nowrap; }
+    .dc-mpill:last-child { border-right: 0; }
+    .dc-mpill span { color: var(--muted-fg); }
+    .dc-mpill strong { font-size: 13px; font-weight: 600; }
+
+    /* Flat Compact Controls (h-8 = 32px) */
+    .dc-btn { height: 32px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+    .dc-btn:hover { background: var(--muted); }
+    .dc-btn-pri { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .dc-btn-pri:hover { filter: brightness(0.96); background: var(--primary); }
+
+    /* Compact Filter Bar */
+    .dc-fbar { padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--card); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; }
+    .dc-search { position: relative; display: inline-flex; align-items: center; width: 196px; }
+    .dc-search svg { position: absolute; left: 9px; color: var(--muted-fg); pointer-events: none; }
+    .dc-inp { height: 32px; width: 100%; padding: 0 10px 0 29px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 14px; outline: none; }
+    .dc-inp::placeholder { color: var(--muted-fg); opacity: 1; }
+    .dc-inp:focus { border-color: var(--fg); }
+    .dc-pills { display: inline-flex; background: var(--muted); padding: 2px; border-radius: 7px; border: 1px solid var(--border); gap: 2px; }
+    .dc-pill { height: 26px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: var(--muted-fg); font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .dc-pill:hover { color: var(--fg); }
+    .dc-pill.is-on { background: var(--card); color: var(--fg); font-weight: 600; box-shadow: 0 1px 1px rgba(0,0,0,0.06); }
+    .dc-fbar-r { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+
+    .dc-subnote { padding: 6px 16px; background: var(--bf-bg); border-bottom: 1px solid var(--border); font-size: 14px; color: var(--fg); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+
+    /* Tufte Horizontal-Only Accounting Table (NO vertical gridlines) */
+    .dc-tbl-wrap { flex: 1; overflow-y: auto; min-height: 0; }
+    .dc-tbl { width: 100%; border-collapse: collapse; border-spacing: 0; }
+    .dc-tbl th { position: sticky; top: 0; z-index: 2; background: var(--card); color: var(--muted-fg); font-size: 12px; font-weight: 600; text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .dc-tbl th:first-child, .dc-tbl td:first-child { padding-left: 16px; }
+    .dc-tbl th:last-child, .dc-tbl td:last-child { padding-right: 16px; }
+    .dc-tbl th.num, .dc-tbl td.num { text-align: right; }
+    .dc-tbl tbody tr { border-bottom: 1px solid var(--border); }
+    .dc-tbl tbody tr:nth-child(even) { background: var(--zebra); }
+    .dc-tbl tbody tr:hover { background: var(--muted); }
+    .dc-tbl td { padding: 9px 12px; font-size: 13px; vertical-align: middle; }
+    .dc-td-date { color: var(--muted-fg); font-size: 12px; white-space: nowrap; width: 112px; }
+    .dc-td-desc { font-size: 14px; font-weight: 500; color: var(--fg); }
+    .dc-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--border); background: var(--card); color: var(--muted-fg); font-size: 12px; margin-right: 4px; cursor: pointer; }
+    .dc-tag.is-on { border-color: var(--fg); color: var(--fg); font-weight: 600; }
+    .dc-xfer { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 5px; background: var(--muted); border: 1px solid var(--border); color: var(--fg); font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .dc-deb { color: var(--income); font-weight: 600; white-space: nowrap; }
+    .dc-cred { color: var(--expense); font-weight: 600; white-space: nowrap; }
+    .dc-bal { font-weight: 600; color: var(--fg); white-space: nowrap; }
+    .dc-bal.is-neg { color: var(--expense); }
+    .dc-dash { color: var(--muted-fg); }
+
+    /* Brought-forward row & Bookkeeper's Double-Ruled Closing Footer */
+    .dc-tbl tbody tr.dc-bf-row { background: var(--bf-bg); }
+    .dc-bf-title { font-size: 14px; font-weight: 600; color: var(--fg); }
+    .dc-bf-sub { font-size: 12px; color: var(--muted-fg); margin-left: 8px; }
+    .dc-tbl tfoot td { position: sticky; bottom: 0; background: var(--card); border-top: 3px double var(--fg); border-bottom: 1px solid var(--border); padding: 10px 12px; font-size: 13px; font-weight: 700; }
+    .dc-foot-lbl { font-family: "Plus Jakarta Sans", sans-serif; font-size: 13px; font-weight: 700; }
+    .dc-foot-cnt { font-size: 12px; font-weight: 500; color: var(--muted-fg); margin-left: 8px; }
+
+    /* ---------- Desktop Home Dashboard ---------- */
+    .dc-home-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow-y: auto; }
+    .dc-tot-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dc-tot-card { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--zebra); display: flex; align-items: baseline; justify-content: space-between; }
+    .dc-tot-lbl { font-size: 13px; font-weight: 500; color: var(--muted-fg); }
+    .dc-tot-val { font-family: "Plus Jakarta Sans", sans-serif; font-size: 20px; font-weight: 700; }
+    .dc-wgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .dc-wcard { padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; gap: 8px; position: relative; }
+    .dc-wcard:hover { background: var(--zebra); }
+    .dc-wcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .dc-wcard-link { border: 0; background: transparent; padding: 0; text-align: left; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 14px; font-weight: 700; }
+    .dc-qadd { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dc-qadd:hover { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .dc-wcard-bal { border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; font-size: 16px; font-weight: 700; color: var(--fg); }
+    .dc-wcard-bal.is-neg { color: var(--expense); }
+    .dc-sec-hd { display: flex; align-items: center; justify-content: space-between; padding-top: 2px; }
+    .dc-sec-hd h3 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 14px; font-weight: 700; margin: 0; }
+    .dc-link-btn { border: 0; background: transparent; color: var(--fg); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
+
+    /* ---------- Wallet-Scoped Add Entry shadcn Dialog ---------- */
+    .dc-overlay { position: absolute; inset: 0; background: rgba(12, 11, 10, 0.50); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .dc-dialog { width: 436px; max-width: 100%; background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 18px 42px rgba(0,0,0,0.28); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .dc-dlg-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dc-dlg-title { font-family: "Plus Jakarta Sans", sans-serif; font-size: 16px; font-weight: 700; margin: 0; }
+    .dc-dlg-sub { font-size: 14px; color: var(--muted-fg); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+    .dc-tgroup { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--muted); padding: 3px; border-radius: 7px; border: 1px solid var(--border); gap: 3px; }
+    .dc-tbtn { height: 30px; border: 0; border-radius: 5px; background: transparent; color: var(--muted-fg); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .dc-tbtn.is-on { background: var(--card); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .dc-fgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dc-fld { display: flex; flex-direction: column; gap: 4px; }
+    .dc-lbl { font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+    .dc-lock-box { height: 34px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--muted); color: var(--fg); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .dc-to-picks { display: flex; gap: 4px; height: 34px; }
+    .dc-to-btn { flex: 1; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 12px; font-weight: 500; cursor: pointer; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dc-to-btn.is-on { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .dc-ig { display: flex; align-items: stretch; height: 36px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); overflow: hidden; }
+    .dc-ig-pre { padding: 0 11px; background: var(--muted); border-right: 1px solid var(--border); color: var(--fg); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+    .dc-ig input { flex: 1; border: 0; background: transparent; color: var(--fg); padding: 0 10px; font-size: 15px; font-weight: 700; outline: none; min-width: 0; }
+    .dc-finp { height: 34px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 14px; outline: none; width: 100%; }
+    .dc-dlg-ft { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border); }
+
+    /* ---------- Phone Mobile Ledger & Bottom Drawer ---------- */
+    .dc-mob { flex: 1; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); position: relative; overflow: hidden; }
+    .dc-m-bar { margin: 2px 10px 6px; padding: 10px 12px; border-radius: 12px; background: var(--shell-bg); color: var(--shell-fg); display: flex; flex-direction: column; gap: 8px; flex: none; }
+    .dc-m-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dc-m-wname { font-family: "Plus Jakarta Sans", sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .dc-m-cur { font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: var(--shell-active); color: var(--shell-fg); }
+    .dc-m-bal { font-size: 15px; font-weight: 700; color: var(--shell-fg); margin-top: 1px; }
+    .dc-m-add { min-height: 38px; padding: 0 12px; border-radius: 7px; border: 0; background: var(--primary); color: var(--primary-fg); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .dc-m-wpills { display: flex; gap: 4px; overflow-x: auto; }
+    .dc-m-wpill { border: 0; background: transparent; color: var(--shell-muted); font-size: 12px; font-weight: 500; padding: 5px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    .dc-m-wpill.is-on { background: var(--shell-active); color: var(--shell-fg); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+
+    .dc-m-fstrip { padding: 6px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; }
+    .dc-m-sum { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); background: var(--zebra); flex: none; }
+    .dc-m-scell { padding: 7px 10px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 1px; }
+    .dc-m-scell:last-child { border-right: 0; }
+    .dc-m-scell span { font-size: 12px; color: var(--muted-fg); }
+    .dc-m-scell strong { font-size: 13px; font-weight: 700; }
+
+    .dc-m-list { flex: 1; overflow-y: auto; min-height: 0; }
+    .dc-m-row { padding: 9px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+    .dc-m-row:nth-child(even) { background: var(--zebra); }
+    .dc-m-r1, .dc-m-r2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dc-m-desc { font-size: 14px; font-weight: 500; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dc-m-amt { font-size: 14px; font-weight: 700; flex: none; }
+    .dc-m-meta { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted-fg); min-width: 0; flex-wrap: wrap; }
+    .dc-m-rbal { font-size: 12px; font-weight: 600; color: var(--muted-fg); flex: none; }
+    .dc-m-foot { padding: 10px 12px; border-top: 3px double var(--fg); border-bottom: 1px solid var(--border); background: var(--card); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+
+    .dc-m-nav { height: 54px; border-top: 1px solid var(--border); background: var(--card); display: grid; grid-template-columns: repeat(5, 1fr); flex: none; }
+    .dc-m-tab { min-height: 48px; border: 0; background: transparent; color: var(--muted-fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 500; cursor: pointer; position: relative; padding: 0 2px; }
+    .dc-m-tab.is-on { color: var(--fg); font-weight: 700; }
+    .dc-m-tab.is-on::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 2.5px; background: var(--primary); border-radius: 0 0 2px 2px; }
+
+    .dc-drw-bg { position: absolute; inset: 0; background: rgba(12, 11, 10, 0.52); z-index: 25; display: flex; flex-direction: column; justify-content: flex-end; }
+    .dc-drawer { background: var(--card); color: var(--fg); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; padding: 8px 14px 14px; display: flex; flex-direction: column; gap: 10px; max-height: 88%; overflow-y: auto; }
+    .dc-drw-bar { width: 36px; height: 4px; border-radius: 99px; background: var(--border); margin: 0 auto 2px; }
+    .dc-drw-tabs { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .dc-m-tbtn { min-height: 44px; font-size: 13px; }
+    .dc-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dc-fchip { min-height: 36px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .dc-fchip.is-on { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 700; }
+
+    @media (max-width: 1100px) {
+      .folio-mast-grid, .band-head, .band-night .band-head { grid-template-columns: 1fr; }
+      .folio-controls, .folio-specs { align-items: flex-start; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="folio-mast">
+    <div class="folio-wrap folio-mast-grid">
+      <div>
+        <div class="folio-kicker" id="p-kicker">Direction C — Contrast Folio</div>
+        <h1 id="p-title">Charcoal navigation rail framing a warm-paper accounting sheet</h1>
+        <p class="folio-lead" id="p-lead">Flat shadcn Sidebar inset architecture meets a horizontal-only Tufte cashbook. Even in daylight, the deep warm-charcoal rail anchors wallet switching with a crisp mustard rule while keeping the ledger sheet bright, dense, and tabular.</p>
+      </div>
+      <div class="folio-controls">
+        <div class="folio-bar">
+          <div class="f-seg" role="group" aria-label="Language">
+            <button type="button" id="btn-en" onclick="TV.setLang('en')">English</button>
+            <button type="button" id="btn-id" onclick="TV.setLang('id')">Bahasa Indonesia</button>
+          </div>
+          <a class="f-jump" href="#daylight-folio" id="p-jump-day">Daylight folio</a>
+          <a class="f-jump" href="#night-folio" id="p-jump-night">Night folio</a>
+        </div>
+        <div class="folio-specs">
+          <span class="f-spec">Sidebar variant="inset" (8px frame)</span>
+          <span class="f-spec">Plus Jakarta Sans + Geist Tabular</span>
+          <span class="f-spec">Double-ruled closing balance</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="daylight-folio" class="folio-band band-day">
+      <div class="folio-wrap">
+        <div class="band-head">
+          <div>
+            <div class="band-tag" id="day-tag">Daylight Folio — Warm Charcoal Rail + Crisp Paper Sheet</div>
+            <h2 id="day-h2">High-contrast editorial framing for all-day cashbook clarity</h2>
+          </div>
+          <p class="band-note" id="day-note">Switch active wallets in one click, toggle 11–12 Dec to inspect Brought-forward balance, filter by #dapur to verify the dashed running-balance rule, or trigger + Add entry from any wallet card.</p>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-meta">
+            <span class="stage-title" id="l1-title">Desktop Wallet Accounting Ledger (1280×720)</span>
+            <span class="stage-hint" id="l1-hint">Try collapsing the inset sidebar, filtering by #dapur, switching date range, or clicking + Add entry</span>
+          </div>
+          <div class="stage-scroll"><div id="m-light-ledger"></div></div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-meta">
+            <span class="stage-title" id="l2-title">Desktop Home Dashboard (1280×560)</span>
+            <span class="stage-hint" id="l2-hint">Per-currency totals, Sewa rumah negative warning, and quick + wallet entry triggers</span>
+          </div>
+          <div class="stage-scroll"><div id="m-light-home"></div></div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-meta">
+            <span class="stage-title" id="l3-title">Tablet Icon-Rail + Add Entry Dialog (900×580) &amp; Mobile Wallet Ledger (390×844)</span>
+            <span class="stage-hint" id="l3-hint">Click Transfer in the Tablet dialog to reveal locked From wallet + To wallet picker</span>
+          </div>
+          <div class="stage-pair">
+            <div id="m-light-tablet"></div>
+            <div id="m-light-phone"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="night-folio" class="folio-band band-night">
+      <div class="folio-wrap">
+        <div class="band-head">
+          <p class="band-note" id="night-note">Night Folio pairs an obsidian outer rail with a raised warm-charcoal sheet. Desktop opens on 11–12 Dec to spotlight Brought-forward balance Rp 6.350.500; Phone opens with the bottom Add Entry Drawer active.</p>
+          <div>
+            <div class="band-tag" id="night-tag">Night Folio — Obsidian Frame + Raised Warm-Charcoal Sheet</div>
+            <h2 id="night-h2">Low-glare accounting hierarchy with identical tabular precision</h2>
+          </div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-meta">
+            <span class="stage-title" id="d1-title">Desktop Wallet Ledger — Date-Filtered Brought-Forward State (1280×720)</span>
+            <span class="stage-hint" id="d1-hint">Showing 11–12 Dec with Brought-forward balance Rp 6.350.500 and double-ruled closing footer</span>
+          </div>
+          <div class="stage-scroll"><div id="m-dark-ledger"></div></div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-meta">
+            <span class="stage-title" id="d2-title">Desktop Home Dashboard — Night Folio (1280×560)</span>
+            <span class="stage-hint" id="d2-hint">Click any wallet card or quick + button to jump straight into that wallet ledger</span>
+          </div>
+          <div class="stage-scroll"><div id="m-dark-home"></div></div>
+        </div>
+
+        <div class="stage-block">
+          <div class="stage-meta">
+            <span class="stage-title" id="d3-title">Mobile Bottom Add Entry Drawer (390×844) &amp; Tablet Transfer Dialog (900×580)</span>
+            <span class="stage-hint" id="d3-hint">Toggle Phone between Add Entry drawer, Filter drawer, and closed 5-tab ledger</span>
+          </div>
+          <div class="stage-pair">
+            <div id="m-dark-phone"></div>
+            <div id="m-dark-tablet"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../shared/treasury-v2-sample.js"></script>
+  <script>
+    document.getElementById('tv-frame-css').textContent = TV.frameCSS;
+
+    const POSTER_COPY = {
+      en: {
+        kicker: 'Direction C — Contrast Folio',
+        title: 'Charcoal navigation rail framing a warm-paper accounting sheet',
+        lead: 'Flat shadcn Sidebar inset architecture meets a horizontal-only Tufte cashbook. Even in daylight, the deep warm-charcoal rail anchors wallet switching with a crisp mustard rule while keeping the ledger sheet bright, dense, and tabular.',
+        jumpDay: 'Daylight folio',
+        jumpNight: 'Night folio',
+        dayTag: 'Daylight Folio — Warm Charcoal Rail + Crisp Paper Sheet',
+        dayH2: 'High-contrast editorial framing for all-day cashbook clarity',
+        dayNote: 'Switch active wallets in one click, toggle 11–12 Dec to inspect Brought-forward balance, filter by #dapur to verify the dashed running-balance rule, or trigger + Add entry from any wallet card.',
+        l1Title: 'Desktop Wallet Accounting Ledger (1280×720)',
+        l1Hint: 'Try collapsing the inset sidebar, filtering by #dapur, switching date range, or clicking + Add entry',
+        l2Title: 'Desktop Home Dashboard (1280×560)',
+        l2Hint: 'Per-currency totals, Sewa rumah negative warning, and quick + wallet entry triggers',
+        l3Title: 'Tablet Icon-Rail + Add Entry Dialog (900×580) & Mobile Wallet Ledger (390×844)',
+        l3Hint: 'Click Transfer in the Tablet dialog to reveal locked From wallet + To wallet picker',
+        nightTag: 'Night Folio — Obsidian Frame + Raised Warm-Charcoal Sheet',
+        nightH2: 'Low-glare accounting hierarchy with identical tabular precision',
+        nightNote: 'Night Folio pairs an obsidian outer rail with a raised warm-charcoal sheet. Desktop opens on 11–12 Dec to spotlight Brought-forward balance Rp 6.350.500; Phone opens with the bottom Add Entry Drawer active.',
+        d1Title: 'Desktop Wallet Ledger — Date-Filtered Brought-Forward State (1280×720)',
+        d1Hint: 'Showing 11–12 Dec with Brought-forward balance Rp 6.350.500 and double-ruled closing footer',
+        d2Title: 'Desktop Home Dashboard — Night Folio (1280×560)',
+        d2Hint: 'Click any wallet card or quick + button to jump straight into that wallet ledger',
+        d3Title: 'Mobile Bottom Add Entry Drawer (390×844) & Tablet Transfer Dialog (900×580)',
+        d3Hint: 'Toggle Phone between Add Entry drawer, Filter drawer, and closed 5-tab ledger',
+      },
+      id: {
+        kicker: 'Arah Desain C — Contrast Folio',
+        title: 'Rel navigasi arang pekat membingkai lembar buku kas hangat',
+        lead: 'Arsitektur shadcn Sidebar varian inset berpadu dengan tabel akuntansi Tufte bergaris horizontal. Bahkan di mode terang, rel arang hangat menegaskan perpindahan dompet dengan aksen mustard tajam di samping lembar kas yang bersih.',
+        jumpDay: 'Folio siang',
+        jumpNight: 'Folio malam',
+        dayTag: 'Folio Siang — Rel Arang Hangat + Lembar Kertas Terang',
+        dayH2: 'Bingkai editorial kontras tinggi untuk keterbacaan buku kas sepanjang hari',
+        dayNote: 'Pindah dompet aktif dalam satu klik, pilih 11–12 Des untuk melihat Saldo pindahan, filter tag #dapur untuk menguji garis datar pada kolom Saldo, atau klik + Tambah entri.',
+        l1Title: 'Buku Kas Akuntansi Dompet Desktop (1280×720)',
+        l1Hint: 'Coba ciutkan bilah sisi, filter #dapur, ubah rentang tanggal, atau klik + Tambah entri',
+        l2Title: 'Dasbor Beranda Desktop (1280×560)',
+        l2Hint: 'Total per mata uang, peringatan saldo negatif Sewa rumah, dan pintasan cepat + per dompet',
+        l3Title: 'Rel Ikon Tablet + Dialog Tambah Entri (900×580) & Buku Kas Ponsel (390×844)',
+        l3Hint: 'Klik Transfer pada dialog Tablet untuk membuka dompet asal terkunci + pemilih dompet tujuan',
+        nightTag: 'Folio Malam — Bingkai Obsidian + Lembar Arang Hangat',
+        nightH2: 'Hierarki akuntansi rendah silau dengan presisi angka tabular yang sama',
+        nightNote: 'Folio Malam memadukan bingkai luar obsidian dengan lembar arang hangat. Desktop terbuka pada 11–12 Des menampilkan Saldo pindahan Rp 6.350.500; Ponsel terbuka dengan laci bawah Tambah Entri.',
+        d1Title: 'Buku Kas Desktop — Status Filter Tanggal Saldo Pindahan (1280×720)',
+        d1Hint: 'Menampilkan 11–12 Des dengan Saldo pindahan Rp 6.350.500 dan garis ganda Saldo akhir',
+        d2Title: 'Dasbor Beranda Desktop — Folio Malam (1280×560)',
+        d2Hint: 'Klik kartu dompet atau tombol cepat + untuk langsung membuka buku kas dompet tersebut',
+        d3Title: 'Laci Bawah Tambah Entri Ponsel (390×844) & Dialog Transfer Tablet (900×580)',
+        d3Hint: 'Ubah tampilan Ponsel antara laci Tambah Entri, laci Filter, dan daftar 5-tab',
+      },
+    };
+
+    function syncPosterLang() {
+      const c = POSTER_COPY[TV.lang];
+      const map = {
+        'p-kicker': c.kicker, 'p-title': c.title, 'p-lead': c.lead,
+        'p-jump-day': c.jumpDay, 'p-jump-night': c.jumpNight,
+        'day-tag': c.dayTag, 'day-h2': c.dayH2, 'day-note': c.dayNote,
+        'l1-title': c.l1Title, 'l1-hint': c.l1Hint, 'l2-title': c.l2Title, 'l2-hint': c.l2Hint,
+        'l3-title': c.l3Title, 'l3-hint': c.l3Hint,
+        'night-tag': c.nightTag, 'night-h2': c.nightH2, 'night-note': c.nightNote,
+        'd1-title': c.d1Title, 'd1-hint': c.d1Hint, 'd2-title': c.d2Title, 'd2-hint': c.d2Hint,
+        'd3-title': c.d3Title, 'd3-hint': c.d3Hint,
+      };
+      Object.entries(map).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      document.getElementById('btn-en').classList.toggle('is-on', TV.lang === 'en');
+      document.getElementById('btn-id').classList.toggle('is-on', TV.lang === 'id');
+    }
+    document.addEventListener('tv:lang', syncPosterLang);
+
+    function normalizeState(s) {
+      if (s.openWallet) {
+        s.walletId = s.openWallet;
+        s.view = 'wallet';
+        s.openWallet = null;
+      }
+      if (!s.addKind) s.addKind = 'expense';
+      if (s.addAmount === undefined) s.addAmount = '186.000';
+      if (s.addDesc === undefined) s.addDesc = 'Belanja bumbu dapur';
+      if (s.addTags === undefined) s.addTags = 'dapur, pasar';
+      const w = TV.wallet(s.walletId);
+      const peers = TV.activeWallets().filter((x) => x.id !== w.id && x.currency === w.currency);
+      if (!peers.some((p) => p.id === s.addTo)) {
+        s.addTo = peers[0] ? peers[0].id : null;
+      }
+    }
+
+    function monoOf(name) {
+      const parts = name.split(/\s+/);
+      return (parts[0][0] + (parts[1] ? parts[1][0] : parts[0][1] || '')).slice(0, 2);
+    }
+
+    function shortRangeLabel(key) {
+      if (key === 'dec11_12') return TV.lang === 'id' ? '11–12 Des' : '11–12 Dec';
+      if (key === 'last7') return TV.lang === 'id' ? '6–12 Des' : '6–12 Dec';
+      return TV.lang === 'id' ? 'Des 2026' : 'Dec 2026';
+    }
+
+    function renderAddForm(s, isMobile) {
+      const m = TV.m();
+      const w = TV.wallet(s.walletId);
+      const peers = TV.activeWallets().filter((x) => x.id !== w.id && x.currency === w.currency);
+      const tCls = isMobile ? 'dc-tbtn dc-m-tbtn' : 'dc-tbtn';
+      const transferFields = s.addKind === 'transfer' ? `
+        <div class="dc-fgrid2">
+          <div class="dc-fld">
+            <span class="dc-lbl">${TV.esc(m.fieldFrom)}</span>
+            <div class="dc-lock-box">${TV.icon('lock', 13, 2)}<span>${TV.esc(w.name)} (${w.currency})</span></div>
+          </div>
+          <div class="dc-fld">
+            <span class="dc-lbl">${TV.esc(m.fieldTo)}</span>
+            <div class="dc-to-picks">
+              ${peers.length ? peers.map((p) => `
+                <button type="button" class="dc-to-btn ${s.addTo === p.id ? 'is-on' : ''}" data-set="addTo:${p.id}">${TV.esc(p.name)}</button>
+              `).join('') : `<div class="dc-lock-box">${TV.lang === 'id' ? 'Tidak ada dompet USD lain' : 'No peer USD wallet'}</div>`}
+            </div>
+          </div>
+        </div>` : '';
+
+      const closeAct = isMobile ? 'drawer:null' : 'modal:null';
+      return `
+        <div class="dc-tgroup" role="group">
+          <button type="button" class="${tCls} ${s.addKind === 'expense' ? 'is-on' : ''}" data-set="addKind:expense">${TV.esc(m.typeExpense)}</button>
+          <button type="button" class="${tCls} ${s.addKind === 'income' ? 'is-on' : ''}" data-set="addKind:income">${TV.esc(m.typeIncome)}</button>
+          <button type="button" class="${tCls} ${s.addKind === 'transfer' ? 'is-on' : ''}" data-set="addKind:transfer">${TV.esc(m.typeTransfer)}</button>
+        </div>
+        ${transferFields}
+        <div class="dc-fld">
+          <label class="dc-lbl">${TV.esc(m.fieldAmount)} (${w.currency})</label>
+          <div class="dc-ig">
+            <span class="dc-ig-pre">${TV.esc(TV.curSymbol(w.currency))}</span>
+            <input type="text" inputmode="decimal" value="${TV.esc(s.addAmount)}" data-bind="addAmount" aria-label="${TV.esc(m.fieldAmount)}">
+          </div>
+        </div>
+        <div class="dc-fld">
+          <label class="dc-lbl">${TV.esc(m.fieldDesc)}</label>
+          <input class="dc-finp" type="text" value="${TV.esc(s.addDesc)}" placeholder="${TV.esc(m.fieldDescPh)}" data-bind="addDesc">
+        </div>
+        <div class="dc-fgrid2">
+          <div class="dc-fld">
+            <label class="dc-lbl">${TV.esc(m.fieldTags)}</label>
+            <input class="dc-finp" type="text" value="${TV.esc(s.addTags)}" data-bind="addTags">
+          </div>
+          <div class="dc-fld">
+            <label class="dc-lbl">${TV.esc(m.fieldWhen)}</label>
+            <div class="dc-lock-box">${TV.icon('clock', 13, 2)}<span>${TV.esc(m.whenNow)}</span></div>
+          </div>
+        </div>
+        <div class="dc-dlg-ft">
+          <button type="button" class="dc-btn" style="${isMobile ? 'min-height:44px;padding:0 14px' : ''}" data-set="${closeAct}">${TV.esc(m.cancel)}</button>
+          <button type="button" class="dc-btn dc-btn-pri" style="${isMobile ? 'min-height:44px;padding:0 16px' : ''}" data-set="${closeAct}">${TV.icon('check', 14, 2.2)}<span>${TV.esc(m.saveEntry)}</span></button>
+        </div>`;
+    }
+
+    function renderDialogOverlay(s) {
+      if (s.modal !== 'add') return '';
+      const m = TV.m();
+      const w = TV.wallet(s.walletId);
+      return `
+        <div class="dc-overlay">
+          <div class="dc-dialog" role="dialog" aria-modal="true">
+            <div class="dc-dlg-hd">
+              <div>
+                <h3 class="dc-dlg-title">${TV.esc(m.dialogAddTitle(w.name))}</h3>
+                <div class="dc-dlg-sub">${TV.icon('lock', 13, 2)}<span>${TV.esc(m.dialogWalletLocked)} (${w.currency})</span></div>
+              </div>
+              <button type="button" class="dc-icon-btn" data-set="modal:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 15, 2)}</button>
+            </div>
+            ${renderAddForm(s, false)}
+          </div>
+        </div>`;
+    }
+
+    function renderWalletSheet(s, opts = {}) {
+      const m = TV.m();
+      const w = TV.wallet(s.walletId);
+      const led = TV.computeLedger(w.id, { range: s.range, type: s.type, tag: s.tag, q: s.q, sort: s.sort });
+      const compact = Boolean(opts.compact);
+      const bfHtml = led.showBroughtForward ? `
+        <tr class="dc-bf-row">
+          <td class="dc-td-date">${TV.esc(TV.dayOnly(led.fromDate))}</td>
+          <td colspan="3"><span class="dc-bf-title">${TV.esc(m.broughtForward)}</span><span class="dc-bf-sub">${TV.esc(m.beforeDate(TV.dayOnly(led.fromDate)))}</span></td>
+          <td class="num dc-dash">—</td>
+          <td class="num dc-dash">—</td>
+          <td class="num dc-bal ${led.broughtForward < 0 ? 'is-neg' : ''}">${TV.esc(TV.fmt(led.broughtForward, w.currency))}</td>
+        </tr>` : '';
+
+      const rowsHtml = led.rows.map((e) => {
+        const xfer = TV.transferLabel(e);
+        const balCell = led.hideRunningBalance
+          ? '<span class="dc-dash">—</span>'
+          : `<span class="dc-bal ${e.balance < 0 ? 'is-neg' : ''}">${TV.esc(TV.fmt(e.balance, w.currency))}</span>`;
+        return `
+          <tr>
+            <td class="dc-td-date">${TV.esc(TV.shortDate(e.at))}</td>
+            <td class="dc-td-desc">${TV.esc(e.desc)}</td>
+            <td>${e.tags.map((tg) => `<button type="button" class="dc-tag ${s.tag === tg ? 'is-on' : ''}" data-set="tag:${s.tag === tg ? 'null' : tg}">#${TV.esc(tg)}</button>`).join('')}</td>
+            <td>${xfer ? `<span class="dc-xfer">${TV.icon('transfer', 12, 2)}<span>${TV.esc(xfer)}</span></span>` : '<span class="dc-dash">—</span>'}</td>
+            <td class="num">${e.debit ? `<span class="dc-deb">${TV.esc(TV.fmt(e.debit, w.currency))}</span>` : '<span class="dc-dash">—</span>'}</td>
+            <td class="num">${e.credit ? `<span class="dc-cred">${TV.esc(TV.fmt(e.credit, w.currency))}</span>` : '<span class="dc-dash">—</span>'}</td>
+            <td class="num">${balCell}</td>
+          </tr>`;
+      }).join('');
+
+      const tagPills = ['dapur', 'rumah', 'transport'].map((tg) => `
+        <button type="button" class="dc-pill ${s.tag === tg ? 'is-on' : ''}" data-set="tag:${s.tag === tg ? 'null' : tg}">#${tg}</button>
+      `).join('');
+
+      return `
+        <div class="dc-sheet">
+          <div class="dc-mast">
+            <div class="dc-mast-l">
+              ${opts.showCollapse ? `<button type="button" class="dc-icon-btn" data-toggle="sidebarCollapsed" title="Toggle sidebar">${TV.icon('panelLeft', 15, 1.9)}</button>` : ''}
+              <h3 class="dc-w-title">${TV.esc(w.name)}</h3>
+              <span class="dc-cur-badge">${w.currency}</span>
+              <div class="dc-bal-inline">
+                <span class="dc-bal-lbl">${TV.esc(m.currentBalance)}</span>
+                <span class="dc-bal-val ${led.walletBalance < 0 ? 'is-neg' : ''}">${TV.esc(TV.fmt(led.walletBalance, w.currency))}</span>
+                ${led.walletBalance < 0 ? `<span class="dc-warn-pill">${TV.icon('alert', 12, 2)}<span>${TV.esc(m.belowZero)}</span></span>` : ''}
+              </div>
+            </div>
+            <div class="dc-mast-r">
+              <div class="dc-mpills">
+                <div class="dc-mpill"><span>${TV.esc(m.colDebit)}</span><strong class="dc-deb">${TV.esc(TV.fmt(led.totalDebit, w.currency))}</strong></div>
+                <div class="dc-mpill"><span>${TV.esc(m.colCredit)}</span><strong class="dc-cred">${TV.esc(TV.fmt(led.totalCredit, w.currency))}</strong></div>
+                ${!compact ? `<div class="dc-mpill"><span>${TV.esc(led.hideRunningBalance ? m.netChange : m.closingBalance)}</span><strong class="${led.closingBalance < 0 ? 'dc-cred' : ''}">${TV.esc(TV.fmt(led.closingBalance, w.currency))}</strong></div>` : ''}
+              </div>
+              ${!compact ? `
+                <button type="button" class="dc-btn">${TV.icon('pencil', 13, 2)}<span>${TV.esc(m.editWallet)}</span></button>
+                <button type="button" class="dc-btn">${TV.icon('archive', 13, 2)}<span>${TV.esc(m.archive)}</span></button>
+              ` : ''}
+              <button type="button" class="dc-btn dc-btn-pri" data-set="modal:add">${TV.icon('plus', 14, 2.2)}<span>${TV.esc(m.addEntry)}</span></button>
+            </div>
+          </div>
+
+          <div class="dc-fbar">
+            <div class="dc-search" style="${compact ? 'width:160px' : ''}">
+              ${TV.icon('search', 14, 2)}
+              <input class="dc-inp" type="text" value="${TV.esc(s.q || '')}" placeholder="${TV.esc(m.searchPh)}" data-bind="q">
+            </div>
+            <div class="dc-pills">
+              <button type="button" class="dc-pill ${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(shortRangeLabel('thisMonth'))}</button>
+              <button type="button" class="dc-pill ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(shortRangeLabel('dec11_12'))}</button>
+              ${!compact ? `<button type="button" class="dc-pill ${s.range === 'last7' ? 'is-on' : ''}" data-set="range:last7">${TV.esc(shortRangeLabel('last7'))}</button>` : ''}
+            </div>
+            <div class="dc-pills">
+              <button type="button" class="dc-pill ${s.type === 'all' ? 'is-on' : ''}" data-set="type:all">${TV.esc(m.typeAll)}</button>
+              <button type="button" class="dc-pill ${s.type === 'expense' ? 'is-on' : ''}" data-set="type:expense">${TV.esc(m.typeExpense)}</button>
+              <button type="button" class="dc-pill ${s.type === 'income' ? 'is-on' : ''}" data-set="type:income">${TV.esc(m.typeIncome)}</button>
+              <button type="button" class="dc-pill ${s.type === 'transfer' ? 'is-on' : ''}" data-set="type:transfer">${TV.esc(m.typeTransfer)}</button>
+            </div>
+            ${!compact ? `<div class="dc-pills"><button type="button" class="dc-pill ${!s.tag ? 'is-on' : ''}" data-set="tag:null">${TV.esc(m.tagAll)}</button>${tagPills}</div>` : ''}
+            <div class="dc-fbar-r">
+              <button type="button" class="dc-btn" data-set="sort:${s.sort === 'asc' ? 'desc' : 'asc'}">${TV.icon('arrowUpDown', 13, 2)}<span>${TV.esc(s.sort === 'asc' ? m.sortOldest : m.sortNewest)}</span></button>
+              <button type="button" class="dc-btn" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+            </div>
+          </div>
+
+          ${led.hideRunningBalance ? `
+            <div class="dc-subnote">
+              <span>${TV.esc(m.subsetBalanceNote)}</span>
+              <button type="button" class="dc-link-btn" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+            </div>` : ''}
+
+          <div class="dc-tbl-wrap">
+            <table class="dc-tbl">
+              <thead>
+                <tr>
+                  <th>${TV.esc(m.colDate)}</th>
+                  <th>${TV.esc(m.colDesc)}</th>
+                  <th>${TV.esc(m.colTags)}</th>
+                  <th>${TV.esc(m.colTransfer)}</th>
+                  <th class="num">${TV.esc(m.colDebit)}</th>
+                  <th class="num">${TV.esc(m.colCredit)}</th>
+                  <th class="num">${TV.esc(m.colBalance)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${s.sort === 'asc' ? bfHtml + rowsHtml : rowsHtml + bfHtml}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4">
+                    <span class="dc-foot-lbl">${TV.esc(led.hideRunningBalance ? m.netChange : m.closingBalance)}</span>
+                    <span class="dc-foot-cnt">${TV.esc(m.entriesCount(led.rows.length))}</span>
+                  </td>
+                  <td class="num dc-deb">${TV.esc(TV.fmt(led.totalDebit, w.currency))}</td>
+                  <td class="num dc-cred">${TV.esc(TV.fmt(led.totalCredit, w.currency))}</td>
+                  <td class="num ${led.closingBalance < 0 ? 'dc-cred' : 'dc-bal'}">${TV.esc(TV.fmt(led.closingBalance, w.currency, led.hideRunningBalance ? { sign: 'always' } : {}))}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          ${renderDialogOverlay(s)}
+        </div>`;
+    }
+
+    function renderHomeSheet(s) {
+      const m = TV.m();
+      const totals = TV.totalsByCurrency();
+      const recents = TV.recentAllWallets(6);
+      return `
+        <div class="dc-sheet">
+          <div class="dc-mast">
+            <div class="dc-mast-l">
+              <button type="button" class="dc-icon-btn" data-toggle="sidebarCollapsed" title="Toggle sidebar">${TV.icon('panelLeft', 15, 1.9)}</button>
+              <h3 class="dc-w-title">${TV.esc(m.nav.home)}</h3>
+              <span class="dc-cur-badge">${TV.esc(m.synced)}</span>
+            </div>
+            <div class="dc-mast-r">
+              <button type="button" class="dc-btn" data-set="view:wallet">${TV.icon('wallets', 14, 1.9)}<span>${TV.esc(m.walletsGroup)}</span></button>
+              <button type="button" class="dc-btn dc-btn-pri" data-quick-add="w1">${TV.icon('plus', 14, 2.2)}<span>${TV.esc(m.addEntry)} (Pribadi)</span></button>
+            </div>
+          </div>
+
+          <div class="dc-home-body">
+            <div class="dc-tot-row">
+              ${totals.map((t) => `
+                <div class="dc-tot-card">
+                  <span class="dc-tot-lbl">${TV.esc(m.totalsTitle)} (${t.currency})</span>
+                  <span class="dc-tot-val">${TV.esc(TV.fmt(t.amount, t.currency))}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="dc-wgrid">
+              ${TV.activeWallets().map((w) => {
+                const bal = TV.walletBalance(w.id);
+                return `
+                  <div class="dc-wcard">
+                    <div class="dc-wcard-top">
+                      <button type="button" class="dc-wcard-link" data-set="openWallet:${w.id}">
+                        <span>${TV.esc(w.name)}</span>
+                        <span class="dc-cur-badge">${w.currency}</span>
+                      </button>
+                      <button type="button" class="dc-qadd" data-quick-add="${w.id}" title="${TV.esc(m.quickAddTip)}">${TV.icon('plus', 14, 2.2)}</button>
+                    </div>
+                    <button type="button" class="dc-wcard-bal ${bal < 0 ? 'is-neg' : ''}" data-set="openWallet:${w.id}">${TV.esc(TV.fmt(bal, w.currency))}</button>
+                    ${bal < 0 ? `<div><span class="dc-warn-pill">${TV.icon('alert', 12, 2)}<span>${TV.esc(m.belowZero)}</span></span></div>` : `<div style="font-size:12px;color:var(--muted-fg)">${TV.esc(m.currentBalance)}</div>`}
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <div class="dc-sec-hd">
+              <h3>${TV.esc(m.recentEntries)}</h3>
+              <button type="button" class="dc-link-btn" data-set="view:wallet">${TV.esc(m.viewHistory)}</button>
+            </div>
+
+            <div class="dc-tbl-wrap">
+              <table class="dc-tbl">
+                <thead>
+                  <tr>
+                    <th>${TV.esc(m.colDate)}</th>
+                    <th>${TV.esc(m.colWallet)}</th>
+                    <th>${TV.esc(m.colDesc)}</th>
+                    <th class="num">${TV.esc(m.colDebit)}</th>
+                    <th class="num">${TV.esc(m.colCredit)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recents.map((e) => {
+                    const ew = TV.wallet(e.wallet);
+                    const xfer = TV.transferLabel(e);
+                    return `
+                      <tr>
+                        <td class="dc-td-date">${TV.esc(TV.shortDate(e.at))}</td>
+                        <td><button type="button" class="dc-tag" data-set="openWallet:${ew.id}">${TV.esc(ew.name)}</button></td>
+                        <td class="dc-td-desc">${TV.esc(e.desc)} ${xfer ? `<span class="dc-xfer" style="margin-left:6px">${TV.icon('transfer', 11, 2)}<span>${TV.esc(xfer)}</span></span>` : ''}</td>
+                        <td class="num">${e.kind === 'income' ? `<span class="dc-deb">${TV.esc(TV.fmt(e.amount, ew.currency))}</span>` : '<span class="dc-dash">—</span>'}</td>
+                        <td class="num">${e.kind === 'expense' ? `<span class="dc-cred">${TV.esc(TV.fmt(e.amount, ew.currency))}</span>` : '<span class="dc-dash">—</span>'}</td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderDesktop(s) {
+      normalizeState(s);
+      const m = TV.m();
+      const col = Boolean(s.sidebarCollapsed);
+      const navs = [
+        { key: 'home', icon: 'home', label: m.nav.home, act: 'view:home', on: s.view === 'home' },
+        { key: 'wallets', icon: 'wallets', label: m.nav.wallets, act: 'view:wallet', on: s.view === 'wallet' },
+        { key: 'history', icon: 'history', label: m.nav.history, act: 'view:wallet', on: false },
+        { key: 'summary', icon: 'summary', label: m.nav.summary, act: 'view:home', on: false },
+        { key: 'settings', icon: 'settings', label: m.nav.settings, act: 'view:wallet', on: false },
+      ];
+      return `
+        <div class="dc-app">
+          <aside class="dc-side ${col ? 'is-col' : ''}">
+            <div class="dc-brand">
+              <div class="dc-brand-l">
+                <span class="dc-logo-box">${TV.icon('logo', 15, 2.1)}</span>
+                ${!col ? `<span>${TV.esc(m.app)}</span>` : ''}
+              </div>
+              ${!col ? `<span class="dc-sync-pill">${TV.icon('cloudCheck', 13, 2)}<span>${TV.esc(m.syncedShort)}</span></span>` : ''}
+            </div>
+            <div class="dc-nav-grp">
+              ${navs.map((n) => `
+                <button type="button" class="dc-nav-btn ${n.on ? 'is-on' : ''}" data-set="${n.act}" title="${TV.esc(n.label)}">
+                  <span class="dc-nav-l">${TV.icon(n.icon, 15, 1.9)}${!col ? `<span>${TV.esc(n.label)}</span>` : ''}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${!col ? `<div class="dc-grp-lbl">${TV.esc(m.walletsGroup)}</div>` : '<div class="dc-rail-sep" style="margin:8px auto"></div>'}
+            <div class="dc-nav-grp">
+              ${TV.activeWallets().map((w) => {
+                const bal = TV.walletBalance(w.id);
+                const isOn = s.view === 'wallet' && s.walletId === w.id;
+                return `
+                  <button type="button" class="dc-nav-btn ${isOn ? 'is-on' : ''}" data-set="openWallet:${w.id}" title="${TV.esc(w.name)}">
+                    ${col ? `<span class="dc-mono">${TV.esc(monoOf(w.name))}</span>` : `
+                      <span class="dc-nav-l"><span class="dc-w-name">${TV.esc(w.name)}</span></span>
+                      <span class="dc-w-bal ${bal < 0 ? 'is-neg' : ''}">${TV.esc(TV.fmt(bal, w.currency))}</span>
+                    `}
+                  </button>`;
+              }).join('')}
+            </div>
+            <div class="dc-side-foot">
+              <button type="button" class="dc-nav-btn" data-set="modal:add" title="${TV.esc(m.newWallet)}">
+                <span class="dc-nav-l">${TV.icon('plus', 15, 2)}${!col ? `<span>${TV.esc(m.newWallet)}</span>` : ''}</span>
+              </button>
+            </div>
+          </aside>
+          ${s.view === 'home' ? renderHomeSheet(s) : renderWalletSheet(s, { showCollapse: true })}
+        </div>`;
+    }
+
+    function renderTablet(s) {
+      normalizeState(s);
+      const m = TV.m();
+      return `
+        <div class="dc-app">
+          <aside class="dc-rail">
+            <span class="dc-logo-box" style="margin:6px 0">${TV.icon('logo', 15, 2.1)}</span>
+            <button type="button" class="dc-rail-btn ${s.view === 'home' ? 'is-on' : ''}" data-set="view:home" title="${TV.esc(m.nav.home)}">${TV.icon('home', 16, 1.9)}</button>
+            <button type="button" class="dc-rail-btn ${s.view === 'wallet' ? 'is-on' : ''}" data-set="view:wallet" title="${TV.esc(m.nav.wallets)}">${TV.icon('wallets', 16, 1.9)}</button>
+            <button type="button" class="dc-rail-btn" data-set="view:wallet" title="${TV.esc(m.nav.history)}">${TV.icon('history', 16, 1.9)}</button>
+            <button type="button" class="dc-rail-btn" data-set="view:home" title="${TV.esc(m.nav.summary)}">${TV.icon('summary', 16, 1.9)}</button>
+            <div class="dc-rail-sep"></div>
+            ${TV.activeWallets().map((w) => `
+              <button type="button" class="dc-rail-btn ${s.view === 'wallet' && s.walletId === w.id ? 'is-on' : ''}" data-set="openWallet:${w.id}" title="${TV.esc(w.name)}">${TV.esc(monoOf(w.name))}</button>
+            `).join('')}
+            <div style="margin-top:auto">
+              <button type="button" class="dc-rail-btn" data-set="modal:add" title="${TV.esc(m.addEntry)}">${TV.icon('plus', 16, 2.1)}</button>
+            </div>
+          </aside>
+          ${s.view === 'home' ? renderHomeSheet(s) : renderWalletSheet(s, { compact: true, showCollapse: false })}
+        </div>`;
+    }
+
+    function renderPhone(s) {
+      normalizeState(s);
+      const m = TV.m();
+      const w = TV.wallet(s.walletId);
+      const led = TV.computeLedger(w.id, { range: s.range, type: s.type, tag: s.tag, q: s.q, sort: s.sort });
+      const bfMobile = led.showBroughtForward ? `
+        <div class="dc-m-row" style="background:var(--bf-bg)">
+          <div class="dc-m-r1">
+            <span class="dc-m-desc" style="font-weight:700">${TV.esc(m.broughtForward)}</span>
+            <span class="dc-m-amt">${TV.esc(TV.fmt(led.broughtForward, w.currency))}</span>
+          </div>
+          <div class="dc-m-r2">
+            <span class="dc-m-meta">${TV.esc(m.beforeDate(TV.dayOnly(led.fromDate)))}</span>
+            <span class="dc-m-rbal">${w.currency}</span>
+          </div>
+        </div>` : '';
+
+      const listHtml = led.rows.map((e) => {
+        const xfer = TV.transferLabel(e);
+        const amtCls = e.kind === 'income' ? 'dc-deb' : 'dc-cred';
+        return `
+          <div class="dc-m-row">
+            <div class="dc-m-r1">
+              <span class="dc-m-desc">${TV.esc(e.desc)}</span>
+              <span class="dc-m-amt ${amtCls}">${TV.esc(TV.fmt(e.amount, w.currency, { sign: 'kind', kind: e.kind }))}</span>
+            </div>
+            <div class="dc-m-r2">
+              <div class="dc-m-meta">
+                <span>${TV.esc(TV.shortDate(e.at))}</span>
+                ${xfer ? `<span class="dc-xfer">${TV.icon('transfer', 11, 2)}<span>${TV.esc(xfer)}</span></span>` : ''}
+                ${e.tags.map((tg) => `<button type="button" class="dc-tag ${s.tag === tg ? 'is-on' : ''}" data-set="tag:${s.tag === tg ? 'null' : tg}">#${TV.esc(tg)}</button>`).join('')}
+              </div>
+              <span class="dc-m-rbal">${led.hideRunningBalance ? '—' : TV.esc(TV.fmt(e.balance, w.currency))}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      let drawerHtml = '';
+      if (s.drawer === 'add' || s.drawer === 'filter') {
+        const isAdd = s.drawer === 'add';
+        drawerHtml = `
+          <div class="dc-drw-bg">
+            <div class="dc-drawer" role="dialog" aria-modal="true">
+              <div class="dc-drw-bar"></div>
+              <div class="dc-drw-tabs">
+                <div class="dc-pills">
+                  <button type="button" class="dc-pill ${isAdd ? 'is-on' : ''}" data-set="drawer:add">${TV.esc(m.addEntry)}</button>
+                  <button type="button" class="dc-pill ${!isAdd ? 'is-on' : ''}" data-set="drawer:filter">${TV.esc(m.filtersTitle)}</button>
+                </div>
+                <button type="button" class="dc-icon-btn" data-set="drawer:null" aria-label="${TV.esc(m.cancel)}">${TV.icon('x', 15, 2)}</button>
+              </div>
+              ${isAdd ? `
+                <div>
+                  <div class="dc-dlg-title">${TV.esc(m.dialogAddTitle(w.name))}</div>
+                  <div class="dc-dlg-sub">${TV.icon('lock', 13, 2)}<span>${TV.esc(m.dialogWalletLocked)} (${w.currency})</span></div>
+                </div>
+                ${renderAddForm(s, true)}
+              ` : `
+                <div class="dc-fld">
+                  <span class="dc-lbl">${TV.esc(m.colDate)}</span>
+                  <div class="dc-chip-wrap">
+                    <button type="button" class="dc-fchip ${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(shortRangeLabel('thisMonth'))}</button>
+                    <button type="button" class="dc-fchip ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(shortRangeLabel('dec11_12'))}</button>
+                    <button type="button" class="dc-fchip ${s.range === 'last7' ? 'is-on' : ''}" data-set="range:last7">${TV.esc(shortRangeLabel('last7'))}</button>
+                  </div>
+                </div>
+                <div class="dc-fld">
+                  <span class="dc-lbl">${TV.esc(m.typeAll)}</span>
+                  <div class="dc-chip-wrap">
+                    <button type="button" class="dc-fchip ${s.type === 'all' ? 'is-on' : ''}" data-set="type:all">${TV.esc(m.typeAll)}</button>
+                    <button type="button" class="dc-fchip ${s.type === 'expense' ? 'is-on' : ''}" data-set="type:expense">${TV.esc(m.typeExpense)}</button>
+                    <button type="button" class="dc-fchip ${s.type === 'income' ? 'is-on' : ''}" data-set="type:income">${TV.esc(m.typeIncome)}</button>
+                    <button type="button" class="dc-fchip ${s.type === 'transfer' ? 'is-on' : ''}" data-set="type:transfer">${TV.esc(m.typeTransfer)}</button>
+                  </div>
+                </div>
+                <div class="dc-fld">
+                  <span class="dc-lbl">${TV.esc(m.colTags)}</span>
+                  <div class="dc-chip-wrap">
+                    <button type="button" class="dc-fchip ${!s.tag ? 'is-on' : ''}" data-set="tag:null">${TV.esc(m.tagAll)}</button>
+                    ${['dapur', 'rumah', 'transport', 'ngopi'].map((tg) => `
+                      <button type="button" class="dc-fchip ${s.tag === tg ? 'is-on' : ''}" data-set="tag:${tg}">#${tg}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="dc-dlg-ft">
+                  <button type="button" class="dc-btn" style="min-height:44px" data-reset-filters="1">${TV.esc(m.clearFilters)}</button>
+                  <button type="button" class="dc-btn dc-btn-pri" style="min-height:44px" data-set="drawer:null">${TV.esc(m.applyFilters(led.rows.length))}</button>
+                </div>
+              `}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="dc-mob">
+          <div class="dc-m-bar">
+            <div class="dc-m-top">
+              <div>
+                <div class="dc-m-wname"><span>${TV.esc(w.name)}</span><span class="dc-m-cur">${w.currency}</span></div>
+                <div class="dc-m-bal">${TV.esc(TV.fmt(led.walletBalance, w.currency))}</div>
+              </div>
+              <button type="button" class="dc-m-add" data-set="drawer:add">${TV.icon('plus', 14, 2.3)}<span>${TV.esc(m.addEntry)}</span></button>
+            </div>
+            <div class="dc-m-wpills">
+              ${TV.activeWallets().map((aw) => `
+                <button type="button" class="dc-m-wpill ${aw.id === w.id ? 'is-on' : ''}" data-set="walletId:${aw.id}">${TV.esc(aw.name)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="dc-m-fstrip">
+            <div class="dc-pills">
+              <button type="button" class="dc-pill ${s.range === 'thisMonth' ? 'is-on' : ''}" data-set="range:thisMonth">${TV.esc(shortRangeLabel('thisMonth'))}</button>
+              <button type="button" class="dc-pill ${s.range === 'dec11_12' ? 'is-on' : ''}" data-set="range:dec11_12">${TV.esc(shortRangeLabel('dec11_12'))}</button>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="dc-btn" data-set="sort:${s.sort === 'asc' ? 'desc' : 'asc'}">${TV.icon('arrowUpDown', 13, 2)}</button>
+              <button type="button" class="dc-btn" data-set="drawer:filter">${TV.icon('filter', 13, 2)}<span>${s.tag ? '#' + s.tag : (TV.lang === 'id' ? 'Filter' : 'Filters')}</span></button>
+            </div>
+          </div>
+
+          <div class="dc-m-sum">
+            <div class="dc-m-scell"><span>${TV.esc(m.totalDebit)}</span><strong class="dc-deb">${TV.esc(TV.fmt(led.totalDebit, w.currency))}</strong></div>
+            <div class="dc-m-scell"><span>${TV.esc(m.totalCredit)}</span><strong class="dc-cred">${TV.esc(TV.fmt(led.totalCredit, w.currency))}</strong></div>
+            <div class="dc-m-scell"><span>${TV.esc(led.hideRunningBalance ? m.netChange : m.closingBalance)}</span><strong>${TV.esc(TV.fmt(led.closingBalance, w.currency))}</strong></div>
+          </div>
+
+          ${led.hideRunningBalance ? `<div class="dc-subnote"><span>${TV.esc(m.subsetBalanceNote)}</span></div>` : ''}
+
+          <div class="dc-m-list">
+            ${s.sort === 'asc' ? bfMobile + listHtml : listHtml + bfMobile}
+            <div class="dc-m-foot">
+              <span>${TV.esc(led.hideRunningBalance ? m.netChange : m.closingBalance)} (${TV.esc(m.entriesCount(led.rows.length))})</span>
+              <span>${TV.esc(TV.fmt(led.closingBalance, w.currency))}</span>
+            </div>
+          </div>
+
+          <nav class="dc-m-nav">
+            <button type="button" class="dc-m-tab" data-set="drawer:null">${TV.icon('home', 16, 1.9)}<span>${TV.esc(m.nav.home)}</span></button>
+            <button type="button" class="dc-m-tab is-on" data-set="drawer:null">${TV.icon('wallets', 16, 2)}<span>${TV.esc(m.nav.wallets)}</span></button>
+            <button type="button" class="dc-m-tab" data-set="drawer:filter">${TV.icon('history', 16, 1.9)}<span>${TV.esc(m.nav.history)}</span></button>
+            <button type="button" class="dc-m-tab" data-set="drawer:null">${TV.icon('summary', 16, 1.9)}<span>${TV.esc(m.nav.summary)}</span></button>
+            <button type="button" class="dc-m-tab" data-set="drawer:add">${TV.icon('settings', 16, 1.9)}<span>${TV.esc(m.nav.settings)}</span></button>
+          </nav>
+          ${drawerHtml}
+        </div>`;
+    }
+
+    /* Mount Daylight Folio (Light) */
+    TV.mount(document.getElementById('m-light-ledger'), {
+      shell: 'browser', themeClass: 'dc t-light', isDark: false, width: 1280, height: 720,
+      state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', sidebarCollapsed: false, modal: null },
+      render: renderDesktop,
+    });
+    TV.mount(document.getElementById('m-light-home'), {
+      shell: 'browser', themeClass: 'dc t-light', isDark: false, width: 1280, height: 560,
+      state: { view: 'home', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', sidebarCollapsed: false, modal: null },
+      render: renderDesktop,
+    });
+    TV.mount(document.getElementById('m-light-tablet'), {
+      shell: 'tablet', themeClass: 'dc t-light', width: 900, height: 580,
+      state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', modal: 'add', addKind: 'expense', addTo: 'w2', addAmount: '186.000', addDesc: 'Belanja bumbu dapur', addTags: 'dapur, pasar' },
+      render: renderTablet,
+    });
+    TV.mount(document.getElementById('m-light-phone'), {
+      shell: 'phone', themeClass: 'dc t-light',
+      state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', drawer: null, addKind: 'expense', addTo: 'w2', addAmount: '186.000', addDesc: 'Belanja pasar pagi', addTags: 'dapur' },
+      render: renderPhone,
+    });
+
+    /* Mount Night Folio (Dark) */
+    TV.mount(document.getElementById('m-dark-ledger'), {
+      shell: 'browser', themeClass: 'dc t-dark', isDark: true, width: 1280, height: 720,
+      state: { view: 'wallet', walletId: 'w1', range: 'dec11_12', type: 'all', tag: null, q: '', sort: 'desc', sidebarCollapsed: false, modal: null },
+      render: renderDesktop,
+    });
+    TV.mount(document.getElementById('m-dark-home'), {
+      shell: 'browser', themeClass: 'dc t-dark', isDark: true, width: 1280, height: 560,
+      state: { view: 'home', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', sidebarCollapsed: false, modal: null },
+      render: renderDesktop,
+    });
+    TV.mount(document.getElementById('m-dark-phone'), {
+      shell: 'phone', themeClass: 'dc t-dark',
+      state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', drawer: 'add', addKind: 'expense', addTo: 'w2', addAmount: '186.000', addDesc: 'Kopi & roti pagi', addTags: 'ngopi' },
+      render: renderPhone,
+    });
+    TV.mount(document.getElementById('m-dark-tablet'), {
+      shell: 'tablet', themeClass: 'dc t-dark', width: 900, height: 580,
+      state: { view: 'wallet', walletId: 'w1', range: 'thisMonth', type: 'all', tag: null, q: '', sort: 'desc', modal: 'add', addKind: 'transfer', addTo: 'w2', addAmount: '186.000', addDesc: 'Modal belanja katering', addTags: 'modal' },
+      render: renderTablet,
+    });
+
+    syncPosterLang();
+  </script>
+</body>
+</html>
