@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { AlertCircleIcon, CheckIcon, CloudIcon, WalletIcon } from 'lucide-react'
 import { LANGUAGE_NAMES, useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import { AuthError } from '#/lib/google/auth-client'
@@ -10,12 +12,14 @@ import { useServices } from '#/lib/services'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import type { Language } from '#/lib/settings/device-settings'
 import { useOnline } from '#/lib/use-online'
-import { AppMark, Icon } from '#/features/ui/Icon'
-import type { IconName } from '#/features/ui/Icon'
-import { SlideSwitch } from '#/features/ui/SlideSwitch'
+import { AppMark } from '#/components/AppMark'
+import { Button } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { GoogleMark } from './GoogleMark'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
+type IconComp = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
 function errorMessage(code: AuthErrorCode, m: Messages): string {
   switch (code) {
@@ -33,9 +37,8 @@ function errorMessage(code: AuthErrorCode, m: Messages): string {
 }
 
 /**
- * The first screen without a session (DESIGN.md "Sign in"): brand, the three
- * promises, and Continue with Google in thumb reach. Sign-in runs only from
- * the click, which opens Google's popup (ADR-0001).
+ * First screen without a session: brand mark, the three offline/Drive promises,
+ * language switch, and Continue with Google.
  */
 export function SignInScreen() {
   const { m, language } = useI18n()
@@ -82,76 +85,89 @@ export function SignInScreen() {
     }
   }
 
-  const promises: [IconName, string][] = [
-    ['wallets', m.auth.promiseLocal],
-    ['cloud', m.auth.promiseDrive],
-    ['check', m.auth.promiseServer],
+  const promises: Array<{ key: string; icon: IconComp; text: string }> = [
+    { key: 'local', icon: WalletIcon, text: m.auth.promiseLocal },
+    { key: 'drive', icon: CloudIcon, text: m.auth.promiseDrive },
+    { key: 'server', icon: CheckIcon, text: m.auth.promiseServer },
   ]
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-auto px-6 pt-[calc(16px+var(--sa-top))] pb-[calc(24px+var(--sa-bottom))] md:items-center md:justify-center md:p-10">
+    <div className="fixed inset-0 flex flex-col overflow-auto bg-background px-6 pt-[calc(16px+var(--sa-top))] pb-[calc(24px+var(--sa-bottom))] md:items-center md:justify-center md:p-10">
       <div className="flex justify-end md:absolute md:top-[calc(20px+var(--sa-top))] md:right-6">
         <span id={languageId} className="sr-only">
           {m.settings.language}
         </span>
-        <SlideSwitch
-          labelledBy={languageId}
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          aria-labelledby={languageId}
           value={language}
-          onChange={(next) => deviceSettings.update({ language: next })}
-          options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l], lang: l }))}
-          className="w-[264px]"
-        />
+          onValueChange={(next) => {
+            if (next) deviceSettings.update({ language: next as Language })
+          }}
+        >
+          {LANGUAGES.map((l) => (
+            <ToggleGroupItem key={l} value={l} lang={l}>
+              {LANGUAGE_NAMES[l]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
 
-      <main className="flex flex-1 flex-col md:w-[440px] md:flex-none">
-        <div className="mt-3 md:mt-0">
-          <span className="inline-block rounded-[22px] shadow-[0_2px_0_var(--key-edge),0_8px_20px_var(--drop)]">
-            <AppMark size={88} />
-          </span>
-          <h1 className="mt-[22px] text-[40px] leading-tight font-bold tracking-[-0.02em]">{m.appName}</h1>
-          <p className="mt-2 max-w-[30ch] text-[17px] leading-[1.45] text-fg-muted">{m.auth.tagline}</p>
-          <ul className="readout mt-[22px] flex flex-col gap-2 rounded-plate px-4 py-3.5 text-[15px] leading-[1.45]">
-            {promises.map(([icon, text]) => (
-              <li key={icon} className="flex items-start gap-2.5">
-                <Icon name={icon} size={18} className="mt-px text-readout-muted" />
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
+      <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-6 md:flex-none">
+        <div className="flex flex-col gap-3">
+          <AppMark size={64} className="rounded-2xl border border-border" />
+          <div>
+            <h1 className="text-3xl font-bold tracking-[-0.02em] text-foreground">{m.appName}</h1>
+            <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">{m.auth.tagline}</p>
+          </div>
+          <Card className="gap-2.5 p-3.5">
+            <ul className="flex flex-col gap-2 text-sm text-foreground">
+              {promises.map(({ key, icon: ItemIcon, text }) => (
+                <li key={key} className="flex items-start gap-2.5">
+                  <ItemIcon className="mt-0.5 size-4 flex-none text-muted-foreground" aria-hidden />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
 
-        <div className="mt-auto pt-7">
+        <div className="mt-auto flex flex-col gap-3 md:mt-0">
           {!configured ? (
-            <Notice icon="alert" role="status">
+            <Notice icon={AlertCircleIcon} role="status">
               {m.auth.notConfigured}
             </Notice>
           ) : (
             <>
               {error ? (
-                <Notice icon="alert" role="alert">
+                <Notice icon={AlertCircleIcon} role="alert">
                   {errorMessage(error, m)}
                 </Notice>
               ) : (
                 !online && (
-                  <Notice icon="cloud" role="status" id={noteId} info>
+                  <Notice icon={CloudIcon} role="status" id={noteId} info>
                     {m.auth.offline}
                   </Notice>
                 )
               )}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="lg"
                 disabled={!online}
                 aria-describedby={!online && !error ? noteId : undefined}
                 onClick={handleSignIn}
-                className={`flex min-h-14 w-full items-center justify-center gap-3 rounded-[28px] text-[17px] font-bold ${online ? 'key' : 'unavailable'}`}
+                className="h-11 w-full gap-2.5 text-sm font-semibold"
               >
                 <GoogleMark muted={!online} />
                 {m.auth.continueWithGoogle}
-              </button>
+              </Button>
             </>
           )}
-          <p className="mt-3.5 text-center text-sm text-fg-muted">
-            <Link to="/privacy" className="font-semibold text-fg underline-offset-[3px]">
+          <p className="text-center text-xs text-muted-foreground">
+            <Link to="/privacy" className="font-medium text-foreground underline underline-offset-4">
               {m.auth.privacy}
             </Link>
           </p>
@@ -161,15 +177,14 @@ export function SignInScreen() {
   )
 }
 
-/** A readout-style message directly above the button: errors and the offline note. */
 function Notice({
-  icon,
+  icon: NoticeIcon,
   role,
   id,
   info = false,
   children,
 }: {
-  icon: IconName
+  icon: IconComp
   role: 'alert' | 'status'
   id?: string
   info?: boolean
@@ -179,13 +194,11 @@ function Notice({
     <div
       id={id}
       role={role}
-      className="readout mb-3 flex items-start gap-2.5 rounded-tile px-3.5 py-3 text-[15px] leading-[1.4]"
+      className="flex items-start gap-2.5 rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm leading-snug text-foreground"
     >
-      <Icon
-        name={icon}
-        size={20}
-        strokeWidth={2}
-        className={`mt-px ${info ? 'text-readout-muted' : 'text-[var(--readout-exp)]'}`}
+      <NoticeIcon
+        className={`mt-0.5 size-4 flex-none ${info ? 'text-muted-foreground' : 'text-destructive'}`}
+        aria-hidden
       />
       <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
     </div>

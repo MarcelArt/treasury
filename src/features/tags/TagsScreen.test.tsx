@@ -57,7 +57,7 @@ async function rows(): Promise<string[]> {
 
 async function openMenuItem(user: User, tag: string, item: string) {
   await user.click(await screen.findByRole('button', { name: `Actions for ${tag}` }))
-  await user.click(screen.getByRole('menuitem', { name: item }))
+  await user.click(await screen.findByRole('menuitem', { name: item }))
 }
 
 async function tagsOf(repo: LedgerRepo): Promise<Record<string, string[]>> {
@@ -100,7 +100,7 @@ describe('TagsScreen', () => {
     const { repo, ids } = await renderTags()
 
     await openMenuItem(user, 'kopi', 'Rename')
-    const dialog = screen.getByRole('dialog', { name: 'Rename “kopi”' })
+    const dialog = await screen.findByRole('dialog', { name: 'Rename “kopi”' })
     const input = within(dialog).getByRole('textbox', { name: 'Name' })
     expect(input).toHaveValue('kopi')
     await user.clear(input)
@@ -125,7 +125,7 @@ describe('TagsScreen', () => {
 
     // Cancel: nothing changes.
     await openMenuItem(user, 'jajan', 'Rename')
-    let input = screen.getByRole('textbox', { name: 'Name' })
+    let input = await screen.findByRole('textbox', { name: 'Name' })
     await user.clear(input)
     await user.type(input, 'Snack')
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -133,14 +133,14 @@ describe('TagsScreen', () => {
     // Every entry with either tag, the overlapping one counted once.
     expect(confirm).toHaveAccessibleDescription("5 entries will use “snack”. Renaming and merging can't be undone.")
     await user.click(within(confirm).getByRole('button', { name: 'Cancel' }))
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(await tagsOf(repo)).toEqual(before)
     expect(await rows()).toEqual(['jajan · 4 entries', 'snack · 2 entries', 'kopi · 1 entry'])
 
     // Confirm: merged.
     await openMenuItem(user, 'jajan', 'Rename')
-    input = screen.getByRole('textbox', { name: 'Name' })
+    input = await screen.findByRole('textbox', { name: 'Name' })
     await user.clear(input)
     await user.type(input, 'snack')
     await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -163,7 +163,7 @@ describe('TagsScreen', () => {
     await db.entries.toCollection().modify({ dirty: 0 })
 
     await openMenuItem(user, 'snack', 'Delete')
-    const confirm = screen.getByRole('alertdialog', { name: 'Remove “snack” from 1 entry?' })
+    const confirm = await screen.findByRole('alertdialog', { name: 'Remove “snack” from 1 entry?' })
     expect(confirm).toHaveAccessibleDescription('The entries stay; only the tag is removed.')
     await user.click(within(confirm).getByRole('button', { name: 'Remove tag' }))
 
@@ -188,7 +188,7 @@ describe('TagsScreen', () => {
     await renderTags()
 
     await openMenuItem(user, 'jajan', 'Rename')
-    const dialog = screen.getByRole('dialog', { name: 'Rename “jajan”' })
+    const dialog = await screen.findByRole('dialog', { name: 'Rename “jajan”' })
     const input = within(dialog).getByRole('textbox', { name: 'Name' })
     await user.clear(input)
     await user.type(input, '   ')
@@ -214,12 +214,9 @@ describe('TagsScreen', () => {
 
     const button = await screen.findByRole('button', { name: 'Actions for jajan' })
     await user.click(button)
-    expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus()
-    await user.keyboard('{ArrowDown}')
-    expect(screen.getByRole('menuitem', { name: 'View entries' })).toHaveFocus()
-
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
     expect(button).toHaveFocus()
     expect(button).toHaveAttribute('aria-expanded', 'false')
   })

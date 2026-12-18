@@ -1,42 +1,54 @@
 import { useI18n } from '#/lib/i18n/i18n'
 import type { MonthlyTotals } from '#/lib/ledger/summary'
 import { AmountText } from '#/features/money/AmountText'
+import { Badge } from '#/components/ui/badge'
+import { Card } from '#/components/ui/card'
 
 /**
- * DESIGN.md "Summary cards": one readout per currency with its code and the
- * month, then Income and Expense in their inks (the labels say which; a zero
- * is muted) and the Net, signed and coloured by sign.
+ * Per-currency summary cards showing Income, Expense, and signed Net for the selected month.
  */
 export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTotals[]; monthName: string }) {
   const { m } = useI18n()
   return (
-    <div className="mx-4 mt-2.5 grid gap-2.5 md:mx-6 md:grid-cols-2 min-[62.5rem]:grid-cols-1">
+    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
       {cards.map((card) => (
-        <section key={card.currency} aria-label={card.currency} className="readout rounded-plate px-4 pt-3 pb-3.5">
-          <div className="flex items-baseline justify-between gap-3 text-[13px] font-medium text-readout-muted">
-            <b className="text-sm font-bold text-readout-fg">{card.currency}</b>
-            <span>{monthName}</span>
-          </div>
-          <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
-            <dt className="text-sm font-medium text-readout-muted">{m.entries.income}</dt>
-            <dd className="text-right text-lg font-semibold">
-              <AmountText amount={card.income} currency={card.currency} className={card.income > 0 ? 'text-income' : 'text-readout-muted'} />
-            </dd>
-            <dt className="text-sm font-medium text-readout-muted">{m.entries.expense}</dt>
-            <dd className="text-right text-lg font-semibold">
-              <AmountText amount={card.expense} currency={card.currency} className={card.expense > 0 ? 'text-expense' : 'text-readout-muted'} />
-            </dd>
-            <dt className="mt-0.5 border-t border-readout-fg/18 pt-1.5 text-sm font-medium text-readout-muted">
-              {m.summary.net}
-            </dt>
-            <dd className="mt-0.5 border-t border-readout-fg/18 pt-1.5 text-right text-2xl font-semibold">
-              <AmountText
-                amount={card.net}
-                currency={card.currency}
-                tone={card.net > 0 ? 'income' : card.net < 0 ? 'expense' : 'plain'}
-              />
-            </dd>
-          </dl>
+        <section key={card.currency} aria-label={card.currency}>
+          <Card className="gap-2.5 p-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <Badge variant="outline" className="font-semibold">
+                {card.currency}
+              </Badge>
+              <span className="text-xs text-muted-foreground">{monthName}</span>
+            </div>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5">
+              <dt className="text-xs font-medium text-muted-foreground">{m.entries.income}</dt>
+              <dd className="text-right text-sm font-semibold tabular-nums">
+                <AmountText
+                  amount={card.income}
+                  currency={card.currency}
+                  className={card.income > 0 ? 'text-income' : 'text-muted-foreground'}
+                />
+              </dd>
+              <dt className="text-xs font-medium text-muted-foreground">{m.entries.expense}</dt>
+              <dd className="text-right text-sm font-semibold tabular-nums">
+                <AmountText
+                  amount={card.expense}
+                  currency={card.currency}
+                  className={card.expense > 0 ? 'text-expense' : 'text-muted-foreground'}
+                />
+              </dd>
+              <dt className="mt-0.5 border-t border-border pt-1.5 text-xs font-medium text-muted-foreground">
+                {m.summary.net}
+              </dt>
+              <dd className="mt-0.5 border-t border-border pt-1.5 text-right text-lg font-semibold tabular-nums">
+                <AmountText
+                  amount={card.net}
+                  currency={card.currency}
+                  tone={card.net > 0 ? 'income' : card.net < 0 ? 'expense' : 'plain'}
+                />
+              </dd>
+            </dl>
+          </Card>
         </section>
       ))}
     </div>

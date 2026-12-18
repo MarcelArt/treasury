@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
+import { AlertCircleIcon, AlertTriangleIcon, ArrowLeftRightIcon, UploadIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import { useLedger } from '#/lib/db/ledger-context'
@@ -11,14 +13,29 @@ import { parseBackupFile } from '#/lib/backup/parse-backup'
 import type { ParsedBackup } from '#/lib/backup/parse-backup'
 import { toast } from '#/features/feedback/toast-store'
 import { useSync } from '#/features/sync/SyncProvider'
-import { Dialog } from '#/features/ui/Dialog'
-import { Icon } from '#/features/ui/Icon'
-import { Sheet } from '#/features/ui/Sheet'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '#/components/ui/alert-dialog'
+import { Button } from '#/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '#/components/ui/dialog'
 
 const SHOWN_ISSUES = 5
 const REPORT_TOAST_MS = 6000
-const ACTION = 'inline-flex min-h-12 min-w-24 items-center justify-center gap-2 rounded-[24px] px-[18px] text-[15px] font-semibold'
-const WIDE_KEY = 'key mt-3.5 flex min-h-[52px] w-full items-center justify-center rounded-pill text-base font-bold'
+
+type IconComp = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
 type Step =
   | { kind: 'reading' }
@@ -43,10 +60,9 @@ export function importReportMessage(report: ImportReport, m: Messages, intlLocal
 }
 
 /**
- * Imports a chosen backup file in steps: parse it (and list up to five
- * problems if it can't be imported), preview it with the Merge / Replace
- * choice, confirm Replace, then report in a toast and ask for a sync.
- * Nothing is written before the person picks Merge or confirms Replace.
+ * Imports a chosen backup file in steps: parse it (listing up to five problems
+ * on invalid files), preview it with Merge / Replace choices, confirm Replace
+ * in an `AlertDialog`, then toast the report and trigger a sync.
  */
 export function ImportDialog({ file, onClose }: { file: File; onClose: () => void }) {
   const { m, intlLocale } = useI18n()
@@ -57,8 +73,6 @@ export function ImportDialog({ file, onClose }: { file: File; onClose: () => voi
   const busy = useRef(false)
   const [importing, setImporting] = useState(false)
   const [failed, setFailed] = useState(false)
-  const titleId = useId()
-  const bodyId = useId()
   const howId = useId()
   const clock = () => new Date(services.now()).toISOString()
 
@@ -128,22 +142,27 @@ export function ImportDialog({ file, onClose }: { file: File; onClose: () => voi
       if (!busy.current) setStep({ kind: 'choose', backup: step.backup })
     }
     return (
-      <Dialog role="alertdialog" labelledBy={titleId} describedBy={bodyId} onClose={back}>
-        <h2 id={titleId} className="text-[19px] leading-[1.3] font-bold">
-          {m.backup.replaceTitle}
-        </h2>
-        <p id={bodyId} className="mt-2 text-[15px] leading-[1.45] text-fg-muted">
-          {m.backup.replaceBody(step.removes.wallets, step.removes.entries)}
-        </p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" data-autofocus className={`key ${ACTION}`} onClick={back}>
-            {m.common.cancel}
-          </button>
-          <button type="button" className={`ink-danger ${ACTION}`} onClick={() => void run('replace', step.backup)}>
-            {importing ? m.backup.importing : m.backup.replace}
-          </button>
-        </div>
-      </Dialog>
+      <AlertDialog
+        open
+        onOpenChange={(open) => {
+          if (!open) back()
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{m.backup.replaceTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {m.backup.replaceBody(step.removes.wallets, step.removes.entries)}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{m.common.cancel}</AlertDialogCancel>
+            <Button type="button" variant="destructive" onClick={() => void run('replace', step.backup)}>
+              {importing ? m.backup.importing : m.backup.replace}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     )
   }
 
@@ -161,60 +180,74 @@ export function ImportDialog({ file, onClose }: { file: File; onClose: () => voi
   }
 
   return (
-    <Sheet title={m.backup.importTitle} onClose={close}>
-      <div className="slot mt-3.5 flex items-center gap-3 rounded-tile px-3.5 py-3">
-        <Icon name="arrowUp" size={22} />
-        <span className="min-w-0">
-          <span className="block text-[15px] font-semibold break-all">{file.name}</span>
-          {summary && (
-            <span className="block text-[13px] text-fg-muted" role={step.kind === 'reading' ? 'status' : undefined}>
-              {summary}
-            </span>
-          )}
-        </span>
-      </div>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close()
+      }}
+    >
+      <DialogContent className="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-[460px]">
+        <DialogHeader>
+          <DialogTitle>{m.backup.importTitle}</DialogTitle>
+          <DialogDescription className="sr-only">{m.backup.importTitle}</DialogDescription>
+        </DialogHeader>
 
-      {(step.kind === 'invalid' || step.kind === 'unreadable') && (
-        <IssueList issues={step.kind === 'invalid' ? step.issues : []} m={m} />
-      )}
-
-      {backup && (
-        <div role="group" aria-labelledby={howId} className="mt-4">
-          <h3 id={howId} className="text-[13px] font-semibold text-fg-muted">
-            {m.backup.how}
-          </h3>
-          <Choice
-            icon="transfer"
-            title={m.backup.merge}
-            hint={m.backup.mergeHint}
-            onClick={() => void run('merge', backup)}
-          />
-          <Choice
-            icon="alert"
-            title={m.backup.replace}
-            hint={m.backup.replaceHint}
-            onClick={() => void askReplace(backup)}
-            danger
-          />
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
+          <UploadIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+          <span className="min-w-0">
+            <span className="block text-sm font-medium break-all text-foreground">{file.name}</span>
+            {summary && (
+              <span className="block text-xs text-muted-foreground" role={step.kind === 'reading' ? 'status' : undefined}>
+                {summary}
+              </span>
+            )}
+          </span>
         </div>
-      )}
 
-      {importing && (
-        <p role="status" className="mt-3 text-[15px] text-fg-muted">
-          {m.backup.importing}
-        </p>
-      )}
-      {failed && (
-        <p role="alert" className="mt-3 flex items-start gap-2 text-[15px] font-semibold text-expense">
-          <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
-          {m.backup.importFailed}
-        </p>
-      )}
+        {(step.kind === 'invalid' || step.kind === 'unreadable') && (
+          <IssueList issues={step.kind === 'invalid' ? step.issues : []} m={m} />
+        )}
 
-      <button type="button" className={WIDE_KEY} onClick={close}>
-        {backup ? m.common.cancel : m.common.close}
-      </button>
-    </Sheet>
+        {backup && (
+          <div role="group" aria-labelledby={howId} className="flex flex-col gap-2">
+            <h3 id={howId} className="text-xs font-semibold text-muted-foreground">
+              {m.backup.how}
+            </h3>
+            <Choice
+              icon={ArrowLeftRightIcon}
+              title={m.backup.merge}
+              hint={m.backup.mergeHint}
+              onClick={() => void run('merge', backup)}
+            />
+            <Choice
+              icon={AlertTriangleIcon}
+              title={m.backup.replace}
+              hint={m.backup.replaceHint}
+              onClick={() => void askReplace(backup)}
+              danger
+            />
+          </div>
+        )}
+
+        {importing && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {m.backup.importing}
+          </p>
+        )}
+        {failed && (
+          <p role="alert" className="flex items-start gap-1.5 text-xs font-medium text-destructive">
+            <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{m.backup.importFailed}</span>
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={close}>
+            {backup ? m.common.cancel : m.common.close}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -222,32 +255,32 @@ function IssueList({ issues, m }: { issues: BackupIssue[]; m: Messages }) {
   const shown = issues.slice(0, SHOWN_ISSUES)
   const more = issues.length - shown.length
   return (
-    <div role="alert" className="mt-4">
-      <p className="flex items-start gap-2 text-[15px] font-semibold text-expense">
-        <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
-        {issues.length === 0 ? m.backup.unreadable : m.backup.invalidTitle}
+    <div role="alert" className="flex flex-col gap-1.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+      <p className="flex items-start gap-2 text-sm font-semibold text-destructive">
+        <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span>{issues.length === 0 ? m.backup.unreadable : m.backup.invalidTitle}</span>
       </p>
-      <p className="mt-1 text-[15px] text-fg-muted">{m.backup.invalidBody}</p>
+      <p className="text-xs text-muted-foreground">{m.backup.invalidBody}</p>
       {shown.length > 0 && (
-        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[14px] leading-[1.4] break-words">
+        <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-xs leading-relaxed break-words text-foreground">
           {shown.map((issue, i) => (
             <li key={i}>{describeIssue(issue, m)}</li>
           ))}
         </ul>
       )}
-      {more > 0 && <p className="mt-1 text-[14px] text-fg-muted">{m.backup.moreIssues(more)}</p>}
+      {more > 0 && <p className="text-xs text-muted-foreground">{m.backup.moreIssues(more)}</p>}
     </div>
   )
 }
 
 function Choice({
-  icon,
+  icon: ChoiceIcon,
   title,
   hint,
   onClick,
   danger = false,
 }: {
-  icon: 'transfer' | 'alert'
+  icon: IconComp
   title: string
   hint: string
   onClick: () => void
@@ -257,12 +290,15 @@ function Choice({
     <button
       type="button"
       onClick={onClick}
-      className="plate mt-2.5 flex w-full items-start gap-3 rounded-plate p-3.5 text-left"
+      className="flex w-full items-start gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-accent/50"
     >
-      <Icon name={icon} size={22} strokeWidth={danger ? 2 : 1.75} className="mt-0.5 text-fg-muted" />
+      <ChoiceIcon
+        className={`mt-0.5 size-4 flex-none ${danger ? 'text-destructive' : 'text-muted-foreground'}`}
+        aria-hidden
+      />
       <span className="min-w-0">
-        <span className={`block text-base font-bold ${danger ? 'text-expense' : ''}`}>{title}</span>
-        <span className="mt-[3px] block text-[14px] leading-[1.4] text-fg-muted">{hint}</span>
+        <span className={`block text-sm font-semibold ${danger ? 'text-destructive' : 'text-foreground'}`}>{title}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{hint}</span>
       </span>
     </button>
   )

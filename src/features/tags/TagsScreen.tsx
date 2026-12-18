@@ -1,21 +1,29 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import { ChevronLeftIcon, HistoryIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useTags } from '#/lib/db/hooks'
 import { normalizeTag } from '#/lib/ledger/tags'
-import { SyncIndicator } from '#/features/sync/SyncIndicator'
-import { Icon } from '#/features/ui/Icon'
+import { ScreenHeader } from '#/features/shell/ScreenHeader'
+import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '#/components/ui/dropdown-menu'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '#/components/ui/input-group'
 import { DeleteTagDialog } from './DeleteTagDialog'
 import { RenameTagDialog } from './RenameTagDialog'
 
-const MENU_ITEM = 'flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[15px] font-medium no-underline outline-none focus-visible:bg-[var(--slot)] hover:bg-[var(--slot)]'
-
 /**
  * Settings › Tags: every tag in use with its entry count, most used first.
- * Each row's menu renames the tag (merging into an existing one, after a
- * confirmation), removes it from every entry, or opens History filtered to
- * it. Tags exist only on entries, so a tag left on none drops off the list.
+ * Each row's DropdownMenu renames (or merges) the tag, removes it from every
+ * entry, or opens History filtered to it.
  */
 export function TagsScreen() {
   const { m } = useI18n()
@@ -32,38 +40,34 @@ export function TagsScreen() {
   }, [tags, query])
 
   return (
-    <div className="md:max-w-[760px]">
-      <header className="sticky top-0 z-20 bg-bg px-5 pt-[calc(4px+var(--sa-top))] pb-1 md:static md:px-6 md:pt-[calc(14px+var(--sa-top))]">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            to="/settings"
-            className="-ml-2.5 inline-flex min-h-11 items-center gap-1 px-2 text-[15px] font-semibold no-underline"
-          >
-            <Icon name="chevLeft" size={20} strokeWidth={2} />
-            {m.nav.settings}
-          </Link>
-          <span className="md:hidden">
-            <SyncIndicator />
-          </span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-[-0.01em] md:text-[26px]">{m.tags.title}</h1>
-      </header>
+    <div className="flex min-w-0 flex-col">
+      <ScreenHeader
+        title={m.tags.title}
+        leading={
+          <Button asChild variant="ghost" size="sm" className="-ml-1.5 gap-1 px-2 text-muted-foreground hover:text-foreground">
+            <Link to="/settings" className="no-underline">
+              <ChevronLeftIcon className="size-4" aria-hidden="true" />
+              <span>{m.nav.settings}</span>
+            </Link>
+          </Button>
+        }
+      />
 
-      {tags && tags.length === 0 && (
-        <div className="mx-6 mt-7 text-center">
-          <div className="readout rounded-plate px-[18px] py-[22px]">
-            <p className="text-[15px]">{m.tags.emptyTitle}</p>
-          </div>
-          <p className="mx-auto mt-[18px] max-w-[34ch] text-[15px] leading-[1.45] text-fg-muted">{m.tags.emptyBody}</p>
-        </div>
-      )}
+      <div className="flex w-full max-w-3xl flex-col gap-3 p-3 md:p-4">
+        {tags && tags.length === 0 && (
+          <Card className="items-center gap-2 p-6 text-center">
+            <p className="text-sm font-medium text-foreground">{m.tags.emptyTitle}</p>
+            <p className="max-w-[38ch] text-xs leading-relaxed text-muted-foreground">{m.tags.emptyBody}</p>
+          </Card>
+        )}
 
-      {tags && tags.length > 0 && (
-        <>
-          <div className="mx-4 mt-1 md:mx-6">
-            <label className="slot flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-fg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus md:max-w-[480px]">
-              <Icon name="search" size={19} />
-              <input
+        {tags && tags.length > 0 && (
+          <>
+            <InputGroup className="h-9 max-w-sm md:h-8">
+              <InputGroupAddon align="inline-start">
+                <SearchIcon className="size-3.5" aria-hidden="true" />
+              </InputGroupAddon>
+              <InputGroupInput
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -72,40 +76,50 @@ export function TagsScreen() {
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-muted"
               />
-            </label>
-          </div>
+              {query !== '' && (
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton size="icon-xs" aria-label={m.history.clearAll} onClick={() => setQuery('')}>
+                    <XIcon className="size-3" aria-hidden="true" />
+                  </InputGroupButton>
+                </InputGroupAddon>
+              )}
+            </InputGroup>
 
-          <section aria-labelledby={listHeadingId} className="mt-[18px]">
-            <h2 id={listHeadingId} className="mx-5 mb-1.5 text-sm font-semibold text-fg-muted md:mx-6">
-              {m.tags.tagCount(shown.length)}
-            </h2>
-            {shown.length > 0 ? (
-              <ul aria-labelledby={listHeadingId} className="plate mx-4 rounded-plate md:mx-6">
-                {shown.map((t, i) => (
-                  <li key={t.tag} className="relative flex min-h-14 items-center gap-3 py-1.5 pr-2 pl-4">
-                    {i > 0 && <span aria-hidden="true" className="absolute top-0 right-0 left-4 h-px bg-border" />}
-                    <span className="min-w-0 flex-1">
-                      <span className="key inline-flex h-[30px] max-w-full items-center rounded-chip px-2.5 text-sm font-semibold">
-                        <span className="truncate">{t.tag}</span>
-                      </span>
-                    </span>
-                    <span className="flex-none text-sm text-fg-muted">{m.tags.entryCount(t.count)}</span>
-                    <TagMenu
-                      tag={t.tag}
-                      onRename={() => setRenaming(t.tag)}
-                      onDelete={() => setDeleting({ tag: t.tag, count: t.count })}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mx-5 mt-2 text-[15px] text-fg-muted md:mx-6">{m.tags.noMatch}</p>
-            )}
-          </section>
-        </>
-      )}
+            <section aria-labelledby={listHeadingId} className="flex flex-col gap-2">
+              <h2 id={listHeadingId} className="text-xs font-semibold text-muted-foreground">
+                {m.tags.tagCount(shown.length)}
+              </h2>
+
+              {shown.length > 0 ? (
+                <Card className="gap-0 overflow-hidden py-0">
+                  <ul aria-labelledby={listHeadingId} className="divide-y divide-border">
+                    {shown.map((t) => (
+                      <li key={t.tag} className="flex min-h-11 items-center gap-3 px-3 py-1.5 transition-colors hover:bg-muted/40">
+                        <span className="min-w-0 flex-1">
+                          <Badge variant="secondary" className="max-w-full font-medium">
+                            <span className="truncate">{t.tag}</span>
+                          </Badge>
+                        </span>
+                        <span className="flex-none text-xs text-muted-foreground tabular-nums">
+                          {m.tags.entryCount(t.count)}
+                        </span>
+                        <TagMenu
+                          tag={t.tag}
+                          onRename={() => setRenaming(t.tag)}
+                          onDelete={() => setDeleting({ tag: t.tag, count: t.count })}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : (
+                <Card className="p-5 text-center text-sm text-muted-foreground">{m.tags.noMatch}</Card>
+              )}
+            </section>
+          </>
+        )}
+      </div>
 
       {renaming !== null && tags && (
         <RenameTagDialog from={renaming} tags={tags} onClose={() => setRenaming(null)} />
@@ -117,111 +131,43 @@ export function TagsScreen() {
   )
 }
 
-/**
- * A row's "⋯" menu button (`aria-haspopup="menu"`). The menu takes focus on
- * open; arrow keys, Home and End move through it, Escape closes it and
- * returns focus to the button, and so does a click outside it.
- */
 function TagMenu({ tag, onRename, onDelete }: { tag: string; onRename: () => void; onDelete: () => void }) {
   const { m } = useI18n()
-  const [open, setOpen] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
-  const menuId = useId()
-
-  useEffect(() => {
-    if (!open) return
-    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
-    function onPointerDown(event: PointerEvent) {
-      const target = event.target as Node
-      if (!menu.current?.contains(target) && !button.current?.contains(target)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [open])
-
-  /** Closes the menu with focus back on its button, so a dialog opened next returns focus there. */
-  function choose(action?: () => void) {
-    button.current?.focus()
-    setOpen(false)
-    action?.()
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
-    const at = items.indexOf(document.activeElement as HTMLElement)
-    const move = (to: number) => {
-      event.preventDefault()
-      items[(to + items.length) % items.length]?.focus()
-    }
-    switch (event.key) {
-      case 'ArrowDown':
-        return move(at + 1)
-      case 'ArrowUp':
-        return move(at - 1)
-      case 'Home':
-        return move(0)
-      case 'End':
-        return move(items.length - 1)
-      case 'Escape':
-        event.preventDefault()
-        event.stopPropagation()
-        return choose()
-      case 'Tab':
-        setOpen(false)
-        return
-    }
-  }
 
   return (
-    <div className="relative flex-none">
-      <button
-        ref={button}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        aria-label={m.tags.actions(tag)}
-        onClick={() => setOpen((o) => !o)}
-        className="grid size-11 place-items-center rounded-full text-fg-muted hover:text-fg"
-      >
-        <Icon name="more" />
-      </button>
-      {open && (
-        <div
-          ref={menu}
-          id={menuId}
-          role="menu"
-          aria-label={tag}
-          onKeyDown={onKeyDown}
-          className="floating absolute top-[calc(100%+2px)] right-0 z-30 w-[220px] rounded-tile p-1.5"
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={m.tags.actions(tag)}
+          className="text-muted-foreground hover:text-foreground"
         >
-          <button type="button" role="menuitem" tabIndex={-1} className={MENU_ITEM} onClick={() => choose(onRename)}>
-            <Icon name="settings" size={18} />
-            {m.tags.rename}
-          </button>
-          <Link
-            to="/history"
-            search={{ tags: [tag] }}
-            role="menuitem"
-            tabIndex={-1}
-            className={`${MENU_ITEM} text-fg`}
-          >
-            <Icon name="history" size={18} />
-            {m.tags.viewEntries}
-          </Link>
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            className={`${MENU_ITEM} text-expense`}
-            onClick={() => choose(onDelete)}
-          >
-            <Icon name="trash" size={18} />
-            {m.common.delete}
-          </button>
-        </div>
-      )}
-    </div>
+          <MoreHorizontalIcon className="size-4" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuGroup>
+          <DropdownMenuItem onSelect={onRename}>
+            <PencilIcon className="size-4" aria-hidden="true" />
+            <span>{m.tags.rename}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/history" search={{ tags: [tag] }} className="no-underline">
+              <HistoryIcon className="size-4" aria-hidden="true" />
+              <span>{m.tags.viewEntries}</span>
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Trash2Icon className="size-4" aria-hidden="true" />
+            <span>{m.common.delete}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

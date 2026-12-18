@@ -5,7 +5,7 @@ import { renderApp } from '#/test/render-app'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
 import { HomeScreen } from './HomeScreen'
 
-const plain = (text: string | null) => text?.replace(/ /g, ' ')
+const plain = (text: string | null) => text?.replace(/\u00a0/g, ' ')
 
 async function income(repo: LedgerRepo, name: string, currency: string, amount: number) {
   const wallet = await repo.createWallet({ name, currency })
@@ -22,8 +22,8 @@ async function seedWallets(repo: LedgerRepo) {
   await repo.updateWallet(old.id, { archived: true })
 }
 
-/** Waits for the wallet tiles, then returns the tile named `name`. */
-async function walletCard(name: RegExp, region = 'Wallets') {
+/** Waits for the wallet cards, then returns the card link named `name`. */
+async function walletLink(name: RegExp, region = 'Wallets') {
   return within(await screen.findByRole('region', { name: region })).getByRole('link', { name })
 }
 
@@ -41,59 +41,68 @@ describe('HomeScreen', () => {
 
     const create = await screen.findByRole('button', { name: 'Create your first wallet' })
     expect(screen.getByRole('heading', { name: 'No wallets yet' })).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Totals' })).getByText('Totals appear once you have a wallet.')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Totals' })).getByText('Totals appear once you have a wallet.'),
+    ).toBeInTheDocument()
 
     await user.click(create)
     expect(await screen.findByRole('dialog', { name: 'New wallet' })).toBeInTheDocument()
   })
 
-  it('shows one total per currency over active wallets, unconverted, and a card per active wallet', async () => {
-    await renderApp(<HomeScreen />, { seed: seedWallets })
+  it('shows per-currency totals, active wallet cards with quick + links, and omits archived wallets', async () => {
+    const { repo } = await renderApp(<HomeScreen />, { seed: seedWallets })
 
-    await walletCard(/Personal/)
+    await walletLink(/^Personal/)
+    const personal = (await repo.snapshot()).wallets.find((w) => w.name === 'Personal')!
     expect(totals('Totals')).toEqual(['IDR 1,250,000', '$12.50'])
 
-    const cards = within(screen.getByRole('region', { name: 'Wallets' })).getAllByRole('link')
-    expect(cards.map((card) => plain(card.textContent))).toEqual(['CateringIDR 250,000', 'PersonalIDR 1,000,000', 'Savings USD$12.50'])
+    const walletsRegion = screen.getByRole('region', { name: 'Wallets' })
+    expect(within(walletsRegion).getByRole('link', { name: /^Catering/ })).toBeInTheDocument()
+    expect(within(walletsRegion).getByRole('link', { name: /^Personal/ })).toBeInTheDocument()
+    expect(within(walletsRegion).getByRole('link', { name: /^Savings USD/ })).toBeInTheDocument()
     expect(screen.queryByText('Arisan 2025')).not.toBeInTheDocument()
+
+    const quickAdd = within(walletsRegion).getByRole('link', { name: 'Add entry to Personal' })
+    expect(quickAdd).toHaveAttribute('href', `/wallets/${personal.id}?add=expense`)
   })
 
   it('formats totals in Indonesian', async () => {
     await renderApp(<HomeScreen />, { seed: seedWallets, language: 'id' })
 
-    await walletCard(/Personal/, 'Dompet')
+    await walletLink(/^Personal/, 'Dompet')
     expect(totals('Total')).toEqual(['Rp 1.250.000', 'US$12,50'])
   })
 
-  it('shows a wallet below zero in the expense ink with a warning', async () => {
+  it('shows a wallet below zero in the expense ink with a warning badge', async () => {
     await renderApp(<HomeScreen />, {
       seed: async (repo) => {
-        const rent = await repo.createWallet({ name: 'Rent', currency: 'IDR' })
+        const rent = await repo.createWallet({ name: 'Sewa rumah', currency: 'IDR' })
         await repo.addEntry({ walletId: rent.id, kind: 'expense', amount: 50_000_000, description: 'Deposit', tags: [] })
       },
     })
 
-    const card = await walletCard(/Rent/)
+    const link = await walletLink(/^Sewa rumah/)
+    const card = link.closest('.relative')!
     const balance = card.querySelector('[data-sign]')
     expect(balance).toHaveAttribute('data-sign', 'negative')
     expect(balance).toHaveClass('text-expense')
     expect(plain(balance?.textContent ?? null)).toBe('−IDR 500,000')
-    expect(within(card).getByText('Below zero')).toBeInTheDocument()
-    expect(totals('Totals')).toEqual(['IDR −500,000'])
+    expect(within(card as HTMLElement).getByText('Below zero')).toBeInTheDocument()
+    expect(totals('Totals')).toEqual(['−IDR 500,000'])
   })
 
   it('updates the totals when an entry is added', async () => {
     const { repo } = await renderApp(<HomeScreen />, { seed: seedWallets })
 
-    await walletCard(/Personal/)
+    await walletLink(/^Personal/)
     const usd = (await repo.snapshot()).wallets.find((w) => w.currency === 'USD')!
     await repo.addEntry({ walletId: usd.id, kind: 'expense', amount: 250, description: 'Fee', tags: [] })
 
-    expect(await screen.findByText('10')).toBeInTheDocument()
-    expect(totals('Totals')).toEqual(['IDR 1,250,000', '$10'])
+    await waitFor(() => expect(totals('Totals')).toEqual(['IDR 1,250,000', '$10']))
   })
 
-  it('lists the 10 most recent entries, newest first, with a link to History', async () => {
+  it('lists the 10 most recent entries newest first, opens EditEntryOverlay on click, and links to History', async () => {
+    const user = userEvent.setup()
     const { repo } = await renderApp(<HomeScreen />, {
       seed: async (repo) => {
         const wallet = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
@@ -113,17 +122,21 @@ describe('HomeScreen', () => {
     const recent = await screen.findByRole('region', { name: 'Recent entries' })
     const rows = within(recent).getAllByRole('listitem')
     expect(rows).toHaveLength(10)
-    expect(rows.map((row) => row.querySelector('a > span > span')?.textContent)).toEqual(
+    expect(rows.map((row) => row.querySelector('button > span > span')?.textContent)).toEqual(
       [12, 11, 10, 9, 8, 7, 6, 5, 4, 3].map((day) => `Entry ${day}`),
     )
-    expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', expect.stringMatching(/^\/entries\/.+/))
     expect(within(recent).getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/history')
-    expect(totals('Totals')).toEqual(['IDR −12,000'])
+    expect(totals('Totals')).toEqual(['−IDR 12,000'])
+
+    await user.click(within(recent).getByRole('button', { name: /Entry 12/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' })
+    expect(await within(dialog).findByRole('textbox', { name: 'Description' })).toHaveValue('Entry 12')
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
     const wallet = (await repo.snapshot()).wallets[0]
     await repo.addEntry({ walletId: wallet.id, kind: 'income', amount: 10_000, description: 'Refund', tags: [] })
 
-    await waitFor(() => expect(totals('Totals')).toEqual(['IDR −11,900']))
+    await waitFor(() => expect(totals('Totals')).toEqual(['−IDR 11,900']))
     expect(within(recent).getAllByRole('listitem')).toHaveLength(10)
     expect(within(recent).getByText('Refund')).toBeInTheDocument()
   })

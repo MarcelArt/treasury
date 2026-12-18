@@ -1,41 +1,24 @@
-import { useId, useMemo } from 'react'
-import type { ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { Wallet } from '#/lib/ledger/types'
-import { Sheet } from '#/features/ui/Sheet'
-import { SlideSwitch } from '#/features/ui/SlideSwitch'
+import { Button } from '#/components/ui/button'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '#/components/ui/drawer'
+import { Input } from '#/components/ui/input'
+import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { cleanFilters, dateRangePresets, matchingDatePreset } from './history-filters'
 import type { DatePresetKey, HistoryFilters, HistoryTypeFilter } from './history-filters'
 
-const GROUP_HEADING = 'mx-0.5 mb-1.5 text-[13px] font-semibold text-fg-muted'
-
-function OptionChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`${
-        active ? 'option-on font-semibold' : 'key font-medium'
-      } relative inline-flex h-10 items-center gap-1.5 rounded-xl px-[13px] text-sm whitespace-nowrap after:absolute after:-inset-x-[3px] after:-inset-y-0.5`}
-    >
-      {children}
-    </button>
-  )
-}
-
 /**
- * Filter sheet for History: wallet (including archived wallets), entry type
- * (Any / Expense / Income / Transfer), multi-tag intersection, and local date
- * range with This month, Last month, and Last 30 days shortcuts.
+ * Mobile bottom filter `Drawer` for History: wallet (including archived wallets),
+ * entry type (Any / Expense / Income / Transfer), multi-tag intersection, and
+ * local date range with presets.
  */
 export function FilterSheet({
   filters,
@@ -57,7 +40,6 @@ export function FilterSheet({
   onClose: () => void
 }) {
   const { m } = useI18n()
-  const typeGroupId = useId()
   const presets = useMemo(() => dateRangePresets(today), [today])
   const activePreset = matchingDatePreset(filters.from, filters.to, presets)
 
@@ -89,117 +71,155 @@ export function FilterSheet({
   const typeValue: 'any' | HistoryTypeFilter = filters.type ?? 'any'
 
   return (
-    <Sheet
-      title={m.history.filters}
-      onClose={onClose}
-      headerAction={
-        <button
-          type="button"
-          onClick={onClearAll}
-          className="inline-flex min-h-11 items-center px-1 text-sm font-semibold underline decoration-border decoration-1 underline-offset-3"
-        >
-          {m.history.clearAll}
-        </button>
-      }
+    <Drawer
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
     >
-      <div className="mt-3">
-        <h3 className={GROUP_HEADING}>{m.entries.wallet}</h3>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <OptionChip active={filters.wallet === undefined} onClick={() => update({ wallet: undefined })}>
-            {m.history.allWallets}
-          </OptionChip>
-          {orderedWallets.map((w) => (
-            <OptionChip
-              key={w.id}
-              active={filters.wallet === w.id}
-              onClick={() => update({ wallet: filters.wallet === w.id ? undefined : w.id })}
-            >
-              {w.archived ? `${w.name} (${m.history.archived})` : w.name}
-            </OptionChip>
-          ))}
-        </div>
-      </div>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>{m.history.filters}</DrawerTitle>
+          <DrawerDescription className="sr-only">{m.history.filters}</DrawerDescription>
+        </DrawerHeader>
 
-      <div className="mt-3">
-        <h3 id={typeGroupId} className={GROUP_HEADING}>
-          {m.entries.kind}
-        </h3>
-        <SlideSwitch
-          labelledBy={typeGroupId}
-          value={typeValue}
-          onChange={(next) => update({ type: next === 'any' ? undefined : next })}
-          options={[
-            { value: 'any', label: m.history.anyType },
-            { value: 'expense', label: m.entries.expense },
-            { value: 'income', label: m.entries.income },
-            { value: 'transfer', label: m.entries.transfer },
-          ]}
-        />
-      </div>
-
-      <div className="mt-3">
-        <h3 className={GROUP_HEADING}>{m.entries.tags}</h3>
-        {allTags.length === 0 ? (
-          <p className="mx-0.5 text-sm text-fg-muted">{m.history.noTagsYet}</p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {allTags.map((tag) => (
-              <OptionChip key={tag} active={(filters.tags ?? []).includes(tag)} onClick={() => toggleTag(tag)}>
-                {tag}
-              </OptionChip>
-            ))}
+        <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-2">
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">{m.entries.wallet}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                variant={filters.wallet === undefined ? 'secondary' : 'outline'}
+                size="sm"
+                aria-pressed={filters.wallet === undefined}
+                onClick={() => update({ wallet: undefined })}
+              >
+                {m.history.allWallets}
+              </Button>
+              {orderedWallets.map((w) => {
+                const active = filters.wallet === w.id
+                return (
+                  <Button
+                    key={w.id}
+                    type="button"
+                    variant={active ? 'secondary' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    onClick={() => update({ wallet: active ? undefined : w.id })}
+                  >
+                    {w.archived ? `${w.name} (${m.history.archived})` : w.name}
+                  </Button>
+                )
+              })}
+            </div>
           </div>
-        )}
-      </div>
 
-      <div className="mt-3">
-        <h3 className={GROUP_HEADING}>{m.history.dateRange}</h3>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <OptionChip active={activePreset === 'thisMonth'} onClick={() => togglePreset('thisMonth')}>
-            {m.history.thisMonth}
-          </OptionChip>
-          <OptionChip active={activePreset === 'lastMonth'} onClick={() => togglePreset('lastMonth')}>
-            {m.history.lastMonth}
-          </OptionChip>
-          <OptionChip active={activePreset === 'last30Days'} onClick={() => togglePreset('last30Days')}>
-            {m.history.last30Days}
-          </OptionChip>
-        </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
-          <label className="block">
-            <span className="mx-0.5 mb-1 block text-xs font-medium text-fg-muted">{m.history.fromDate}</span>
-            <span className="slot flex min-h-11 items-center rounded-xl px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
-              <input
-                type="date"
-                value={filters.from ?? ''}
-                max={filters.to}
-                onChange={(e) => update({ from: e.target.value || undefined })}
-                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold outline-none"
-              />
-            </span>
-          </label>
-          <label className="block">
-            <span className="mx-0.5 mb-1 block text-xs font-medium text-fg-muted">{m.history.toDate}</span>
-            <span className="slot flex min-h-11 items-center rounded-xl px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
-              <input
-                type="date"
-                value={filters.to ?? ''}
-                min={filters.from}
-                onChange={(e) => update({ to: e.target.value || undefined })}
-                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold outline-none"
-              />
-            </span>
-          </label>
-        </div>
-      </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">{m.entries.kind}</span>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              aria-label={m.entries.kind}
+              value={typeValue}
+              onValueChange={(next) => {
+                if (!next) return
+                update({ type: next === 'any' ? undefined : (next as HistoryTypeFilter) })
+              }}
+              className="w-full"
+            >
+              <ToggleGroupItem value="any" className="flex-1">
+                {m.history.anyType}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="expense" className="flex-1">
+                {m.entries.expense}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="income" className="flex-1">
+                {m.entries.income}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="transfer" className="flex-1">
+                {m.entries.transfer}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
 
-      <button
-        type="button"
-        onClick={onClose}
-        className="ink mt-[18px] flex min-h-[52px] w-full items-center justify-center rounded-pill text-base font-bold"
-      >
-        {m.history.showResults(matchCount)}
-      </button>
-    </Sheet>
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">{m.entries.tags}</span>
+            {allTags.length === 0 ? (
+              <p className="text-xs text-muted-foreground">{m.history.noTagsYet}</p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {allTags.map((tag) => {
+                  const active = (filters.tags ?? []).includes(tag)
+                  return (
+                    <Button
+                      key={tag}
+                      type="button"
+                      variant={active ? 'secondary' : 'outline'}
+                      size="sm"
+                      aria-pressed={active}
+                      onClick={() => toggleTag(tag)}
+                    >
+                      {tag}
+                    </Button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">{m.history.dateRange}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(['thisMonth', 'lastMonth', 'last30Days'] as const).map((key) => (
+                <Button
+                  key={key}
+                  type="button"
+                  variant={activePreset === key ? 'secondary' : 'outline'}
+                  size="sm"
+                  aria-pressed={activePreset === key}
+                  onClick={() => togglePreset(key)}
+                >
+                  {m.history[key]}
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">{m.history.fromDate}</span>
+                <Input
+                  type="date"
+                  aria-label={m.history.fromDate}
+                  value={filters.from ?? ''}
+                  max={filters.to}
+                  onChange={(e) => update({ from: e.target.value || undefined })}
+                  className="h-8 text-xs"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground">{m.history.toDate}</span>
+                <Input
+                  type="date"
+                  aria-label={m.history.toDate}
+                  value={filters.to ?? ''}
+                  min={filters.from}
+                  onChange={(e) => update({ to: e.target.value || undefined })}
+                  className="h-8 text-xs"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <DrawerFooter className="flex-row gap-2">
+          <Button type="button" variant="outline" className="flex-1" onClick={onClearAll}>
+            {m.history.clearAll}
+          </Button>
+          <Button type="button" className="flex-1" onClick={onClose}>
+            {m.history.showResults(matchCount)}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   )
 }

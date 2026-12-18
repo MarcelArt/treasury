@@ -1,40 +1,41 @@
 import { useId } from 'react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { AmountText } from '#/features/money/AmountText'
+import { Card } from '#/components/ui/card'
 
 /**
- * Home's totals readout (DESIGN.md "Readout"): one row per currency across
- * the active wallets, never converted. The first row is large and the rest
- * smaller, each with the currency symbol on the left.
+ * Compact per-currency totals strip across active wallets, never converted.
  */
 export function TotalsStrip({ totals }: { totals: ReadonlyArray<{ currency: string; total: number }> }) {
   const { m } = useI18n()
   const titleId = useId()
+
   return (
-    <section aria-labelledby={titleId} className="readout mx-4 mt-0.5 rounded-plate px-[18px] py-3 md:mx-6">
-      <div className="flex items-baseline justify-between gap-3 text-[13px] font-medium text-readout-muted">
-        <h2 id={titleId}>{m.home.totals}</h2>
-        {totals.length > 0 && <span className="hidden md:inline">{m.home.totalsHint}</span>}
-      </div>
-      {totals.length === 0 ? (
-        <p className="pt-1.5 pb-0.5 text-[15px]">{m.home.noTotals}</p>
-      ) : (
-        <ul>
-          {totals.map(({ currency, total }, i) => (
-            <li key={currency}>
-              <AmountText
-                split
-                amount={total}
-                currency={currency}
-                tone="balance"
-                numberClassName={
-                  i === 0 ? 'text-[36px] leading-[1.2] font-medium tracking-[-0.015em]' : 'text-[22px] leading-[1.3] font-medium'
-                }
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+    <section aria-labelledby={titleId}>
+      <Card className="gap-1.5 px-3.5 py-2.5">
+        <div className="flex items-baseline justify-between gap-3 text-xs text-muted-foreground">
+          <h2 id={titleId} className="font-medium">
+            {m.home.totals}
+          </h2>
+          {totals.length > 0 && <span className="hidden md:inline">{m.home.totalsHint}</span>}
+        </div>
+        {totals.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{m.home.noTotals}</p>
+        ) : (
+          <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+            {totals.map(({ currency, total }) => (
+              <li key={currency} className="flex items-baseline gap-1.5">
+                <AmountText
+                  amount={total}
+                  currency={currency}
+                  tone="balance"
+                  className="text-xl font-semibold tracking-[-0.015em]"
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </section>
   )
 }

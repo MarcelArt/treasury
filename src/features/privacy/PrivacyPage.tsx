@@ -1,12 +1,15 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
+import { CheckIcon, ChevronLeftIcon } from 'lucide-react'
 import { LANGUAGE_NAMES, useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import type { Language } from '#/lib/settings/device-settings'
-import { AppMark, Icon } from '#/features/ui/Icon'
-import { SlideSwitch } from '#/features/ui/SlideSwitch'
+import { AppMark } from '#/components/AppMark'
+import { Button } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 
 /** Where privacy questions go. The page's only copy of the address, in both languages. */
 export const PRIVACY_CONTACT_EMAIL = 'marcel.aritonang@gmail.com'
@@ -61,7 +64,7 @@ const TEXT: Record<Language, (m: Messages) => PrivacyText> = {
         heading: 'What Treasury does not do',
         body: (
           <>
-            <ul className="mt-2.5 list-disc pl-[22px] [&>li+li]:mt-1.5">
+            <ul className="mt-2.5 flex list-disc flex-col gap-1.5 pl-5">
               <li>
                 The server that runs Treasury only sends the app's files. It never receives your ledger, your Google
                 tokens or your password: your browser talks to Google directly.
@@ -79,7 +82,7 @@ const TEXT: Record<Language, (m: Messages) => PrivacyText> = {
       {
         heading: 'How to delete everything',
         body: (
-          <ol className="mt-2.5 list-decimal pl-[22px] [&>li+li]:mt-1.5">
+          <ol className="mt-2.5 flex list-decimal flex-col gap-1.5 pl-5">
             <li>
               In {m.nav.settings}, choose {m.auth.signOut} and leave “{m.auth.removeLocal}” ticked. Do this on every
               device you use.
@@ -139,7 +142,7 @@ const TEXT: Record<Language, (m: Messages) => PrivacyText> = {
         heading: 'Apa yang tidak dilakukan Treasury',
         body: (
           <>
-            <ul className="mt-2.5 list-disc pl-[22px] [&>li+li]:mt-1.5">
+            <ul className="mt-2.5 flex list-disc flex-col gap-1.5 pl-5">
               <li>
                 Server yang menjalankan Treasury hanya mengirim berkas aplikasi. Server itu tidak pernah menerima buku
                 kas, token Google, atau kata sandi Anda: browser Anda berhubungan langsung dengan Google.
@@ -157,7 +160,7 @@ const TEXT: Record<Language, (m: Messages) => PrivacyText> = {
       {
         heading: 'Cara menghapus semuanya',
         body: (
-          <ol className="mt-2.5 list-decimal pl-[22px] [&>li+li]:mt-1.5">
+          <ol className="mt-2.5 flex list-decimal flex-col gap-1.5 pl-5">
             <li>
               Di {m.nav.settings}, pilih {m.auth.signOut} dan biarkan “{m.auth.removeLocal}” tercentang. Lakukan di setiap
               perangkat yang Anda pakai.
@@ -187,9 +190,8 @@ const TEXT: Record<Language, (m: Messages) => PrivacyText> = {
 }
 
 /**
- * The public privacy page (DESIGN.md: long-form 16px / 1.65, measure 66ch).
- * Outside `_app`, so it needs no sign-in; Google's consent screen links here.
- * The language switch is for visitors who haven't chosen a language yet.
+ * Public privacy page (long-form 16px / 1.65, measure 66ch). Outside `_app`,
+ * so it needs no sign-in; Google's consent screen links here.
  */
 export function PrivacyPage() {
   const { m, language } = useI18n()
@@ -197,64 +199,77 @@ export function PrivacyPage() {
   const text = TEXT[language](m)
 
   return (
-    <div className="fixed inset-0 overflow-auto px-[22px] pt-[calc(8px+var(--sa-top))] pb-[calc(40px+var(--sa-bottom))]">
-      {/* The switch needs its full sign-in width for "Bahasa Indonesia"; on a
-          phone it takes its own row under the brand. */}
-      <header className="mx-auto flex max-w-[66ch] flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1">
-        <Link to="/" className="flex min-h-11 items-center gap-2.5 text-[17px] font-bold no-underline">
-          <AppMark size={28} />
-          {m.appName}
+    <div className="fixed inset-0 overflow-auto bg-background px-5 pt-[calc(12px+var(--sa-top))] pb-[calc(40px+var(--sa-bottom))]">
+      <header className="mx-auto flex max-w-[66ch] flex-wrap items-center justify-between gap-3 py-1">
+        <Link to="/" className="flex min-h-10 items-center gap-2 text-base font-semibold text-foreground no-underline">
+          <AppMark size={26} className="rounded-md" />
+          <span>{m.appName}</span>
         </Link>
         <span id={languageId} className="sr-only">
           {m.settings.language}
         </span>
-        <SlideSwitch
-          labelledBy={languageId}
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          aria-labelledby={languageId}
           value={language}
-          onChange={(next) => deviceSettings.update({ language: next })}
-          options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l], lang: l }))}
-          className="w-full min-[430px]:w-[264px]"
-        />
+          onValueChange={(next) => {
+            if (next) deviceSettings.update({ language: next as Language })
+          }}
+        >
+          {LANGUAGES.map((l) => (
+            <ToggleGroupItem key={l} value={l} lang={l}>
+              {LANGUAGE_NAMES[l]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </header>
 
-      <main className="mx-auto mt-[18px] max-w-[66ch] text-base leading-[1.65] [&_p]:mt-2.5">
-        <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.015em] text-balance">{text.title}</h1>
-        <p className="mt-2! text-sm text-fg-muted">{text.updated}</p>
-        <ul className="readout mt-5 mb-1.5 rounded-plate px-[18px] py-4 [&>li+li]:mt-2">
-          {text.summary.map((line) => (
-            <li key={line} className="flex gap-2.5">
-              <Icon name="check" size={18} strokeWidth={2} className="mt-[3px] text-readout-muted" />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
+      <main className="mx-auto mt-5 max-w-[66ch] text-[15px] leading-[1.65] text-foreground [&_p]:mt-2.5">
+        <h1 className="text-3xl leading-tight font-bold tracking-[-0.015em] text-balance">{text.title}</h1>
+        <p className="mt-1.5! text-xs text-muted-foreground">{text.updated}</p>
+
+        <Card className="mt-5 mb-2 gap-0 p-4">
+          <ul className="flex flex-col gap-2 text-sm">
+            {text.summary.map((line) => (
+              <li key={line} className="flex items-start gap-2.5">
+                <CheckIcon className="mt-0.5 size-4 flex-none text-muted-foreground" aria-hidden="true" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
         {text.sections.map(({ heading, body }) => (
-          <section key={heading}>
-            <h2 className="mt-[30px] text-xl leading-[1.3] font-bold">{heading}</h2>
+          <section key={heading} className="mt-7">
+            <h2 className="text-lg leading-snug font-semibold text-foreground">{heading}</h2>
             {body}
           </section>
         ))}
-        <Link
-          to="/"
-          className="key mt-7 inline-flex min-h-12 items-center gap-2 rounded-[24px] px-[18px] text-[15px] font-semibold no-underline"
-        >
-          <Icon name="chevLeft" size={18} strokeWidth={2} />
-          {text.back}
-        </Link>
+
+        <div className="mt-7">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/" className="no-underline">
+              <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
+              {text.back}
+            </Link>
+          </Button>
+        </div>
       </main>
     </div>
   )
 }
 
 function Code({ children }: { children: string }) {
-  return <code className="rounded-md bg-slot px-[5px] py-px font-mono text-[0.9em]">{children}</code>
+  return <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">{children}</code>
 }
 
 function TextLink({ href, children }: { href: string; children: string }) {
   return (
     <a
       href={href}
-      className="font-semibold underline decoration-1 underline-offset-[3px] [overflow-wrap:anywhere]"
+      className="font-medium underline decoration-border decoration-1 underline-offset-4 hover:decoration-foreground [overflow-wrap:anywhere]"
       {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
     >
       {children}

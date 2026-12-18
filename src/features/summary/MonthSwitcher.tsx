@@ -1,13 +1,11 @@
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
-import { Icon } from '#/features/ui/Icon'
+import { Button } from '#/components/ui/button'
 import { formatMonth, shiftMonth } from './summary-search'
 
-const STEP_KEY = 'key mx-0.5 grid size-10 flex-none place-items-center rounded-full'
-
 /**
- * DESIGN.md "MonthSwitcher": a recessed 48px slot holding ‹, the month name
- * and ›. Away from the current month, a "Back to this month" key under the name
- * jumps back to it; its hit area covers the whole centre of the slot.
+ * Compact month switcher holding ‹, the active month name, ›, and an optional
+ * "Back to this month" shortcut whenever viewing another month.
  */
 export function MonthSwitcher({
   month,
@@ -23,27 +21,45 @@ export function MonthSwitcher({
   const isCurrent = month === currentMonth
 
   return (
-    <div role="group" aria-label={m.summary.month} className="slot flex h-12 flex-1 items-center rounded-tile">
-      <button type="button" aria-label={m.summary.prevMonth} onClick={() => onChange(shiftMonth(month, -1))} className={STEP_KEY}>
-        <Icon name="chevLeft" size={20} strokeWidth={2} />
-      </button>
-      <div className="relative flex flex-1 flex-col items-center justify-center self-stretch px-1">
-        <p aria-live="polite" className="text-base leading-tight font-bold whitespace-nowrap">
+    <div className="flex flex-wrap items-center gap-2">
+      <div
+        role="group"
+        aria-label={m.summary.month}
+        className="inline-flex h-9 items-center gap-1 rounded-md border border-border bg-card px-1 md:h-8"
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label={m.summary.prevMonth}
+          onClick={() => onChange(shiftMonth(month, -1))}
+        >
+          <ChevronLeftIcon className="size-4" aria-hidden="true" />
+        </Button>
+        <p aria-live="polite" className="min-w-[136px] px-2 text-center text-sm font-semibold whitespace-nowrap text-foreground">
           {formatMonth(month, intlLocale)}
         </p>
-        {!isCurrent && (
-          <button
-            type="button"
-            onClick={() => onChange(currentMonth)}
-            className="text-xs leading-tight font-semibold text-fg-muted underline decoration-border underline-offset-2 after:absolute after:inset-0 after:rounded-[10px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-focus"
-          >
-            {m.summary.backToThisMonth}
-          </button>
-        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label={m.summary.nextMonth}
+          onClick={() => onChange(shiftMonth(month, 1))}
+        >
+          <ChevronRightIcon className="size-4" aria-hidden="true" />
+        </Button>
       </div>
-      <button type="button" aria-label={m.summary.nextMonth} onClick={() => onChange(shiftMonth(month, 1))} className={STEP_KEY}>
-        <Icon name="chevRight" size={20} strokeWidth={2} />
-      </button>
+      {!isCurrent && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => onChange(currentMonth)}
+        >
+          {m.summary.backToThisMonth}
+        </Button>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
+import { ChevronRightIcon, TagIcon } from 'lucide-react'
 import { LANGUAGE_NAMES, useI18n } from '#/lib/i18n/i18n'
 import { useTags } from '#/lib/db/hooks'
 import { deviceSettings, useDeviceSettings } from '#/lib/settings/device-settings'
@@ -8,14 +9,14 @@ import { AccountSection } from '#/features/auth/AccountSection'
 import { BackupSection } from '#/features/backup/BackupSection'
 import { SyncSection } from '#/features/sync/SyncSection'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
-import { Icon } from '#/features/ui/Icon'
-import { SlideSwitch } from '#/features/ui/SlideSwitch'
+import { Card } from '#/components/ui/card'
+import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { InstallSection } from './InstallSection'
 import { SettingsSection } from './SettingsSection'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
 
-/** Settings, in DESIGN.md order. Language and Theme are per device. */
+/** Settings screen with compact flat Card sections (`max-w-3xl`) and ToggleGroup controls. */
 export function SettingsScreen() {
   const { m, language } = useI18n()
   const { theme } = useDeviceSettings()
@@ -26,59 +27,83 @@ export function SettingsScreen() {
   const aboutId = useId()
 
   return (
-    <>
+    <div className="flex min-w-0 flex-col">
       <ScreenHeader title={m.nav.settings} />
-      <div className="md:max-w-[760px]">
+
+      <div className="flex w-full max-w-3xl flex-col gap-5 p-3 md:p-4">
         <SettingsSection id={languageId} title={m.settings.language}>
-          <SlideSwitch
-            labelledBy={languageId}
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            aria-labelledby={languageId}
             value={language}
-            onChange={(next) => deviceSettings.update({ language: next })}
-            options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l], lang: l }))}
-            className="mx-4 md:mx-6 md:max-w-[480px]"
-          />
+            onValueChange={(next) => {
+              if (next) deviceSettings.update({ language: next as Language })
+            }}
+          >
+            {LANGUAGES.map((l) => (
+              <ToggleGroupItem key={l} value={l} lang={l}>
+                {LANGUAGE_NAMES[l]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </SettingsSection>
+
         <SettingsSection id={themeId} title={m.settings.theme}>
-          <SlideSwitch<ThemePreference>
-            labelledBy={themeId}
-            value={theme}
-            onChange={(next) => deviceSettings.update({ theme: next })}
-            options={[
-              { value: 'system', label: m.settings.themeSystem },
-              { value: 'light', label: m.settings.themeLight },
-              { value: 'dark', label: m.settings.themeDark },
-            ]}
-            className="mx-4 md:mx-6 md:max-w-[480px]"
-          />
-          <p className="mx-5 mt-2 text-[13px] text-fg-muted md:mx-6">{m.settings.deviceOnly}</p>
+          <div className="flex flex-col gap-1.5">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              aria-labelledby={themeId}
+              value={theme}
+              onValueChange={(next) => {
+                if (next) deviceSettings.update({ theme: next as ThemePreference })
+              }}
+            >
+              <ToggleGroupItem value="system">{m.settings.themeSystem}</ToggleGroupItem>
+              <ToggleGroupItem value="light">{m.settings.themeLight}</ToggleGroupItem>
+              <ToggleGroupItem value="dark">{m.settings.themeDark}</ToggleGroupItem>
+            </ToggleGroup>
+            <p className="text-xs text-muted-foreground">{m.settings.deviceOnly}</p>
+          </div>
         </SettingsSection>
+
         <AccountSection />
         <SyncSection />
         <BackupSection />
+
         <SettingsSection id={tagsId} title={m.tags.title}>
-          <Link
-            to="/tags"
-            className="plate mx-4 flex min-h-14 items-center gap-3 rounded-plate px-4 py-2.5 no-underline md:mx-6 md:max-w-[480px]"
-          >
-            <Icon name="tag" size={20} />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold">{m.tags.manage}</span>
-              {tags && <span className="mt-px block text-[13px] text-fg-muted">{m.tags.tagCount(tags.length)}</span>}
-            </span>
-            <Icon name="chevRight" size={18} className="text-fg-muted" />
-          </Link>
+          <Card className="gap-0 overflow-hidden py-0">
+            <Link
+              to="/tags"
+              className="flex min-h-12 items-center gap-3 px-3.5 py-2.5 no-underline transition-colors hover:bg-muted/50"
+            >
+              <TagIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-foreground">{m.tags.manage}</span>
+                {tags && <span className="mt-0.5 block text-xs text-muted-foreground">{m.tags.tagCount(tags.length)}</span>}
+              </span>
+              <ChevronRightIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+            </Link>
+          </Card>
         </SettingsSection>
+
         <InstallSection />
+
         <SettingsSection id={aboutId} title={m.settings.about}>
-          <Link
-            to="/privacy"
-            className="plate mx-4 flex min-h-14 items-center gap-3 rounded-plate px-4 py-2.5 no-underline md:mx-6 md:max-w-[480px]"
-          >
-            <span className="min-w-0 flex-1 text-[15px] font-semibold">{m.auth.privacy}</span>
-            <Icon name="chevRight" size={18} className="text-fg-muted" />
-          </Link>
+          <Card className="gap-0 overflow-hidden py-0">
+            <Link
+              to="/privacy"
+              className="flex min-h-12 items-center gap-3 px-3.5 py-2.5 no-underline transition-colors hover:bg-muted/50"
+            >
+              <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{m.auth.privacy}</span>
+              <ChevronRightIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
+            </Link>
+          </Card>
         </SettingsSection>
       </div>
-    </>
+    </div>
   )
 }

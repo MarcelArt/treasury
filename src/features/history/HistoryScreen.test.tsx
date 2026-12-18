@@ -54,7 +54,7 @@ async function seed250(repo: LedgerRepo, ids: SeedIds) {
     occurredAt: '2026-01-15T11:00:00.000Z',
   })
 
-  // 2 matching "kopi" expenses in A
+  // 2 matching "kopi" expenses in A and B
   const kopi = await repo.addEntry({
     walletId: walletA.id,
     kind: 'expense',
@@ -148,31 +148,30 @@ function mockTabletMatchMedia() {
 }
 
 describe('HistoryScreen', () => {
-  it('(a) renders 100 rows at first, grows to 200 on "Show more", and shows total count', async () => {
+  it('(a) renders 100 rows at first, grows to 200 on "Show more", and resets limit when filters change', async () => {
     const ids: SeedIds = { walletA: '', walletB: '', archivedWallet: '', kopiId: '', incomeAId: '' }
     const user = userEvent.setup()
     const { Harness } = createHarness()
 
     await renderApp(<Harness />, {
       seed: (repo) => seed250(repo, ids),
-      extraPaths: ['/entries/$entryId'],
     })
 
     expect(await screen.findByText('250 entries')).toBeInTheDocument()
-    expect(screen.getAllByRole('link')).toHaveLength(100)
+    expect(screen.getAllByRole('listitem')).toHaveLength(100)
     expect(screen.getByText('Showing 100 of 250')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Show more' }))
-    expect(screen.getAllByRole('link')).toHaveLength(200)
+    expect(screen.getAllByRole('listitem')).toHaveLength(200)
     expect(screen.getByText('Showing 200 of 250')).toBeInTheDocument()
 
     // Changing any filter resets the pagination limit back to 100.
     await user.click(screen.getByRole('button', { name: 'Filters' }))
-    const dialog = screen.getByRole('dialog', { name: 'Filters' })
+    const dialog = await screen.findByRole('dialog', { name: 'Filters' })
     await user.click(within(dialog).getByRole('radio', { name: 'Expense' }))
     await user.click(within(dialog).getByRole('button', { name: 'Clear all' }))
     await user.click(within(dialog).getByRole('button', { name: 'Show 250 entries' }))
-    expect(screen.getAllByRole('link')).toHaveLength(100)
+    expect(screen.getAllByRole('listitem')).toHaveLength(100)
   })
 
   it('(b) debounces search input by 250 ms with { replace: true } and narrows the list', async () => {
@@ -181,7 +180,6 @@ describe('HistoryScreen', () => {
 
     await renderApp(<Harness />, {
       seed: (repo) => seed250(repo, ids),
-      extraPaths: ['/entries/$entryId'],
     })
 
     expect(await screen.findByText('250 entries')).toBeInTheDocument()
@@ -210,25 +208,24 @@ describe('HistoryScreen', () => {
     expect(onFiltersChange).toHaveBeenCalledWith({ q: 'kopi' }, { replace: true })
 
     expect(screen.getByText('2 entries')).toBeInTheDocument()
-    expect(screen.getAllByRole('link')).toHaveLength(2)
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByText('Kopi Susu Pagi')).toBeInTheDocument()
     expect(screen.getByText('Es Americano')).toBeInTheDocument()
   })
 
-  it('(c) picking type Transfer in the filter sheet shows a Transfer chip, and removing it drops type', async () => {
+  it('(c) picking type Transfer in the mobile filter drawer shows a Transfer chip, and removing it drops type', async () => {
     const ids: SeedIds = { walletA: '', walletB: '', archivedWallet: '', kopiId: '', incomeAId: '' }
     const user = userEvent.setup()
     const { Harness, onFiltersChange } = createHarness()
 
     await renderApp(<Harness />, {
       seed: (repo) => seed250(repo, ids),
-      extraPaths: ['/entries/$entryId'],
     })
 
     expect(await screen.findByText('250 entries')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Filters' }))
-    const dialog = screen.getByRole('dialog', { name: 'Filters' })
+    const dialog = await screen.findByRole('dialog', { name: 'Filters' })
 
     // Archived wallet is included and marked "(archived)"
     expect(within(dialog).getByRole('button', { name: 'Old Jar (archived)' })).toBeInTheDocument()
@@ -237,10 +234,10 @@ describe('HistoryScreen', () => {
     expect(onFiltersChange).toHaveBeenLastCalledWith({ type: 'transfer' }, undefined)
 
     await user.click(within(dialog).getByRole('button', { name: 'Show 2 entries' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
     expect(screen.getByText('2 entries')).toBeInTheDocument()
-    expect(screen.getAllByRole('link')).toHaveLength(2)
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
 
     const chip = screen.getByRole('button', { name: 'Transfer' })
     await user.click(chip)
@@ -254,24 +251,20 @@ describe('HistoryScreen', () => {
     const ids: SeedIds = { walletA: '', walletB: '', archivedWallet: '', kopiId: '', incomeAId: '' }
     let HarnessComponent = () => <div />
 
-    await renderApp(
-      <Wrapper />,
-      {
-        seed: async (repo) => {
-          await seed250(repo, ids)
-          const { Harness } = createHarness({ type: 'income', wallet: ids.walletA })
-          HarnessComponent = Harness
-        },
-        extraPaths: ['/entries/$entryId'],
+    await renderApp(<Wrapper />, {
+      seed: async (repo) => {
+        await seed250(repo, ids)
+        const { Harness } = createHarness({ type: 'income', wallet: ids.walletA })
+        HarnessComponent = Harness
       },
-    )
+    })
 
     function Wrapper() {
       return <HarnessComponent />
     }
 
     expect(await screen.findByText('2 entries')).toBeInTheDocument()
-    const rows = screen.getAllByRole('link')
+    const rows = screen.getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     expect(screen.getByText('Salary January')).toBeInTheDocument()
     expect(screen.getByText('Bonus project')).toBeInTheDocument()
@@ -279,7 +272,7 @@ describe('HistoryScreen', () => {
     expect(screen.queryByText('Catering invoice')).not.toBeInTheDocument()
   })
 
-  it('(e) on tablet, clicking a row sets entry=<id>, highlights it, and edits in the overlay dialog', async () => {
+  it('(e) on tablet/desktop, renders 5 cross-wallet columns without Balance and opens EditEntryOverlay on click', async () => {
     mockTabletMatchMedia()
     const ids: SeedIds = { walletA: '', walletB: '', archivedWallet: '', kopiId: '', incomeAId: '' }
     const user = userEvent.setup()
@@ -291,11 +284,15 @@ describe('HistoryScreen', () => {
 
     expect(await screen.findByText('250 entries')).toBeInTheDocument()
 
-    const kopiRow = screen.getByText('Kopi Susu Pagi').closest('button')!
-    await user.click(kopiRow)
+    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent)
+    expect(headers).toEqual(['Date', 'Wallet', 'Description', 'Debit', 'Credit'])
+    expect(screen.queryByRole('columnheader', { name: 'Balance' })).not.toBeInTheDocument()
+
+    const kopiButton = screen.getByRole('button', { name: 'Kopi Susu Pagi' })
+    await user.click(kopiButton)
 
     expect(onFiltersChange).toHaveBeenLastCalledWith({ entry: ids.kopiId }, undefined)
-    expect(screen.getByText('Kopi Susu Pagi').closest('button')).toHaveAttribute('aria-current', 'true')
+    expect(kopiButton).toHaveAttribute('aria-current', 'true')
 
     const dialog = await screen.findByRole('dialog', { name: 'Edit entry' })
     const descField = await within(dialog).findByRole('textbox', { name: 'Description' })
@@ -309,17 +306,19 @@ describe('HistoryScreen', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit entry' })).not.toBeInTheDocument())
     expect(onFiltersChange).toHaveBeenLastCalledWith({}, { replace: true })
-    expect(await screen.findByText('Kopi Susu Sore')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('Kopi Susu Sore')).toBeInTheDocument(), {
+      interval: 150,
+      timeout: 5000,
+    })
   })
 
-  it('shows the empty-filter readout and clears all filters when nothing matches', async () => {
+  it('shows the empty-filter state and clears all filters when nothing matches', async () => {
     const ids: SeedIds = { walletA: '', walletB: '', archivedWallet: '', kopiId: '', incomeAId: '' }
     const user = userEvent.setup()
     const { Harness, onFiltersChange } = createHarness({ q: 'nonexistent-xyz', type: 'income' })
 
     await renderApp(<Harness />, {
       seed: (repo) => seed250(repo, ids),
-      extraPaths: ['/entries/$entryId'],
     })
 
     expect(await screen.findByText('No entries match these filters.')).toBeInTheDocument()

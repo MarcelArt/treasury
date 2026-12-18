@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
+import { XIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { Wallet } from '#/lib/ledger/types'
-import { Icon } from '#/features/ui/Icon'
+import { Button } from '#/components/ui/button'
 import { cleanFilters, dateRangePresets, matchingDatePreset } from './history-filters'
 import type { HistoryFilters } from './history-filters'
 
@@ -12,8 +13,8 @@ interface FilterChip {
 }
 
 /**
- * Active filter chips shown below the History search bar. Each chip removes its
- * own filter, and "Clear all" resets every filter at once.
+ * Removable active filter chips shown below the History search bar on phones.
+ * Each chip removes its own filter, and "Clear all" resets every filter at once.
  */
 export function ActiveFilterChips({
   filters,
@@ -78,7 +79,8 @@ export function ActiveFilterChips({
     } else if (preset === 'last30Days') {
       rangeLabel = m.history.last30Days
     } else if (filters.from && filters.to) {
-      rangeLabel = filters.from === filters.to ? formatDay(filters.from) : `${formatDay(filters.from)} – ${formatDay(filters.to)}`
+      rangeLabel =
+        filters.from === filters.to ? formatDay(filters.from) : `${formatDay(filters.from)} – ${formatDay(filters.to)}`
     } else if (filters.from) {
       rangeLabel = m.history.fromChip(formatDay(filters.from))
     } else {
@@ -95,25 +97,16 @@ export function ActiveFilterChips({
   if (chips.length === 0) return null
 
   return (
-    <div className="mx-4 mt-2 flex flex-wrap items-center gap-1.5 md:mx-6">
+    <div className="flex flex-wrap items-center gap-1.5">
       {chips.map((chip) => (
-        <button
-          key={chip.key}
-          type="button"
-          onClick={chip.onRemove}
-          className="option-on relative inline-flex h-[34px] items-center gap-1 rounded-chip pr-[7px] pl-[11px] text-sm font-semibold whitespace-nowrap after:absolute after:-inset-x-[3px] after:-inset-y-[5px]"
-        >
+        <Button key={chip.key} type="button" variant="secondary" size="xs" onClick={chip.onRemove}>
           <span>{chip.label}</span>
-          <Icon name="x" size={15} strokeWidth={2.25} />
-        </button>
+          <XIcon className="size-3" aria-hidden="true" />
+        </Button>
       ))}
-      <button
-        type="button"
-        onClick={onClearAll}
-        className="relative ml-1 inline-flex min-h-[34px] items-center px-1 text-sm font-semibold underline decoration-border decoration-1 underline-offset-3 after:absolute after:-inset-x-1 after:-inset-y-[5px]"
-      >
+      <Button type="button" variant="ghost" size="xs" onClick={onClearAll} className="text-muted-foreground">
         {m.history.clearAll}
-      </button>
+      </Button>
     </div>
   )
 }

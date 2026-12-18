@@ -58,7 +58,7 @@ describe('SettingsScreen', () => {
     const system = await screen.findByRole('radio', { name: 'System' })
     expect(system).toBeChecked()
     system.focus()
-    await user.keyboard('{ArrowRight}')
+    await user.keyboard('{ArrowRight}{Enter}')
 
     expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Light' })).toHaveFocus()

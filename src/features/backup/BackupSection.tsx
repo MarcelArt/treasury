@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
+import { ChevronRightIcon, DownloadIcon, UploadIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useLedger } from '#/lib/db/ledger-context'
 import { useServices } from '#/lib/services'
@@ -8,15 +9,16 @@ import { backupFileName, saveTextFile } from '#/lib/backup/download'
 import { exportLedgerJson } from '#/lib/backup/json-backup'
 import { toast } from '#/features/feedback/toast-store'
 import { SettingsSection } from '#/features/settings/SettingsSection'
-import { Icon } from '#/features/ui/Icon'
-import type { IconName } from '#/features/ui/Icon'
+import { Card } from '#/components/ui/card'
+import { Separator } from '#/components/ui/separator'
 import { ImportDialog } from './ImportDialog'
 
 const ACCEPT = '.json,.csv,application/json,text/csv'
+type RowIcon = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
 /**
  * Settings › Backup: export the whole ledger as JSON or its entries as CSV,
- * or import either. Importing opens `ImportDialog` with the chosen file.
+ * or import either via `ImportDialog`.
  */
 export function BackupSection() {
   const { m } = useI18n()
@@ -46,26 +48,31 @@ export function BackupSection() {
 
   return (
     <SettingsSection id={id} title={m.backup.title}>
-      <div className="plate mx-4 rounded-plate md:mx-6 md:max-w-[480px]">
-        <Item icon="arrowDown" title={m.backup.exportJson} hint={m.backup.exportJsonHint} onClick={() => exportAs('json')} />
+      <Card className="gap-0 overflow-hidden py-0">
         <Item
-          icon="arrowDown"
+          icon={DownloadIcon}
+          title={m.backup.exportJson}
+          hint={m.backup.exportJsonHint}
+          onClick={() => void exportAs('json')}
+        />
+        <Separator />
+        <Item
+          icon={DownloadIcon}
           title={m.backup.exportCsv}
           hint={m.backup.exportCsvHint}
-          onClick={() => exportAs('csv')}
-          divider
+          onClick={() => void exportAs('csv')}
         />
+        <Separator />
         <Item
-          icon="arrowUp"
+          icon={UploadIcon}
           title={m.backup.importBackup}
           titleId={importTitleId}
           hint={m.backup.importHint}
           onClick={() => input.current?.click()}
-          trailing={<Icon name="chevRight" size={18} className="text-fg-muted" />}
+          trailing={<ChevronRightIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />}
           hasPopup
-          divider
         />
-      </div>
+      </Card>
       <input
         ref={input}
         type="file"
@@ -79,47 +86,42 @@ export function BackupSection() {
           if (chosen) setFile(chosen)
         }}
       />
-      <p className="mx-5 mt-2 text-[13px] text-fg-muted md:mx-6 md:max-w-[480px]">{m.backup.csvNote}</p>
+      <p className="text-xs text-muted-foreground">{m.backup.csvNote}</p>
       {file && <ImportDialog file={file} onClose={() => setFile(null)} />}
     </SettingsSection>
   )
 }
 
 function Item({
-  icon,
+  icon: ItemIcon,
   title,
   titleId,
   hint,
   onClick,
   trailing,
   hasPopup = false,
-  divider = false,
 }: {
-  icon: IconName
+  icon: RowIcon
   title: string
   titleId?: string
   hint: string
   onClick: () => void
   trailing?: ReactNode
   hasPopup?: boolean
-  /** The hairline above every item but the first. */
-  divider?: boolean
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-haspopup={hasPopup ? 'dialog' : undefined}
-      className={`relative flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left first:rounded-t-plate last:rounded-b-plate active:bg-slot ${
-        divider ? 'before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-border' : ''
-      }`}
+      className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50"
     >
-      <Icon name={icon} size={20} />
+      <ItemIcon className="size-4 flex-none text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1">
-        <span id={titleId} className="block text-[15px] font-semibold">
+        <span id={titleId} className="block text-sm font-medium text-foreground">
           {title}
         </span>
-        <span className="mt-px block text-[13px] text-fg-muted">{hint}</span>
+        <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
       </span>
       {trailing}
     </button>

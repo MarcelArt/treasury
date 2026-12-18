@@ -15,8 +15,7 @@ const MINUS = '−'
 /**
  * DESIGN.md "AmountText": a formatted amount from hundredths, zero decimals
  * hidden, never wrapping. `data-sign` is the sign it shows ("negative",
- * "positive" or "zero"), so colour is never the only cue. Inside a readout
- * the income and expense inks switch to the readout's own (styles.css).
+ * "positive" or "zero"), so colour is never the only cue.
  */
 export function AmountText({
   amount,
@@ -31,7 +30,7 @@ export function AmountText({
   currency: string
   tone?: AmountTone
   /**
-   * For large readouts: the currency symbol as a muted label on the left and
+   * Optional split layout: the currency symbol as a muted label on the left and
    * the signed number on the right (`numberClassName` sizes it).
    */
   split?: boolean
@@ -49,7 +48,7 @@ export function AmountText({
     const { symbol, number } = formatAmountParts(value, currency, intlLocale)
     return (
       <span data-sign={sign} className={`flex items-baseline justify-between gap-3 ${className}`}>
-        <span className="text-sm font-semibold whitespace-nowrap text-readout-muted">{symbol}</span>
+        <span className="text-sm font-semibold whitespace-nowrap text-muted-foreground">{symbol}</span>
         <span className={`whitespace-nowrap ${ink} ${numberClassName}`}>
           {prefix}
           {number}

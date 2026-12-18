@@ -2,6 +2,8 @@ import { useId, useState } from 'react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { StoredSession } from '#/lib/google/session'
 import { SettingsSection } from '#/features/settings/SettingsSection'
+import { Button } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
 import { useSession } from './SessionProvider'
 import { SignOutDialog } from './SignOutDialog'
 
@@ -14,21 +16,22 @@ export function AccountSection() {
 
   return (
     <SettingsSection id={id} title={m.auth.account}>
-      <div className="plate mx-4 flex min-h-14 items-center gap-3 rounded-plate px-4 py-2.5 md:mx-6 md:max-w-[480px]">
+      <Card className="flex-row items-center gap-3 px-3.5 py-3">
         <Avatar session={session} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold">{session.name || session.email}</span>
-          {session.email && <span className="mt-px block truncate text-[13px] text-fg-muted">{session.email}</span>}
+          <span className="block truncate text-sm font-medium text-foreground">{session.name || session.email}</span>
+          {session.email && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{session.email}</span>}
         </span>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           aria-haspopup="dialog"
           onClick={() => setSigningOut(true)}
-          className="key min-h-12 flex-none rounded-[24px] px-[18px] text-[15px] font-semibold"
         >
           {m.auth.signOut}
-        </button>
-      </div>
+        </Button>
+      </Card>
       {signingOut && <SignOutDialog onClose={() => setSigningOut(false)} />}
     </SettingsSection>
   )
@@ -43,16 +46,19 @@ function Avatar({ session }: { session: StoredSession }) {
       <img
         src={session.photoUrl}
         alt=""
-        width={40}
-        height={40}
+        width={36}
+        height={36}
         referrerPolicy="no-referrer"
         onError={() => setBroken(true)}
-        className="size-10 flex-none rounded-full object-cover"
+        className="size-9 flex-none rounded-full object-cover"
       />
     )
   }
   return (
-    <span aria-hidden="true" className="readout grid size-10 flex-none place-items-center rounded-full text-base font-bold">
+    <span
+      aria-hidden="true"
+      className="grid size-9 flex-none place-items-center rounded-full border border-border bg-muted text-sm font-semibold text-foreground"
+    >
       {initial}
     </span>
   )

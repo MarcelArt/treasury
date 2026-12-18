@@ -1,19 +1,36 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { AlertCircleIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useAllEntries } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
 import { normalizeTag } from '#/lib/ledger/tags'
 import { toast } from '#/features/feedback/toast-store'
-import { Dialog } from '#/features/ui/Dialog'
-import { Icon } from '#/features/ui/Icon'
-
-const ACTION = 'inline-flex min-h-12 min-w-24 items-center justify-center gap-2 rounded-[24px] px-[18px] text-[15px] font-semibold'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '#/components/ui/alert-dialog'
+import { Button } from '#/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '#/components/ui/dialog'
+import { Field, FieldDescription, FieldError, FieldLabel } from '#/components/ui/field'
+import { Input } from '#/components/ui/input'
 
 /**
  * Rename one tag on every entry. The field shows the normalized form live
- * ("Saved as: food court"). A name that is already a tag merges the two, but
- * only after a second step asks; neither can be undone.
+ * ("Saved as: food court"). A name that is already a tag merges the two,
+ * after an `AlertDialog` confirmation.
  */
 export function RenameTagDialog({
   from,
@@ -27,20 +44,15 @@ export function RenameTagDialog({
 }) {
   const { m } = useI18n()
   const { repo } = useLedger()
-  // Loaded with the dialog, so the merge step can say at once how many entries it touches.
   const entries = useAllEntries()
   const [text, setText] = useState(from)
   const [mergeInto, setMergeInto] = useState<string | null>(null)
-  // A ref, not state: a second click before the next render is ignored too.
   const busy = useRef(false)
   const [failed, setFailed] = useState(false)
-  const titleId = useId()
-  const bodyId = useId()
   const inputId = useId()
   const hintId = useId()
 
   const target = normalizeTag(text)
-  // Every entry with either tag, each counted once.
   const mergeCount = useMemo(
     () =>
       mergeInto === null
@@ -83,52 +95,58 @@ export function RenameTagDialog({
   }
 
   const failure = failed && (
-    <p role="alert" className="mt-3 flex items-start gap-2 text-[15px] font-semibold text-expense">
-      <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
-      {m.tags.failed}
+    <p role="alert" className="flex items-start gap-1.5 text-xs font-medium text-destructive">
+      <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <span>{m.tags.failed}</span>
     </p>
   )
 
   if (mergeInto !== null) {
     return (
-      <Dialog key="merge" role="alertdialog" labelledBy={titleId} describedBy={bodyId} onClose={close}>
-        <h2 id={titleId} className="text-[19px] leading-[1.3] font-bold break-words">
-          {m.tags.mergeTitle(from, mergeInto)}
-        </h2>
-        <p id={bodyId} className="mt-2 min-h-[1.45em] text-[15px] leading-[1.45] text-fg-muted">
-          {mergeCount !== undefined && m.tags.mergeBody(mergeCount, mergeInto)}
-        </p>
-        {failure}
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" data-autofocus className={`key ${ACTION}`} onClick={close}>
-            {m.common.cancel}
-          </button>
-          <button type="button" className={`ink ${ACTION}`} onClick={() => void rename(mergeInto)}>
-            {m.tags.merge}
-          </button>
-        </div>
-      </Dialog>
+      <AlertDialog
+        open
+        onOpenChange={(open) => {
+          if (!open) close()
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="break-words">{m.tags.mergeTitle(from, mergeInto)}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {mergeCount !== undefined ? m.tags.mergeBody(mergeCount, mergeInto) : ''}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {failure}
+          <AlertDialogFooter>
+            <AlertDialogCancel>{m.common.cancel}</AlertDialogCancel>
+            <Button type="button" onClick={() => void rename(mergeInto)}>
+              {m.tags.merge}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     )
   }
 
   return (
-    <Dialog key="rename" labelledBy={titleId} onClose={close}>
-      <form noValidate onSubmit={submit}>
-        <h2 id={titleId} className="text-[19px] leading-[1.3] font-bold break-words">
-          {m.tags.renameTitle(from)}
-        </h2>
-        <div className="mt-4">
-          <label htmlFor={inputId} className="mx-0.5 mb-1.5 block text-[13px] font-medium text-fg-muted">
-            {m.tags.name}
-          </label>
-          <span
-            className={`slot flex min-h-12 items-center rounded-tile px-3.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
-              target === null ? 'shadow-[var(--slot-shadow),inset_0_0_0_1.5px_var(--color-expense)]' : ''
-            }`}
-          >
-            <input
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close()
+      }}
+    >
+      <DialogContent className="p-4 sm:max-w-[400px]">
+        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle className="break-words">{m.tags.renameTitle(from)}</DialogTitle>
+            <DialogDescription className="sr-only">{m.tags.renameTitle(from)}</DialogDescription>
+          </DialogHeader>
+
+          <Field data-invalid={target === null || undefined}>
+            <FieldLabel htmlFor={inputId}>{m.tags.name}</FieldLabel>
+            <Input
               id={inputId}
-              data-autofocus
+              autoFocus
               value={text}
               onChange={(e) => setText(e.target.value)}
               onFocus={(e) => e.currentTarget.select()}
@@ -137,33 +155,29 @@ export function RenameTagDialog({
               spellCheck={false}
               aria-invalid={target === null}
               aria-describedby={hintId}
-              className="min-w-0 flex-1 bg-transparent text-base font-semibold outline-none"
             />
-          </span>
-          <p id={hintId} className="mx-0.5 mt-1.5 text-[13px] text-fg-muted">
             {target === null ? (
-              <span className="font-semibold text-expense">{m.tags.invalidTag}</span>
+              <FieldError id={hintId}>{m.tags.invalidTag}</FieldError>
             ) : (
-              <>
-                {m.tags.savedAs} <code className="font-sans font-bold break-all text-fg">{target}</code>
-              </>
+              <FieldDescription id={hintId}>
+                {m.tags.savedAs}{' '}
+                <code className="font-sans font-semibold break-all text-foreground">{target}</code>
+              </FieldDescription>
             )}
-          </p>
-        </div>
-        {failure}
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" className={`key ${ACTION}`} onClick={close}>
-            {m.common.cancel}
-          </button>
-          <button
-            type="submit"
-            disabled={target === null}
-            className={target === null ? `unavailable ${ACTION}` : `ink ${ACTION}`}
-          >
-            {m.common.save}
-          </button>
-        </div>
-      </form>
+          </Field>
+
+          {failure}
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={close}>
+              {m.common.cancel}
+            </Button>
+            <Button type="submit" disabled={target === null}>
+              {m.common.save}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   )
 }

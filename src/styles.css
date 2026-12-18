@@ -57,20 +57,7 @@
   --expense-muted: oklch(0.940 0.025 32);
   --sa-top: env(safe-area-inset-top, 0px);
   --sa-bottom: env(safe-area-inset-bottom, 0px);
-
-  /* Transitional material variables removed in step 22 */
-  --readout: var(--card);
-  --readout-fg: var(--foreground);
-  --readout-muted: var(--muted-foreground);
-  --readout-inc: var(--income);
-  --readout-exp: var(--expense);
-  --slot: var(--muted);
-  --panel: var(--popover);
-  --scrim: oklch(0.19 0.008 70 / .45);
-  --placeholder: var(--muted);
-  --dur-press: 90ms;
   --dur-fast: 160ms;
-  --dur-sheet: 260ms;
 }
 
 [data-theme=dark] {
@@ -103,15 +90,11 @@
   --expense: oklch(0.77 0.11 36);
   --transfer-muted: oklch(0.265 0.024 86);
   --expense-muted: oklch(0.255 0.032 32);
-
-  --scrim: oklch(0.08 0.005 70 / .58);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --dur-press: 0ms;
     --dur-fast: 0ms;
-    --dur-sheet: 0ms;
   }
 }
 
@@ -150,48 +133,12 @@
   --color-transfer-muted: var(--transfer-muted);
   --color-expense-muted: var(--expense-muted);
 
-  /* Transitional aliases removed in step 22 after all screens migrate */
-  --color-bg: var(--background);
-  --color-surface: var(--card);
-  --color-fg: var(--foreground);
-  --color-fg-muted: var(--muted-foreground);
-  --color-focus: var(--ring);
-  --color-readout: var(--readout);
-  --color-readout-fg: var(--readout-fg);
-  --color-readout-muted: var(--readout-muted);
-  --color-slot: var(--slot);
-  --color-panel: var(--panel);
-  --color-scrim: var(--scrim);
-
-  --radius-chip: 6px;
-  --radius-tile: 8px;
-  --radius-plate: 8px;
-  --radius-dialog: 8px;
-  --radius-pill: 8px;
-  --radius-sheet: 12px;
-
   --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
-
-  --animate-sheet-in: sheet-in var(--dur-sheet) var(--ease-out);
-  @keyframes sheet-in {
-    from {
-      transform: translateY(24px);
-      opacity: 0;
-    }
-  }
 
   --animate-toast-in: toast-in var(--dur-fast) var(--ease-out);
   @keyframes toast-in {
     from {
       transform: translateY(12px);
-      opacity: 0;
-    }
-  }
-
-  --animate-caret: caret 1.1s steps(1) infinite;
-  @keyframes caret {
-    50% {
       opacity: 0;
     }
   }
@@ -220,116 +167,4 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-}
-
-/* ---------- Transitional flat compatibility utilities (removed in step 22) ---------- */
-
-@utility plate {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility slot {
-  background-color: var(--muted);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility readout {
-  background-color: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility key {
-  color: var(--foreground);
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background-image: none;
-  transition: background-color var(--dur-press) var(--ease-out);
-  &:hover {
-    background-color: var(--accent);
-  }
-}
-
-@utility commit {
-  color: var(--primary-foreground);
-  background-color: var(--primary);
-  border: 1px solid transparent;
-  box-shadow: none;
-  background-image: none;
-  transition: opacity var(--dur-press) var(--ease-out);
-  &:hover {
-    opacity: 0.92;
-  }
-}
-
-@utility ink {
-  color: var(--background);
-  background-color: var(--foreground);
-  border: 1px solid transparent;
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility ink-danger {
-  color: var(--destructive-foreground);
-  background-color: var(--destructive);
-  border: 1px solid transparent;
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility floating {
-  background-color: var(--popover);
-  color: var(--popover-foreground);
-  border: 1px solid var(--border);
-  box-shadow: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
-}
-
-@utility unavailable {
-  color: var(--muted-foreground);
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
-  border: 1px dashed var(--border);
-  cursor: not-allowed;
-}
-
-@utility pad-key {
-  color: var(--foreground);
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility pad-key-fn {
-  color: var(--foreground);
-  background-color: var(--secondary);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  background-image: none;
-}
-
-@utility option-on {
-  color: var(--background);
-  background-color: var(--foreground);
-  border: 1px solid var(--foreground);
-  background-image: none;
-  box-shadow: none;
-}
-
-@utility slide-thumb {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  background-image: none;
-  box-shadow: none;
-  transition: transform var(--dur-fast) var(--ease-out);
 }

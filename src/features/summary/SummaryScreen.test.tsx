@@ -8,7 +8,7 @@ import { renderApp } from '#/test/render-app'
 import { SummaryScreen } from './SummaryScreen'
 import type { SummarySearch } from './summary-search'
 
-const plain = (text: string | null | undefined) => text?.replace(/ /g, ' ')
+const plain = (text: string | null | undefined) => text?.replace(/\u00a0/g, ' ')
 
 /** Mid-month, midday UTC: December 2026 in every time zone. */
 const DEC = '2026-12-10T12:00:00.000Z'
@@ -28,10 +28,38 @@ async function seed(repo: LedgerRepo): Promise<Seeded> {
   const a = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
   const b = await repo.createWallet({ name: 'Catering', currency: 'IDR' })
   const c = await repo.createWallet({ name: 'Dollars', currency: 'USD' })
-  await repo.addEntry({ walletId: a.id, kind: 'expense', amount: 10_000_000, description: 'Groceries', tags: ['food'], occurredAt: DEC })
-  await repo.addEntry({ walletId: b.id, kind: 'income', amount: 100_000_000, description: 'Invoice', tags: [], occurredAt: DEC })
-  await repo.addTransfer({ fromWalletId: a.id, toWalletId: b.id, amount: 5_000_000, description: 'Top up', tags: [], occurredAt: DEC })
-  await repo.addEntry({ walletId: c.id, kind: 'expense', amount: 1_000, description: 'Lunch abroad', tags: ['food', 'travel'], occurredAt: DEC })
+  await repo.addEntry({
+    walletId: a.id,
+    kind: 'expense',
+    amount: 10_000_000,
+    description: 'Groceries',
+    tags: ['food'],
+    occurredAt: DEC,
+  })
+  await repo.addEntry({
+    walletId: b.id,
+    kind: 'income',
+    amount: 100_000_000,
+    description: 'Invoice',
+    tags: [],
+    occurredAt: DEC,
+  })
+  await repo.addTransfer({
+    fromWalletId: a.id,
+    toWalletId: b.id,
+    amount: 5_000_000,
+    description: 'Top up',
+    tags: [],
+    occurredAt: DEC,
+  })
+  await repo.addEntry({
+    walletId: c.id,
+    kind: 'expense',
+    amount: 1_000,
+    description: 'Lunch abroad',
+    tags: ['food', 'travel'],
+    occurredAt: DEC,
+  })
   return { walletA: a.id, walletB: b.id, walletC: c.id }
 }
 
@@ -102,9 +130,7 @@ describe('SummaryScreen', () => {
     expect(await card('IDR')).toEqual({ Income: 'IDR 0', Expense: 'IDR 150,000', Net: '−IDR 150,000' })
     expect(screen.queryByRole('region', { name: 'USD' })).not.toBeInTheDocument()
     expect(screen.getByText('Transfers in and out of this wallet are included.')).toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: 'Wallet' })).toHaveValue(
-      screen.getByRole('option', { name: 'Personal · IDR' }).getAttribute('value'),
-    )
+    expect(screen.getByRole('combobox', { name: 'Wallet' })).toHaveTextContent('Personal · IDR')
   })
 
   it('(c) lists expenses by tag per currency, largest first, with the overlap footnote', async () => {
@@ -121,7 +147,9 @@ describe('SummaryScreen', () => {
     const { router, ids } = await renderSummary((seeded) => ({ month: '2026-12', wallet: seeded.walletA }))
     await card('IDR')
 
-    const food = within(screen.getByRole('region', { name: 'Expenses by tag, IDR' })).getByRole('link', { name: /food/ })
+    const food = within(screen.getByRole('region', { name: 'Expenses by tag, IDR' })).getByRole('link', {
+      name: /food/,
+    })
     const href = new URL(food.getAttribute('href')!, 'http://localhost')
     expect(href.pathname).toBe('/history')
     expect(JSON.parse(href.searchParams.get('tags')!)).toEqual(['food'])
@@ -141,7 +169,7 @@ describe('SummaryScreen', () => {
     })
   })
 
-  it('(e) the previous-month key moves the month back and shows the empty month', async () => {
+  it('(e) the previous-month button moves the month back and shows the empty month', async () => {
     const user = userEvent.setup()
     const { onSearchChange } = await renderSummary(() => ({ month: '2026-12' }))
     await card('IDR')
@@ -173,10 +201,11 @@ describe('SummaryScreen', () => {
     expect(onSearchChange).toHaveBeenLastCalledWith({ month: '2026-12', currency: 'USD' }, { replace: true })
     expect(screen.getByRole('img')).toHaveAccessibleName(/in USD/)
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Wallet' }), 'Catering · IDR')
+    await user.click(screen.getByRole('combobox', { name: 'Wallet' }))
+    await user.click(await screen.findByRole('option', { name: 'Catering · IDR' }))
     expect(onSearchChange).toHaveBeenLastCalledWith({ month: '2026-12', wallet: ids.walletB }, undefined)
     await waitFor(() => expect(screen.queryByRole('region', { name: 'USD' })).not.toBeInTheDocument())
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Chart currency' })).not.toBeInTheDocument()
   })
 
   it('selecting a month in the chart moves the whole screen, and Back to this month returns', async () => {

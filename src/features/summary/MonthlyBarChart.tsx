@@ -33,14 +33,9 @@ function barHeight(value: number, max: number): number {
 }
 
 /**
- * DESIGN.md "BarChart": six months of paired income (left) and expense
- * (right) bars for one currency, as a hand-drawn SVG. Its viewBox follows the
- * measured width, so labels stay 12px at any size.
- *
- * Colour is not the only cue: income is always the left bar and the legend
- * lists it first. The SVG is one `role="img"` with a summarizing label; a
- * visually hidden table holds every number, and each month column is a button
- * (named with its values, which pointers see as a tooltip) that selects it.
+ * Six months of paired income (left) and expense (right) bars for one currency,
+ * rendered as a responsive SVG with an accessible summary label, hidden data
+ * table, and clickable month columns.
  */
 export function MonthlyBarChart({
   series,
@@ -72,7 +67,8 @@ export function MonthlyBarChart({
   const empty = max === 0
   const columnW = width / Math.max(1, series.length)
   const money = (value: number) => formatAmount(value, currency, intlLocale)
-  const monthValues = (p: MonthPoint) => m.summary.monthValues(formatMonth(p.month, intlLocale), money(p.income), money(p.expense))
+  const monthValues = (p: MonthPoint) =>
+    m.summary.monthValues(formatMonth(p.month, intlLocale), money(p.income), money(p.expense))
 
   const selected = series.find((p) => p.month === selectedMonth)
   const range =
@@ -85,18 +81,18 @@ export function MonthlyBarChart({
 
   return (
     <div>
-      <ul aria-hidden="true" className="flex gap-3 text-[13px] text-fg-muted">
-        <li className="flex items-center gap-[5px]">
+      <ul aria-hidden="true" className="flex gap-3 text-xs text-muted-foreground">
+        <li className="flex items-center gap-1.5">
           <i className="size-2.5 rounded-[3px] bg-income" />
           {m.entries.income}
         </li>
-        <li className="flex items-center gap-[5px]">
+        <li className="flex items-center gap-1.5">
           <i className="size-2.5 rounded-[3px] bg-expense" />
           {m.entries.expense}
         </li>
       </ul>
 
-      <div ref={box} className="relative mt-1">
+      <div ref={box} className="relative mt-2">
         <svg
           role="img"
           aria-label={ariaLabel}
@@ -124,8 +120,8 @@ export function MonthlyBarChart({
                     y={-TOP_PAD + 2}
                     width={slotW}
                     height={TOP_PAD + PLOT_H + 2}
-                    rx={8}
-                    fill="var(--slot)"
+                    rx={6}
+                    fill="var(--muted)"
                   />
                 )}
                 <g clipPath={`url(#${clipId})`}>
@@ -152,7 +148,7 @@ export function MonthlyBarChart({
                   x={center}
                   y={PLOT_H + 21}
                   textAnchor="middle"
-                  className={`text-xs ${on ? 'fill-fg font-bold' : 'fill-fg-muted'}`}
+                  className={`text-xs ${on ? 'fill-foreground font-semibold' : 'fill-muted-foreground'}`}
                 >
                   {formatMonth(p.month, intlLocale, 'short')}
                 </text>
@@ -170,13 +166,16 @@ export function MonthlyBarChart({
         </svg>
 
         {empty && (
-          <p className="absolute inset-x-4 top-[calc(50%-20px)] -translate-y-1/2 text-center text-sm text-fg-muted">
+          <p className="absolute inset-x-4 top-[calc(50%-20px)] -translate-y-1/2 text-center text-sm text-muted-foreground">
             {m.summary.chartEmpty}
           </p>
         )}
 
         {/* Hit areas: a whole month column selects that month. */}
-        <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))` }}>
+        <div
+          className="absolute inset-0 grid"
+          style={{ gridTemplateColumns: `repeat(${series.length}, minmax(0, 1fr))` }}
+        >
           {series.map((p) => (
             <button
               key={p.month}
@@ -184,7 +183,7 @@ export function MonthlyBarChart({
               title={monthValues(p)}
               aria-current={p.month === selectedMonth ? 'true' : undefined}
               onClick={() => onSelectMonth(p.month)}
-              className="rounded-[10px] hover:shadow-[inset_0_0_0_1px_var(--color-border)] focus-visible:outline-offset-0"
+              className="rounded-md transition-colors hover:bg-accent/25 focus-visible:outline-offset-0"
             />
           ))}
         </div>
