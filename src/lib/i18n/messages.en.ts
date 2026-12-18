@@ -79,9 +79,11 @@ export const en = {
     selectWallet: 'Select a wallet to see its balance and entries.',
     notFound: "This wallet doesn't exist or was deleted.",
     backToWallets: 'Back to Wallets',
+    switchWallet: 'Switch wallet',
     entries: 'Entries',
     noEntries: 'No entries in this wallet yet.',
     ledger: {
+      date: 'Date',
       debit: 'Debit',
       credit: 'Credit',
       balance: 'Balance',
@@ -95,6 +97,7 @@ export const en = {
       subsetBalanceNote: 'Balance dashed while filters hide intermediate rows',
       sortNewest: 'Newest first',
       sortOldest: 'Oldest first',
+      reset: 'Reset',
     },
   },
   entries: {

@@ -8,6 +8,8 @@ import { deviceSettings, useDeviceSettings } from '#/lib/settings/device-setting
 
 export interface ScreenHeaderProps {
   title: string
+  /** Optional `id` for the `<h1>` so a wrapping landmark can reference it with `aria-labelledby`. */
+  titleId?: string
   /** On phones, shows the app mark alongside the title (Home). */
   brand?: boolean
   /** Optional element before the title (e.g. back link or mobile wallet switcher). */
@@ -25,7 +27,7 @@ export interface ScreenHeaderProps {
  * Includes the desktop sidebar collapse toggle (`lg:`) and falls back to the
  * compact sync indicator on phones when no right-side actions are provided.
  */
-export function ScreenHeader({ title, brand = false, leading, meta, actions, children }: ScreenHeaderProps) {
+export function ScreenHeader({ title, titleId, brand = false, leading, meta, actions, children }: ScreenHeaderProps) {
   const { m } = useI18n()
   const { sidebarCollapsed } = useDeviceSettings()
   const rightSlot = actions ?? children
@@ -47,7 +49,9 @@ export function ScreenHeader({ title, brand = false, leading, meta, actions, chi
         <span aria-hidden="true" className="hidden h-4 w-px flex-none bg-border lg:block" />
         {leading}
         {brand && <AppMark size={22} className="rounded-md md:hidden" />}
-        <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">{title}</h1>
+        <h1 id={titleId} className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+          {title}
+        </h1>
         {meta}
       </div>
       <div className="flex flex-none items-center gap-1.5">

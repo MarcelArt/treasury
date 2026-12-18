@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { WalletsIndex } from '#/features/wallets/WalletsLayout'
+import { WalletsScreen } from '#/features/wallets/WalletList'
 
-export const Route = createFileRoute('/_app/wallets/')({ component: WalletsIndex })
+export const Route = createFileRoute('/_app/wallets/')({ component: WalletsScreen })

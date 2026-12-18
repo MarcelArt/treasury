@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '#/test/render-app'
 import { useWallets } from '#/lib/db/hooks'
 import { CurrencyLockedError } from '#/lib/db/ledger-repo'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
+import { TABLET_QUERY } from '#/features/shell/use-is-tablet'
 import { WalletForm } from './WalletForm'
 
 /** The edit form for the only wallet, once it has loaded. */
@@ -130,5 +131,33 @@ describe('WalletForm', () => {
     expect(await screen.findByText(LOCK_MESSAGE)).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Currency' })).toHaveTextContent('IDR Indonesian Rupiah')
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('renders a Dialog on tablet/desktop (>= 768px) and a Drawer on phone (< 768px)', async () => {
+    const original = window.matchMedia
+    const setTablet = (isTablet: boolean) => {
+      window.matchMedia = (query: string): MediaQueryList => ({
+        matches: isTablet && query === TABLET_QUERY,
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      })
+    }
+    onTestFinished(() => {
+      window.matchMedia = original
+    })
+
+    setTablet(false)
+    const phone = await renderApp(<WalletForm onClose={vi.fn()} />)
+    expect(await screen.findByRole('heading', { name: 'New wallet' })).toHaveAttribute('data-slot', 'drawer-title')
+    phone.unmount()
+
+    setTablet(true)
+    await renderApp(<WalletForm onClose={vi.fn()} />)
+    expect(await screen.findByRole('heading', { name: 'New wallet' })).toHaveAttribute('data-slot', 'dialog-title')
   })
 })

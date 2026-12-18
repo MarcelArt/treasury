@@ -1,28 +1,47 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
+import { AlertCircleIcon, CheckIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useEntries } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
 import { CurrencyLockedError } from '#/lib/db/ledger-repo'
 import { walletInputSchema } from '#/lib/ledger/schema'
 import type { Wallet } from '#/lib/ledger/types'
-import { Icon } from '#/features/ui/Icon'
-import { Sheet } from '#/features/ui/Sheet'
+import { useIsTablet } from '#/features/shell/use-is-tablet'
+import { Button } from '#/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '#/components/ui/dialog'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from '#/components/ui/drawer'
+import { Field, FieldError, FieldGroup, FieldLabel } from '#/components/ui/field'
+import { Input } from '#/components/ui/input'
 import { CurrencyPicker } from './CurrencyPicker'
 
 const DEFAULT_CURRENCY = 'IDR'
 
 /**
- * The wallet form in a sheet: name (1–60 characters, trimmed) and currency
- * (IDR by default). Without `wallet` it creates one; with it, it edits that
- * wallet, and the currency is locked once the wallet has an entry. Closes
- * itself after saving.
+ * Compact wallet form in a responsive Dialog (`>= 768px`) or bottom Drawer
+ * (`< 768px`): name (1–60 characters, trimmed) and currency (IDR by default).
+ * Without `wallet` it creates one; with it, it edits that wallet, and the
+ * currency is locked once the wallet has an entry. Closes itself after saving.
  */
 export function WalletForm({ wallet, onClose }: { wallet?: Wallet; onClose: () => void }) {
   const { m } = useI18n()
   const { repo } = useLedger()
+  const isTablet = useIsTablet()
   const nameId = useId()
   const nameErrorId = useId()
+  const nameInputRef = useRef<HTMLInputElement>(null)
   // A create form looks up a wallet id that never exists, so this stays [].
   const entries = useEntries(wallet?.id ?? '')
   // Set when the repository refused a currency change that raced an entry arriving by sync.
@@ -50,86 +69,125 @@ export function WalletForm({ wallet, onClose }: { wallet?: Wallet; onClose: () =
     },
   })
 
-  return (
-    <Sheet title={wallet ? m.wallets.editWallet : m.wallets.newWallet} onClose={onClose}>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          void form.handleSubmit()
-        }}
-      >
+  const title = wallet ? m.wallets.editWallet : m.wallets.newWallet
+
+  const body = (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        void form.handleSubmit()
+      }}
+      className="flex flex-col gap-4"
+    >
+      <FieldGroup className="gap-3">
         <form.Field name="name">
           {(field) => {
             const invalid = field.state.meta.errors.length > 0
             return (
-              <div className="mt-2">
-                <label htmlFor={nameId} className="mx-0.5 mb-1.5 block text-[13px] font-medium text-fg-muted">
-                  {m.wallets.name}
-                </label>
-                <span
-                  className={`slot flex min-h-12 items-center rounded-tile px-3.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
-                    invalid ? 'shadow-[var(--slot-shadow),inset_0_0_0_1.5px_var(--color-expense)]' : ''
-                  }`}
-                >
-                  <input
-                    id={nameId}
-                    data-autofocus
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    maxLength={60}
-                    autoComplete="off"
-                    placeholder={m.wallets.namePlaceholder}
-                    aria-invalid={invalid}
-                    aria-describedby={invalid ? nameErrorId : undefined}
-                    className="min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:font-medium placeholder:text-fg-muted"
-                  />
-                </span>
+              <Field data-invalid={invalid || undefined}>
+                <FieldLabel htmlFor={nameId}>{m.wallets.name}</FieldLabel>
+                <Input
+                  ref={nameInputRef}
+                  id={nameId}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                  maxLength={60}
+                  autoComplete="off"
+                  placeholder={m.wallets.namePlaceholder}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? nameErrorId : undefined}
+                />
                 {invalid && (
-                  <p id={nameErrorId} className="mx-0.5 mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-expense">
-                    <Icon name="alert" size={16} strokeWidth={2} className="mt-px" />
+                  <FieldError id={nameErrorId}>
                     {field.state.value.trim() === '' ? m.wallets.nameRequired : m.wallets.nameTooLong}
-                  </p>
+                  </FieldError>
                 )}
-              </div>
+              </Field>
             )
           }}
         </form.Field>
 
-        <div className="mt-3.5">
-          <form.Field name="currency">
-            {(field) => (
-              <CurrencyPicker
-                value={locked && wallet ? wallet.currency : field.state.value}
-                onChange={(code) => field.handleChange(code)}
-                locked={locked}
-              />
-            )}
-          </form.Field>
-        </div>
-
-        {failed && (
-          <p role="alert" className="mt-3 flex items-start gap-2 text-[15px] font-semibold text-expense">
-            <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
-            {m.wallets.saveFailed}
-          </p>
-        )}
-
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(submitting) => (
-            <button
-              type="submit"
-              disabled={submitting}
-              className="commit mt-[18px] flex min-h-[52px] w-full items-center justify-center gap-2 rounded-pill text-base font-bold"
-            >
-              <Icon name="check" size={20} strokeWidth={2.25} />
-              {wallet ? m.common.save : m.wallets.createWallet}
-            </button>
+        <form.Field name="currency">
+          {(field) => (
+            <CurrencyPicker
+              value={locked && wallet ? wallet.currency : field.state.value}
+              onChange={(code) => field.handleChange(code)}
+              locked={locked}
+            />
           )}
-        </form.Subscribe>
-      </form>
-    </Sheet>
+        </form.Field>
+      </FieldGroup>
+
+      {failed && (
+        <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+          <AlertCircleIcon className="size-4 shrink-0" aria-hidden="true" />
+          {m.wallets.saveFailed}
+        </p>
+      )}
+
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(submitting) => (
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={onClose}>
+              {m.common.cancel}
+            </Button>
+            <Button type="submit" disabled={submitting}>
+              <CheckIcon data-icon="inline-start" />
+              {wallet ? m.common.save : m.wallets.createWallet}
+            </Button>
+          </div>
+        )}
+      </form.Subscribe>
+    </form>
+  )
+
+  if (isTablet) {
+    return (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) onClose()
+        }}
+      >
+        <DialogContent
+          className="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-[420px]"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            nameInputRef.current?.focus()
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription className="sr-only">{title}</DialogDescription>
+          </DialogHeader>
+          {body}
+        </DialogContent>
+      </Dialog>
+    )
+  }
+
+  return (
+    <Drawer
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      <DrawerContent
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          nameInputRef.current?.focus()
+        }}
+      >
+        <DrawerHeader>
+          <DrawerTitle>{title}</DrawerTitle>
+          <DrawerDescription className="sr-only">{title}</DrawerDescription>
+        </DrawerHeader>
+        <div className="overflow-y-auto px-4 pt-1 pb-[calc(16px+var(--sa-bottom))]">{body}</div>
+      </DrawerContent>
+    </Drawer>
   )
 }

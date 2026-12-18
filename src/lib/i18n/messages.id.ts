@@ -76,9 +76,11 @@ export const id: Messages = {
     selectWallet: 'Pilih dompet untuk melihat saldo dan entrinya.',
     notFound: 'Dompet ini tidak ada atau sudah dihapus.',
     backToWallets: 'Kembali ke Dompet',
+    switchWallet: 'Ganti dompet',
     entries: 'Entri',
     noEntries: 'Belum ada entri di dompet ini.',
     ledger: {
+      date: 'Tanggal',
       debit: 'Debit',
       credit: 'Kredit',
       balance: 'Saldo',
@@ -92,6 +94,7 @@ export const id: Messages = {
       subsetBalanceNote: 'Saldo dikosongkan saat filter menyembunyikan baris perantara',
       sortNewest: 'Terbaru dulu',
       sortOldest: 'Terlama dulu',
+      reset: 'Atur ulang',
     },
   },
   entries: {

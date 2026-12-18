@@ -1,8 +1,12 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { AlertCircleIcon, CheckIcon, ChevronsUpDownIcon, SearchIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
-import { Icon } from '#/features/ui/Icon'
-import { Sheet } from '#/features/ui/Sheet'
+import { cn } from '#/lib/utils'
+import { Button } from '#/components/ui/button'
+import { Field } from '#/components/ui/field'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '#/components/ui/input-group'
+import { Popover, PopoverContent, PopoverTrigger } from '#/components/ui/popover'
 
 /** Shown first, in this order, under "Common". */
 export const PINNED_CURRENCIES = ['IDR', 'USD', 'SGD', 'EUR', 'MYR', 'JPY'] as const
@@ -29,14 +33,11 @@ interface CurrencyOption {
   key: string
 }
 
-const FIELD_LABEL = 'mx-0.5 mb-1.5 block text-[13px] font-medium text-fg-muted'
-const CODE = 'w-12 flex-none text-sm font-bold tracking-[0.02em]'
-
 /**
- * DESIGN.md "CurrencyPicker", with its "Currency" label. The field shows the
- * code and the localized name and opens a sheet with a search and two
- * groups: Common (pinned) and All currencies. `locked` replaces the field
- * with a dashed box that explains why the currency can't change.
+ * Compact shadcn CurrencyPicker with its "Currency" label. Shows the code and
+ * localized name and opens a searchable Popover with Common (pinned) and All
+ * currencies groups. When `locked` is true, displays a dashed explanation box
+ * and prevents changing the currency.
  */
 export function CurrencyPicker({
   value,
@@ -49,79 +50,16 @@ export function CurrencyPicker({
 }) {
   const { m, intlLocale } = useI18n()
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
   const labelId = useId()
   const valueId = useId()
-  const names = useMemo(() => new Intl.DisplayNames([intlLocale], { type: 'currency' }), [intlLocale])
-  const name = names.of(value) ?? value
-
-  if (locked) {
-    return (
-      <div role="group" aria-labelledby={labelId}>
-        <span id={labelId} className={FIELD_LABEL}>
-          {m.wallets.currency}
-        </span>
-        <div className="flex items-start gap-2.5 rounded-tile border-[1.5px] border-dashed border-border px-3.5 py-3 text-sm text-fg-muted">
-          <Icon name="alert" size={18} strokeWidth={2} className="mt-px" />
-          <span className="min-w-0">
-            <b className="block font-semibold text-fg">
-              {value} {name}
-            </b>
-            <span className="block">{`${m.wallets.currencyLocked}. ${m.wallets.currencyLockedWhy}`}</span>
-          </span>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div>
-      <span id={labelId} className={FIELD_LABEL}>
-        {m.wallets.currency}
-      </span>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-labelledby={`${labelId} ${valueId}`}
-        onClick={() => setOpen(true)}
-        className="slot flex min-h-12 w-full items-center gap-2 rounded-tile px-3.5 text-left"
-      >
-        <span id={valueId} className="flex min-w-0 flex-1 items-center gap-2">
-          <span className={CODE}>{value}</span>
-          <span className="truncate text-[15px] font-semibold">{name}</span>
-        </span>
-        <Icon name="chevDown" size={18} className="text-fg-muted" />
-      </button>
-      {open && (
-        <CurrencySheet
-          value={value}
-          names={names}
-          onPick={(code) => {
-            setOpen(false)
-            onChange(code)
-          }}
-          onClose={() => setOpen(false)}
-        />
-      )}
-    </div>
-  )
-}
-
-function CurrencySheet({
-  value,
-  names,
-  onPick,
-  onClose,
-}: {
-  value: string
-  names: Intl.DisplayNames
-  onPick: (code: string) => void
-  onClose: () => void
-}) {
-  const { m } = useI18n()
-  const [query, setQuery] = useState('')
-  const list = useRef<HTMLDivElement>(null)
   const commonId = useId()
   const allId = useId()
+  const listRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  const names = useMemo(() => new Intl.DisplayNames([intlLocale], { type: 'currency' }), [intlLocale])
+  const currentName = names.of(value) ?? value
 
   const options = useMemo<CurrencyOption[]>(
     () =>
@@ -132,16 +70,40 @@ function CurrencySheet({
     [names],
   )
 
+  if (locked) {
+    return (
+      <Field aria-labelledby={labelId}>
+        <span id={labelId} data-slot="field-label" className="text-[13px] font-medium text-foreground">
+          {m.wallets.currency}
+        </span>
+        <div className="flex items-start gap-2.5 rounded-md border border-dashed border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+          <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0">
+            <b className="block text-[13px] font-semibold text-foreground">
+              {value} {currentName}
+            </b>
+            <span className="mt-0.5 block">{`${m.wallets.currencyLocked}. ${m.wallets.currencyLockedWhy}`}</span>
+          </span>
+        </div>
+      </Field>
+    )
+  }
+
   const folded = foldForSearch(query.trim())
   const matches = (o: CurrencyOption) => folded === '' || o.key.includes(folded)
   const common = PINNED_CURRENCIES.flatMap((code) => options.filter((o) => o.code === code && matches(o)))
   const rest = options.filter((o) => !PINNED.has(o.code) && matches(o))
   const shown = [...common, ...rest]
-  // One tab stop in the list: the current currency, else the first match.
   const tabStop = shown.find((o) => o.code === value)?.code ?? shown[0]?.code
 
+  function pick(code: string) {
+    setOpen(false)
+    setQuery('')
+    onChange(code)
+  }
+
   function optionButtons(): HTMLElement[] {
-    return [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
+    return [...(listRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
   }
 
   function onSearchKeyDown(event: KeyboardEvent) {
@@ -150,7 +112,7 @@ function CurrencySheet({
       optionButtons()[0]?.focus()
     } else if (event.key === 'Enter' && shown.length > 0) {
       event.preventDefault()
-      onPick(shown[0].code)
+      pick(shown[0].code)
     }
   }
 
@@ -163,13 +125,13 @@ function CurrencySheet({
     items[Math.max(0, Math.min(items.length - 1, target))]?.focus()
   }
 
-  const group = (id: string, title: string, items: CurrencyOption[]) =>
+  const renderGroup = (id: string, title: string, items: CurrencyOption[]) =>
     items.length > 0 && (
-      <div className="mt-3">
-        <h3 id={id} className="mx-0.5 mb-1.5 text-[13px] font-semibold text-fg-muted">
+      <div className="mt-2 first:mt-0">
+        <div id={id} className="px-2 py-1 text-xs font-medium text-muted-foreground">
           {title}
-        </h3>
-        <div role="listbox" aria-labelledby={id} className="plate overflow-hidden rounded-plate">
+        </div>
+        <div role="listbox" aria-labelledby={id} className="flex flex-col gap-0.5">
           {items.map((o) => (
             <button
               key={o.code}
@@ -178,12 +140,15 @@ function CurrencySheet({
               aria-selected={o.code === value}
               aria-label={`${o.name} (${o.code})`}
               tabIndex={o.code === tabStop ? 0 : -1}
-              onClick={() => onPick(o.code)}
-              className="relative flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left not-first:before:absolute not-first:before:top-0 not-first:before:right-0 not-first:before:left-4 not-first:before:h-px not-first:before:bg-border"
+              onClick={() => pick(o.code)}
+              className={cn(
+                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground',
+                o.code === value && 'bg-accent/60 font-medium',
+              )}
             >
-              <span className={CODE}>{o.code}</span>
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{o.name}</span>
-              {o.code === value && <Icon name="check" size={18} strokeWidth={2.25} />}
+              <span className="w-10 flex-none font-semibold tracking-[0.02em]">{o.code}</span>
+              <span className="min-w-0 flex-1 truncate">{o.name}</span>
+              {o.code === value && <CheckIcon className="size-3.5 shrink-0 text-foreground" aria-hidden="true" />}
             </button>
           ))}
         </div>
@@ -191,27 +156,66 @@ function CurrencySheet({
     )
 
   return (
-    <Sheet title={m.wallets.currency} back={m.common.back} onClose={onClose}>
-      <label className="slot mt-1.5 flex h-11 items-center gap-1.5 rounded-xl px-2.5 text-fg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
-        <Icon name="search" size={19} />
-        <input
-          type="search"
-          data-autofocus
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onSearchKeyDown}
-          placeholder={m.wallets.searchCurrencies}
-          aria-label={m.wallets.searchCurrencies}
-          autoComplete="off"
-          spellCheck={false}
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-muted"
-        />
-      </label>
-      <div ref={list} onKeyDown={onListKeyDown}>
-        {group(commonId, m.wallets.commonCurrencies, common)}
-        {group(allId, m.wallets.allCurrencies, rest)}
-        {shown.length === 0 && <p className="mx-0.5 mt-4 text-[15px] text-fg-muted">{m.wallets.noCurrencyMatch}</p>}
-      </div>
-    </Sheet>
+    <Field>
+      <span id={labelId} data-slot="field-label" className="text-[13px] font-medium text-foreground">
+        {m.wallets.currency}
+      </span>
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) setQuery('')
+        }}
+      >
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            aria-labelledby={`${labelId} ${valueId}`}
+            className="h-9 w-full justify-between px-2.5 font-normal md:h-8"
+          >
+            <span id={valueId} className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="font-semibold tracking-[0.02em]">{value}</span>
+              <span className="truncate text-muted-foreground">{currentName}</span>
+            </span>
+            <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          aria-label={m.wallets.currency}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            searchRef.current?.focus()
+          }}
+          className="pointer-events-auto w-[var(--radix-popover-trigger-width)] min-w-64 p-2"
+        >
+          <InputGroup className="h-8">
+            <InputGroupAddon align="inline-start">
+              <SearchIcon className="size-3.5" aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onSearchKeyDown}
+              placeholder={m.wallets.searchCurrencies}
+              aria-label={m.wallets.searchCurrencies}
+              autoComplete="off"
+              spellCheck={false}
+              className="text-[13px]"
+            />
+          </InputGroup>
+          <div ref={listRef} onKeyDown={onListKeyDown} className="mt-2 max-h-60 overflow-y-auto pr-0.5">
+            {renderGroup(commonId, m.wallets.commonCurrencies, common)}
+            {renderGroup(allId, m.wallets.allCurrencies, rest)}
+            {shown.length === 0 && (
+              <p className="px-2 py-3 text-center text-xs text-muted-foreground">{m.wallets.noCurrencyMatch}</p>
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
+    </Field>
   )
 }

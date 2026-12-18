@@ -1,128 +1,374 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
+import {
+  AlertCircleIcon,
+  AlertTriangleIcon,
+  ArchiveIcon,
+  ArchiveRestoreIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronsUpDownIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
-import { useEntries, useWallet } from '#/lib/db/hooks'
+import { useEntries, useWallet, useWallets } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
-import { walletBalances } from '#/lib/ledger/balance'
+import { cleanWalletLedgerSearch, computeWalletLedger } from '#/lib/ledger/accounting'
+import type { WalletLedgerSearch } from '#/lib/ledger/accounting'
+import { collectTags } from '#/lib/ledger/tags'
 import type { Wallet } from '#/lib/ledger/types'
-import { EntryList } from '#/features/entries/EntryList'
+import { useServices } from '#/lib/services'
+import { cn } from '#/lib/utils'
+import { AddEntryOverlay, EditEntryOverlay } from '#/features/entries/EntryOverlay'
+import { localDayKey } from '#/features/entries/occurred-at'
+import { useTransferCounterparts } from '#/features/entries/use-transfer-counterparts'
 import { AmountText } from '#/features/money/AmountText'
-import { Dialog } from '#/features/ui/Dialog'
-import { SyncIndicator } from '#/features/sync/SyncIndicator'
-import { Icon } from '#/features/ui/Icon'
+import { ScreenHeader } from '#/features/shell/ScreenHeader'
+import { useIsTablet } from '#/features/shell/use-is-tablet'
+import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import { Card } from '#/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '#/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '#/components/ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/ui/tooltip'
+import { WalletFilterBar } from './WalletFilterBar'
 import { WalletForm } from './WalletForm'
+import { WalletLedgerMobileList } from './WalletLedgerMobileList'
+import { WalletLedgerTable } from './WalletLedgerTable'
 
-const ACTION = 'inline-flex min-h-11 items-center gap-2 rounded-[24px] px-3.5 text-sm font-semibold'
-const DIALOG_ACTION = 'inline-flex min-h-12 min-w-24 items-center justify-center gap-2 rounded-[24px] px-[18px] text-[15px] font-semibold'
+export const LEDGER_PAGE_SIZE = 100
 
 /**
- * One wallet: its name, its balance in a readout (below zero in the expense
- * ink, with a warning) and the Edit, Archive / Unarchive and Delete actions.
- * Delete works only while the wallet has no entries. On phones a back link
- * leads to the list; on tablets this fills the detail pane beside it.
- * The wallet's entries follow the actions, grouped by day.
+ * Full-width wallet accounting-book screen (`/wallets/$walletId`):
+ * - Direction A 44px top bar with mobile/tablet wallet switcher, currency and
+ *   archived badges, inline live balance, Edit / Archive / Delete actions, and
+ *   wallet-scoped `+ Add entry` (hidden when archived).
+ * - URL-backed date-range and search/type/tag filters (`WalletFilterBar`).
+ * - 7-column accounting `Table` on Tablet/Desktop (`>= 768px`) or compact
+ *   stacked running-balance list on Phone (`< 768px`), paginated by 100 rows.
+ * - URL-driven `AddEntryOverlay` (`?add=`) and `EditEntryOverlay` (`?entry=`).
  */
-export function WalletDetail({ walletId, onDeleted }: { walletId: string; onDeleted?: () => void }) {
+export function WalletDetail({
+  walletId,
+  search,
+  onSearchChange,
+  onDeleted,
+}: {
+  walletId: string
+  search?: WalletLedgerSearch
+  onSearchChange?: (next: WalletLedgerSearch, opts?: { replace?: boolean }) => void
+  onDeleted?: () => void
+}) {
   const { m } = useI18n()
   const { repo } = useLedger()
+  const { now } = useServices()
+  const isTablet = useIsTablet()
   const wallet = useWallet(walletId)
   const entries = useEntries(walletId)
-  const balance = useMemo(() => walletBalances(entries ?? []).get(walletId) ?? 0, [entries, walletId])
+  const wallets = useWallets({ includeArchived: true })
+
+  // Fallback local search state when mounted standalone without route search wiring.
+  const [localSearch, setLocalSearch] = useState<WalletLedgerSearch>({})
+  const currentSearch = search ?? localSearch
+
+  function updateSearch(next: WalletLedgerSearch, opts?: { replace?: boolean }) {
+    const cleaned = cleanWalletLedgerSearch(next)
+    if (onSearchChange) onSearchChange(cleaned, opts)
+    else setLocalSearch(cleaned)
+  }
+
   const [editing, setEditing] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const titleId = useId()
   const hintId = useId()
-  const entriesId = useId()
+
+  // Changing wallet, filters, or sort resets pagination back to 100; opening overlays does not.
+  const filterKey = JSON.stringify([
+    walletId,
+    currentSearch.from ?? null,
+    currentSearch.to ?? null,
+    currentSearch.type ?? null,
+    currentSearch.tags ?? null,
+    currentSearch.q ?? null,
+    currentSearch.sort ?? 'desc',
+  ])
+  const [limit, setLimit] = useState(LEDGER_PAGE_SIZE)
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey)
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey)
+    setLimit(LEDGER_PAGE_SIZE)
+  }
+
+  const ledger = useMemo(
+    () => computeWalletLedger(entries ?? [], walletId, currentSearch),
+    [entries, walletId, currentSearch],
+  )
+  const shownRows = useMemo(() => ledger.rows.slice(0, limit), [ledger.rows, limit])
+  const shownEntries = useMemo(() => shownRows.map((row) => row.entry), [shownRows])
+  const counterparts = useTransferCounterparts(shownEntries, wallets ?? [])
+  const walletTags = useMemo(() => collectTags(entries ?? []), [entries])
 
   if (wallet === undefined || entries === undefined) return null
   if (wallet === null) return <WalletNotFound />
 
   const hasEntries = entries.length > 0
+  const activeWallets = (wallets ?? []).filter((w) => !w.archived)
+  const today = localDayKey(new Date(now()).toISOString())
+  const sort = currentSearch.sort ?? 'desc'
+
+  const toggleSort = () => updateSearch({ ...currentSearch, sort: sort === 'asc' ? 'desc' : 'asc' })
+
+  const toggleTag = (tag: string) => {
+    const existing = currentSearch.tags ?? []
+    const nextTags = existing.includes(tag) ? existing.filter((t) => t !== tag) : [...existing, tag]
+    updateSearch({ ...currentSearch, tags: nextTags })
+  }
+
+  const resetFilters = () => updateSearch({ add: currentSearch.add, entry: currentSearch.entry })
+
+  const walletSwitcher = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="size-7 flex-none text-muted-foreground hover:text-foreground lg:hidden"
+          aria-label={m.wallets.switchWallet}
+        >
+          <ChevronsUpDownIcon className="size-4" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-52">
+        {activeWallets.map((item) => (
+          <DropdownMenuItem key={item.id} asChild>
+            <Link to="/wallets/$walletId" params={{ walletId: item.id }} className="flex items-center justify-between gap-2 no-underline">
+              <span className="truncate font-medium">{item.name}</span>
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span>{item.currency}</span>
+                {item.id === wallet.id && <CheckIcon className="size-3.5 text-foreground" aria-hidden="true" />}
+              </span>
+            </Link>
+          </DropdownMenuItem>
+        ))}
+        {activeWallets.length > 0 && <DropdownMenuSeparator />}
+        <DropdownMenuItem asChild>
+          <Link to="/wallets" className="no-underline">
+            <ChevronLeftIcon className="size-4" aria-hidden="true" />
+            <span>{m.wallets.backToWallets}</span>
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
+  const balanceBlock = (
+    <div role="region" aria-label={m.wallets.balance} className="inline-flex min-w-0 items-center gap-1.5">
+      <AmountText
+        amount={ledger.walletBalance}
+        currency={wallet.currency}
+        tone="balance"
+        className="text-[15px] font-semibold"
+      />
+      {ledger.walletBalance < 0 && (
+        <Badge variant="outline" className="border-expense/40 bg-expense-muted text-expense">
+          <AlertTriangleIcon className="size-3" aria-hidden="true" />
+          {m.wallets.belowZero}
+        </Badge>
+      )}
+    </div>
+  )
+
+  const deleteButton = hasEntries ? (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-disabled="true"
+          aria-describedby={hintId}
+          onClick={() => {}}
+          className="cursor-not-allowed opacity-50"
+        >
+          <Trash2Icon className="size-3.5" aria-hidden="true" />
+          <span>{m.common.delete}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{m.wallets.deleteHint}</TooltipContent>
+    </Tooltip>
+  ) : (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+      onClick={() => setConfirmingDelete(true)}
+    >
+      <Trash2Icon className="size-3.5" aria-hidden="true" />
+      <span>{m.common.delete}</span>
+    </Button>
+  )
+
+  const manageActions = (
+    <div className="flex items-center gap-1.5">
+      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
+        <PencilIcon className="size-3.5" aria-hidden="true" />
+        <span>{m.wallets.edit}</span>
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => void repo.updateWallet(wallet.id, { archived: !wallet.archived })}
+      >
+        {wallet.archived ? (
+          <ArchiveRestoreIcon className="size-3.5" aria-hidden="true" />
+        ) : (
+          <ArchiveIcon className="size-3.5" aria-hidden="true" />
+        )}
+        <span>{wallet.archived ? m.wallets.unarchive : m.wallets.archive}</span>
+      </Button>
+      {deleteButton}
+      {hasEntries && (
+        <span id={hintId} className="sr-only">
+          {m.wallets.deleteHint}
+        </span>
+      )}
+    </div>
+  )
+
+  const addEntryButton = !wallet.archived ? (
+    <Button
+      type="button"
+      size="sm"
+      onClick={() => updateSearch({ ...currentSearch, add: 'expense' })}
+    >
+      <PlusIcon data-icon="inline-start" />
+      {m.nav.add}
+    </Button>
+  ) : null
 
   return (
-    <article aria-labelledby={titleId} className="pb-4 md:sticky md:top-0 md:max-h-dvh md:overflow-y-auto md:px-[22px] md:pt-[calc(14px+var(--sa-top))]">
-      <div className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-bg px-5 pt-[calc(4px+var(--sa-top))] md:hidden">
-        <Link to="/wallets" className="-ml-2.5 inline-flex min-h-11 items-center gap-1 px-2 text-[15px] font-semibold no-underline">
-          <Icon name="chevLeft" size={20} strokeWidth={2} />
-          {m.nav.wallets}
-        </Link>
-        <SyncIndicator />
-      </div>
-      <h1 id={titleId} className="mx-5 mb-2 text-[26px] leading-tight font-bold break-words md:mx-0 md:mb-0 md:text-[19px]">
-        {wallet.name}
-      </h1>
+    <article aria-labelledby={titleId} className="flex min-w-0 flex-col">
+      <ScreenHeader
+        title={wallet.name}
+        titleId={titleId}
+        leading={walletSwitcher}
+        meta={
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Badge variant="outline">{wallet.currency}</Badge>
+            {wallet.archived && <Badge variant="secondary">{m.wallets.archivedTag}</Badge>}
+            {isTablet && (
+              <>
+                <span aria-hidden="true" className="mx-1 h-4 w-px flex-none bg-border" />
+                {balanceBlock}
+              </>
+            )}
+          </div>
+        }
+        actions={
+          <div className="flex items-center gap-1.5">
+            {isTablet && manageActions}
+            {addEntryButton}
+          </div>
+        }
+      />
 
-      <section aria-label={m.wallets.balance} className="readout mx-4 mt-0.5 rounded-plate px-[18px] pt-3.5 pb-3 md:mx-0 md:mt-2.5">
-        <div className="flex items-baseline justify-between gap-3 text-[13px] font-medium text-readout-muted">
-          <span>{m.wallets.balance}</span>
-          <span>
-            {wallet.currency}
-            {wallet.archived && `, ${m.wallets.archivedTag}`}
-          </span>
+      {!isTablet && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/60 px-3 py-2">
+          {balanceBlock}
+          {manageActions}
         </div>
-        <AmountText
-          split
-          amount={balance}
-          currency={wallet.currency}
-          tone="balance"
-          numberClassName="text-[38px] leading-[1.2] font-medium tracking-[-0.015em]"
-        />
-        {balance < 0 && (
-          <p className="flex items-center justify-end gap-1 text-[13px] font-semibold text-expense">
-            <Icon name="alert" size={14} strokeWidth={2} />
-            {m.wallets.belowZero}
-          </p>
-        )}
-      </section>
-
-      <div className="mx-4 mt-3 flex flex-wrap gap-2 md:mx-0">
-        <button type="button" className={`key ${ACTION}`} onClick={() => setEditing(true)}>
-          <Icon name="settings" size={18} />
-          {m.wallets.edit}
-        </button>
-        <button
-          type="button"
-          className={`key ${ACTION}`}
-          onClick={() => void repo.updateWallet(wallet.id, { archived: !wallet.archived })}
-        >
-          <Icon name="wallets" size={18} />
-          {wallet.archived ? m.wallets.unarchive : m.wallets.archive}
-        </button>
-        {/* aria-disabled, not disabled: the key stays focusable, so its reason is read out. */}
-        <button
-          type="button"
-          aria-disabled={hasEntries || undefined}
-          aria-describedby={hasEntries ? hintId : undefined}
-          className={hasEntries ? `unavailable ${ACTION}` : `key text-expense! ${ACTION}`}
-          onClick={() => {
-            if (!hasEntries) setConfirmingDelete(true)
-          }}
-        >
-          <Icon name="trash" size={18} />
-          {m.common.delete}
-        </button>
-      </div>
-      {hasEntries && (
-        <p id={hintId} className="mx-5 mt-2 text-[13px] text-fg-muted md:mx-0.5">
-          {m.wallets.deleteHint}
-        </p>
       )}
 
-      <section aria-labelledby={entriesId} className="mt-3.5 md:-mx-6">
-        <h2 id={entriesId} className="mx-5 flex min-h-8 items-center text-sm font-semibold text-fg-muted md:mx-6">
-          {m.wallets.entries}
-        </h2>
-        {hasEntries ? (
-          <EntryList entries={entries} wallets={[wallet]} showWallet={false} />
-        ) : (
-          <p className="mx-5 mt-2 text-[15px] text-fg-muted md:mx-6">{m.wallets.noEntries}</p>
+      <div className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
+        {wallet.archived && (
+          <p className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+            {m.wallets.archivedReadOnly}
+          </p>
         )}
-      </section>
+
+        <WalletFilterBar
+          search={currentSearch}
+          tags={walletTags}
+          today={today}
+          matchCount={ledger.rows.length}
+          onSearchChange={updateSearch}
+        />
+
+        {!hasEntries ? (
+          <Card className="p-6 text-center text-sm text-muted-foreground">{m.wallets.noEntries}</Card>
+        ) : ledger.rows.length === 0 && !ledger.showBroughtForward ? (
+          <Card className="items-center gap-3 p-6 text-center">
+            <p className="text-sm text-muted-foreground">{m.history.noMatch}</p>
+            <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
+              {m.history.clearAll}
+            </Button>
+          </Card>
+        ) : isTablet ? (
+          <WalletLedgerTable
+            wallet={wallet}
+            ledger={ledger}
+            rows={shownRows}
+            counterparts={counterparts}
+            search={currentSearch}
+            onToggleSort={toggleSort}
+            onToggleTag={toggleTag}
+            onSelectEntry={(id) => updateSearch({ ...currentSearch, entry: id })}
+            onShowMore={() => setLimit((n) => n + LEDGER_PAGE_SIZE)}
+          />
+        ) : (
+          <WalletLedgerMobileList
+            wallet={wallet}
+            ledger={ledger}
+            rows={shownRows}
+            counterparts={counterparts}
+            search={currentSearch}
+            onSelectEntry={(id) => updateSearch({ ...currentSearch, entry: id })}
+            onShowMore={() => setLimit((n) => n + LEDGER_PAGE_SIZE)}
+          />
+        )}
+      </div>
 
       {editing && <WalletForm wallet={wallet} onClose={() => setEditing(false)} />}
       {confirmingDelete && (
         <DeleteWalletDialog wallet={wallet} onClose={() => setConfirmingDelete(false)} onDeleted={onDeleted} />
       )}
+
+      <AddEntryOverlay
+        wallet={wallet}
+        wallets={wallets ?? [wallet]}
+        kind={currentSearch.add ?? 'expense'}
+        open={Boolean(currentSearch.add) && !wallet.archived}
+        onKindChange={(nextKind) => updateSearch({ ...currentSearch, add: nextKind }, { replace: true })}
+        onOpenChange={(open) => {
+          if (!open) updateSearch({ ...currentSearch, add: undefined }, { replace: true })
+        }}
+      />
+
+      <EditEntryOverlay
+        entryId={currentSearch.entry}
+        open={Boolean(currentSearch.entry)}
+        onOpenChange={(open) => {
+          if (!open) updateSearch({ ...currentSearch, entry: undefined }, { replace: true })
+        }}
+      />
     </article>
   )
 }
@@ -141,8 +387,6 @@ function DeleteWalletDialog({
   const { repo } = useLedger()
   const busy = useRef(false)
   const [failed, setFailed] = useState(false)
-  const titleId = useId()
-  const bodyId = useId()
 
   async function confirm() {
     if (busy.current) return
@@ -163,28 +407,33 @@ function DeleteWalletDialog({
   }
 
   return (
-    <Dialog role="alertdialog" labelledBy={titleId} describedBy={bodyId} onClose={close}>
-      <h2 id={titleId} className="text-[19px] leading-[1.3] font-bold break-words">
-        {m.wallets.deleteTitle(wallet.name)}
-      </h2>
-      <p id={bodyId} className="mt-2 text-[15px] leading-[1.45] text-fg-muted">
-        {m.wallets.deleteBody}
-      </p>
-      {failed && (
-        <p role="alert" className="mt-3 flex items-start gap-2 text-[15px] font-semibold text-expense">
-          <Icon name="alert" size={18} strokeWidth={2} className="mt-0.5" />
-          {m.wallets.deleteFailed}
-        </p>
-      )}
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <button type="button" data-autofocus className={`key ${DIALOG_ACTION}`} onClick={close}>
-          {m.common.cancel}
-        </button>
-        <button type="button" className={`ink-danger ${DIALOG_ACTION}`} onClick={() => void confirm()}>
-          <Icon name="trash" size={18} />
-          {m.common.delete}
-        </button>
-      </div>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close()
+      }}
+    >
+      <DialogContent role="alertdialog" className="p-4 sm:max-w-[400px]" showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle className="break-words">{m.wallets.deleteTitle(wallet.name)}</DialogTitle>
+          <DialogDescription>{m.wallets.deleteBody}</DialogDescription>
+        </DialogHeader>
+        {failed && (
+          <p role="alert" className="flex items-start gap-1.5 text-xs font-medium text-destructive">
+            <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{m.wallets.deleteFailed}</span>
+          </p>
+        )}
+        <DialogFooter className="pt-1">
+          <Button type="button" variant="outline" onClick={close}>
+            {m.common.cancel}
+          </Button>
+          <Button type="button" variant="destructive" onClick={() => void confirm()}>
+            <Trash2Icon data-icon="inline-start" />
+            {m.common.delete}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   )
 }
@@ -192,17 +441,19 @@ function DeleteWalletDialog({
 function WalletNotFound() {
   const { m } = useI18n()
   return (
-    <div className="mx-6 mt-7 text-center md:mx-[22px]">
-      <div className="readout rounded-plate px-[18px] py-[22px]">
-        <p className="text-[15px]">{m.wallets.notFound}</p>
+    <div className="flex min-w-0 flex-col">
+      <ScreenHeader title={m.nav.wallets} />
+      <div className="p-3 md:p-4">
+        <Card className="items-center gap-3 p-6 text-center">
+          <p className="text-sm text-muted-foreground">{m.wallets.notFound}</p>
+          <Button asChild variant="outline" size="sm" className={cn('no-underline')}>
+            <Link to="/wallets">
+              <ChevronLeftIcon data-icon="inline-start" />
+              {m.wallets.backToWallets}
+            </Link>
+          </Button>
+        </Card>
       </div>
-      <Link
-        to="/wallets"
-        className="key mt-[18px] inline-flex min-h-12 items-center gap-2 rounded-[24px] px-[18px] text-[15px] font-semibold no-underline"
-      >
-        <Icon name="chevLeft" size={18} strokeWidth={2} />
-        {m.wallets.backToWallets}
-      </Link>
     </div>
   )
 }
