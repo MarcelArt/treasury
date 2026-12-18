@@ -1,12 +1,13 @@
 import { useId, useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
+import { ChevronRightIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { TagTotal } from '#/lib/ledger/summary'
 import { AmountText } from '#/features/money/AmountText'
 import { Card } from '#/components/ui/card'
 import { monthDayRange } from './summary-search'
 
-const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 px-3.5 py-2.5'
+const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5'
 
 /**
  * Expenses per tag for the selected month, grouped by currency (largest first).
@@ -41,7 +42,7 @@ export function TagBreakdown({
   const { from, to } = monthDayRange(month)
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
       {groups.map(([currency, rows]) => {
         const total = expenseByCurrency.get(currency) ?? 0
         const headingId = `${idPrefix}-${currency}`
@@ -49,7 +50,7 @@ export function TagBreakdown({
           <section key={currency} aria-labelledby={headingId}>
             <Card className="gap-0 overflow-hidden py-0">
               <div className="border-b border-border bg-muted/40 px-3.5 py-2">
-                <h2 id={headingId} className="text-xs font-semibold text-muted-foreground">
+                <h2 id={headingId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {m.summary.byTag(currency)}
                 </h2>
               </div>
@@ -63,11 +64,19 @@ export function TagBreakdown({
                       ) : (
                         <span className="text-sm font-medium text-muted-foreground">{m.summary.untagged}</span>
                       )}
-                      <AmountText
-                        amount={row.total}
-                        currency={currency}
-                        className="text-right text-sm font-medium tabular-nums"
-                      />
+                      <span className="inline-flex items-center gap-1">
+                        <AmountText
+                          amount={row.total}
+                          currency={currency}
+                          className="text-right text-sm font-medium tabular-nums"
+                        />
+                        {row.tag && (
+                          <ChevronRightIcon
+                            className="size-3.5 flex-none text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </span>
                       <span aria-hidden="true" className="col-span-full block h-1.5 overflow-hidden rounded-full bg-muted">
                         <span
                           className="block h-full rounded-full bg-expense/85"
@@ -82,7 +91,7 @@ export function TagBreakdown({
                         <Link
                           to="/history"
                           search={{ tags: [row.tag], type: 'expense', from, to, wallet: walletId }}
-                          className={`${ROW} no-underline transition-colors hover:bg-muted/50`}
+                          className={`group ${ROW} no-underline transition-colors hover:bg-muted/50`}
                         >
                           {content}
                         </Link>

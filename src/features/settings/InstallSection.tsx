@@ -57,7 +57,7 @@ export function InstallSection() {
         onClick={() => void install()}
         aria-labelledby={installTitleId}
         aria-describedby={installHintId}
-        className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50"
+        className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50 md:min-h-11"
       >
         <RowContent
           icon={ArrowDownToLineIcon}
@@ -96,7 +96,7 @@ export function InstallSection() {
 
 function Row(content: Parameters<typeof RowContent>[0]) {
   return (
-    <div className="flex min-h-12 items-center gap-3 px-3.5 py-2.5">
+    <div className="flex min-h-12 items-center gap-3 px-3.5 py-2.5 md:min-h-11">
       <RowContent {...content} />
     </div>
   )

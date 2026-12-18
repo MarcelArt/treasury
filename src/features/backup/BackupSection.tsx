@@ -69,7 +69,12 @@ export function BackupSection() {
           titleId={importTitleId}
           hint={m.backup.importHint}
           onClick={() => input.current?.click()}
-          trailing={<ChevronRightIcon className="size-4 flex-none text-muted-foreground" aria-hidden="true" />}
+          trailing={
+            <ChevronRightIcon
+              className="size-4 flex-none text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+              aria-hidden="true"
+            />
+          }
           hasPopup
         />
       </Card>
@@ -114,7 +119,7 @@ function Item({
       type="button"
       onClick={onClick}
       aria-haspopup={hasPopup ? 'dialog' : undefined}
-      className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50"
+      className="group flex min-h-12 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50 md:min-h-11"
     >
       <ItemIcon className="size-4 flex-none text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1">

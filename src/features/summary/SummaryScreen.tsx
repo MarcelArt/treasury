@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react'
-import { ArrowLeftRightIcon, InfoIcon } from 'lucide-react'
+import { ArrowLeftRightIcon, BarChart3Icon, InfoIcon } from 'lucide-react'
 import { useAllEntries, useWallets } from '#/lib/db/hooks'
 import { useI18n } from '#/lib/i18n/i18n'
 import { monthKey, monthlySummary, monthSeries, tagBreakdown } from '#/lib/ledger/summary'
@@ -71,44 +71,58 @@ export function SummaryScreen({
     <div className="flex min-w-0 flex-col">
       <ScreenHeader title={m.nav.summary} />
 
-      <div className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <MonthSwitcher
-            month={month}
-            currentMonth={currentMonth}
-            onChange={(next) => update({ month: next })}
-          />
-          <WalletPicker
-            wallets={wallets ?? []}
-            value={walletId}
-            onChange={(next) => update({ wallet: next, currency: undefined })}
-          />
-        </div>
+      <div className="flex min-w-0 flex-col gap-3 p-3 md:gap-4 md:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <MonthSwitcher
+              month={month}
+              currentMonth={currentMonth}
+              onChange={(next) => update({ month: next })}
+            />
+            <WalletPicker
+              wallets={wallets ?? []}
+              value={walletId}
+              onChange={(next) => update({ wallet: next, currency: undefined })}
+            />
+          </div>
 
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {walletId ? (
-            <ArrowLeftRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          ) : (
-            <InfoIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          )}
-          <span>{walletId ? m.summary.transfersIncluded : m.summary.transfersExcluded}</span>
-        </p>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {walletId ? (
+              <ArrowLeftRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <InfoIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{walletId ? m.summary.transfersIncluded : m.summary.transfersExcluded}</span>
+          </p>
+        </div>
 
         {data &&
           (data.cards.length === 0 ? (
-            <Card className="p-6 text-center text-sm text-muted-foreground">
-              {m.summary.emptyMonth(monthName)}
+            <Card className="items-center justify-center gap-2.5 px-6 py-12 text-center">
+              <span
+                aria-hidden="true"
+                className="grid size-9 place-items-center rounded-lg border border-border bg-muted/60 text-muted-foreground"
+              >
+                <BarChart3Icon className="size-4" />
+              </span>
+              <p className="text-sm text-muted-foreground">{m.summary.emptyMonth(monthName)}</p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-              <div className="flex min-w-0 flex-col gap-3">
-                <CurrencyCards cards={data.cards} monthName={monthName} />
+            <div className="flex min-w-0 flex-col gap-3 md:gap-4">
+              <CurrencyCards cards={data.cards} monthName={monthName} />
 
+              <div
+                className={
+                  data.tags.length > 0
+                    ? 'grid grid-cols-1 items-start gap-3 md:gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]'
+                    : 'grid grid-cols-1 items-start gap-3 md:gap-4'
+                }
+              >
                 {data.chartCurrency && (
-                  <section aria-labelledby={`${chartCurrencyId}-title`}>
-                    <Card className="gap-2 p-3.5">
+                  <section aria-labelledby={`${chartCurrencyId}-title`} className="min-w-0">
+                    <Card className="gap-3 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 id={`${chartCurrencyId}-title`} className="text-xs font-semibold text-muted-foreground">
+                        <h2 id={`${chartCurrencyId}-title`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                           {m.summary.lastSixMonths}
                         </h2>
                         {data.currencies.length > 1 && (
@@ -139,14 +153,14 @@ export function SummaryScreen({
                     </Card>
                   </section>
                 )}
-              </div>
 
-              <TagBreakdown
-                tags={data.tags}
-                expenseByCurrency={new Map(data.cards.map((c) => [c.currency, c.expense]))}
-                month={month}
-                walletId={walletId}
-              />
+                <TagBreakdown
+                  tags={data.tags}
+                  expenseByCurrency={new Map(data.cards.map((c) => [c.currency, c.expense]))}
+                  month={month}
+                  walletId={walletId}
+                />
+              </div>
             </div>
           ))}
       </div>

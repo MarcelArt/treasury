@@ -38,21 +38,21 @@ export function SyncSection() {
   let action = null
   if (view === 'reconnect') {
     action = (
-      <Button type="button" size="sm" className="mt-1" onClick={syncNow}>
+      <Button type="button" size="sm" className="self-start sm:self-center" onClick={syncNow}>
         <CloudIcon data-icon="inline-start" aria-hidden="true" />
         {m.sync.reconnect}
       </Button>
     )
   } else if (view === 'rate-limited' || view === 'remote-format' || view === 'failed') {
     action = (
-      <Button type="button" variant="outline" size="sm" className="mt-1" onClick={syncNow}>
+      <Button type="button" variant="outline" size="sm" className="self-start sm:self-center" onClick={syncNow}>
         <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
         {m.sync.retry}
       </Button>
     )
   } else if (view !== 'offline' && view !== 'syncing') {
     action = (
-      <Button type="button" variant="outline" size="sm" className="mt-1" onClick={syncNow}>
+      <Button type="button" variant="outline" size="sm" className="self-start sm:self-center" onClick={syncNow}>
         <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
         {m.sync.syncNow}
       </Button>
@@ -62,20 +62,22 @@ export function SyncSection() {
   return (
     <SettingsSection id={id} title={m.sync.title}>
       <Card className="gap-0 overflow-hidden py-0">
-        <div className="flex flex-col items-start gap-1.5 px-3.5 py-3">
-          <SyncStatus sync={sync} view={view} />
-          <p className="text-sm leading-relaxed text-foreground">{body[view]}</p>
-          {showLastSynced && (
-            <p className="text-xs text-muted-foreground">
-              {m.sync.lastSynced(formatAgo(lastSyncedAt, now, intlLocale, 'long') ?? m.sync.justNow)}
-            </p>
-          )}
-          {action}
+        <div className="flex flex-col gap-2.5 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+            <SyncStatus sync={sync} view={view} />
+            <p className="text-sm leading-relaxed text-foreground">{body[view]}</p>
+            {showLastSynced && (
+              <p className="text-xs text-muted-foreground">
+                {m.sync.lastSynced(formatAgo(lastSyncedAt, now, intlLocale, 'long') ?? m.sync.justNow)}
+              </p>
+            )}
+          </div>
+          {action && <div className="flex flex-none">{action}</div>}
         </div>
         <Separator />
-        <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2.5">
-          <span className="text-sm font-medium text-foreground">{m.sync.storedIn}</span>
-          <span className="text-xs break-words text-muted-foreground">{m.sync.drivePath}</span>
+        <div className="flex flex-col justify-center gap-0.5 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <span className="shrink-0 text-sm font-medium text-foreground">{m.sync.storedIn}</span>
+          <span className="text-xs break-words text-muted-foreground sm:text-right">{m.sync.drivePath}</span>
         </div>
       </Card>
     </SettingsSection>
