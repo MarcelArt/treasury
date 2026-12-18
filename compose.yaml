@@ -11,6 +11,7 @@ services:
     container_name: treasury
     restart: unless-stopped
     networks: [internet]
+    pull_policy: always
 
 networks:
   internet:
