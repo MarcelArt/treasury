@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasury — Direction C: Ruled Specification</title>
+  <!--
+    Direction C: Ruled Specification (Real-world reference: Swiss 1px architectural hairline web grid)
+    Form comes from content: Both an accounting cashbook and an open JSON file are built on
+    strict ruled columns and verifiable facts. Giving the raw Google Drive JSON file equal footing
+    alongside Desktop and Phone UI tabs proves ownership directly.
+    Palette: Exact Treasury v2 OKLCH tokens from src/styles.css.
+  -->
+  <script src="../../shared/landing-data.js"></script>
+  <style id="base-tokens"></style>
+  <style>
+    body { background: var(--bg); }
+    .sheet {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--card);
+      min-height: 100vh;
+    }
+
+    /* Flush ruled header */
+    .r-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-link {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted-fg);
+      text-decoration: none;
+      padding: 6px 8px;
+    }
+    .nav-link:hover { color: var(--fg); }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .seg button {
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      min-height: 32px;
+    }
+    .seg button:last-child { border-right: 0; }
+    .seg button.active { background: var(--fg); color: var(--card); }
+    .icon-sq {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-sq:hover { background: var(--accent); }
+
+    /* Hero 2-cell ruled split */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.62fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-left {
+      padding: 38px 32px 34px;
+      border-right: 1px solid var(--border);
+    }
+    .hero-left h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 3.8vw, 48px);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      font-weight: 700;
+      max-width: 19ch;
+    }
+    .hero-left p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--muted-fg);
+      max-width: 56ch;
+    }
+    .hero-right {
+      background: var(--bg);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero-facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .hf-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .hf-cell:last-child { border-right: 0; }
+    .hf-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .hf-lbl { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+
+    .btn-flush {
+      width: 100%;
+      height: 46px;
+      border: 1px solid color-mix(in oklch, var(--primary) 75%, var(--fg));
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-flush:hover { background: color-mix(in oklch, var(--primary) 90%, var(--fg)); }
+    .hero-right-note {
+      font-size: 12.5px;
+      color: var(--muted-fg);
+      line-height: 1.45;
+    }
+    .notice-bar {
+      display: none;
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--transfer-muted);
+      font-size: 13.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .notice-bar.open { display: flex; }
+
+    /* 3-mode interactive inspector tabs (Desktop Ledger | Phone View | Drive JSON) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .mode-tab {
+      border: 0;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      padding: 13px 20px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted-fg);
+    }
+    .mode-tab:last-child { border-right: 0; }
+    .mode-tab:hover { color: var(--fg); background: var(--accent); }
+    .mode-tab.active {
+      background: var(--card);
+      color: var(--fg);
+      border-bottom-color: var(--primary);
+    }
+    .mode-tab-sub { font-size: 12px; font-weight: 400; color: var(--muted-fg); }
+
+    .inspector-bay {
+      border-bottom: 1px solid var(--border);
+    }
+    .inspector-bar {
+      padding: 10px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+    }
+    .w-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .w-tab {
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-fg);
+    }
+    .w-tab.active {
+      background: var(--fg);
+      color: var(--card);
+      border-color: var(--fg);
+    }
+
+    .tbl-scroll { overflow-x: auto; }
+    table.r-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    table.r-tbl th {
+      text-align: left;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.r-tbl td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.r-tbl .r { text-align: right; white-space: nowrap; border-left: 1px solid var(--border); }
+    table.r-tbl th.r { border-left: 1px solid var(--border); }
+    .bf-row td { background: var(--muted); font-weight: 600; }
+    .inc { color: var(--income); font-weight: 600; }
+    .exp { color: var(--expense); font-weight: 600; }
+    .muted { color: var(--muted-fg); }
+    .tag-pill {
+      display: inline-block;
+      font-size: 12px;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+      margin-right: 4px;
+    }
+    .tr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 2px 7px;
+      background: var(--transfer-muted);
+      border: 1px solid var(--border);
+    }
+    .sum-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg);
+    }
+    .sum-cell {
+      padding: 12px 24px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13.5px;
+    }
+    .sum-cell:last-child { border-right: 0; }
+
+    /* Phone view inside inspector bay */
+    .phone-stage {
+      padding: 28px 24px;
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .phone-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .phone-hdr {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .phone-row {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .phone-row:last-child { border-bottom: 0; }
+    .phone-notes h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.02em; }
+    .phone-notes p { margin: 0 0 12px; font-size: 14.5px; color: var(--muted-fg); }
+
+    /* JSON view inside inspector bay */
+    .json-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    }
+    .json-code {
+      margin: 0;
+      padding: 22px 24px;
+      background: var(--folio);
+      color: var(--folio-fg);
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .json-aside {
+      padding: 22px 24px;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .json-aside h3 { margin: 0 0 8px; font-size: 16px; }
+    .json-aside p { margin: 0 0 12px; font-size: 14px; color: var(--muted-fg); }
+    .path-box {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+
+    /* Privacy Balance Sheet section */
+    .sec-bar {
+      padding: 24px 32px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sec-bar h2 { margin: 0; font-size: 22px; letter-spacing: -0.025em; }
+    .sec-bar p { margin: 0; font-size: 14px; color: var(--muted-fg); max-width: 56ch; }
+
+    .bs-grid {
+      border-bottom: 1px solid var(--border);
+    }
+    .bs-head, .bs-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .bs-row:last-child { border-bottom: 0; }
+    .bs-head div {
+      padding: 10px 24px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      background: var(--muted);
+      border-right: 1px solid var(--border);
+    }
+    .bs-row div {
+      padding: 13px 24px;
+      font-size: 14px;
+      border-right: 1px solid var(--border);
+    }
+    .bs-head div:last-child, .bs-row div:last-child { border-right: 0; }
+    .bs-topic { font-weight: 600; }
+
+    /* 4-cell ruled capability strip */
+    .cap-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .cap-cell {
+      padding: 22px 22px 24px;
+      border-right: 1px solid var(--border);
+    }
+    .cap-cell:last-child { border-right: 0; }
+    .cap-cell h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .cap-cell p { margin: 0; font-size: 13.5px; color: var(--muted-fg); line-height: 1.5; }
+
+    /* Flush closing band */
+    .close-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .close-left {
+      padding: 32px;
+      border-right: 1px solid var(--border);
+    }
+    .close-left h2 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.025em; }
+    .close-left p { margin: 0; font-size: 14.5px; color: var(--muted-fg); max-width: 54ch; }
+    .close-right {
+      padding: 32px 28px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .r-foot {
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted-fg);
+      flex-wrap: wrap;
+    }
+    .r-foot a, .priv-a {
+      color: var(--fg);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .close-band, .json-stage, .phone-stage { grid-template-columns: 1fr; }
+      .hero-left, .close-left { border-right: 0; border-bottom: 1px solid var(--border); }
+      .json-aside { border-left: 0; border-top: 1px solid var(--border); }
+      .cap-strip { grid-template-columns: 1fr 1fr; }
+      .cap-cell:nth-child(2) { border-right: 0; }
+      .cap-cell:nth-child(1), .cap-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .sum-strip { grid-template-columns: 1fr; }
+      .sum-cell { border-right: 0; border-bottom: 1px solid var(--border); }
+      .sum-cell:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 640px) {
+      .sheet { border-left: 0; border-right: 0; }
+      .r-nav { padding: 0 16px; }
+      .nav-link { display: none; }
+      .hero-left, .hero-right, .close-left, .close-right, .sec-bar { padding: 22px 16px; }
+      .mode-tabs { grid-template-columns: 1fr; }
+      .mode-tab { border-right: 0; border-bottom: 1px solid var(--border); min-height: 44px; padding: 11px 16px; }
+      .mode-tab.active { border-bottom: 2px solid var(--primary); }
+      .inspector-bar { padding: 10px 16px; }
+      .bs-head { display: none; }
+      .bs-row { grid-template-columns: 1fr; }
+      .bs-row div { border-right: 0; padding: 6px 16px; }
+      .bs-row div:first-child { padding-top: 12px; }
+      .bs-row div:last-child { padding-bottom: 12px; color: var(--muted-fg); }
+      .cap-strip { grid-template-columns: 1fr; }
+      .cap-cell { border-right: 0; border-bottom: 1px solid var(--border); padding: 18px 16px; }
+      .cap-cell:last-child { border-bottom: 0; }
+      .r-foot { padding: 16px; }
+      .seg button { min-height: 38px; }
+      .icon-sq { width: 40px; height: 40px; }
+      .phone-stage { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    document.getElementById('base-tokens').textContent = TL.tokensCSS('../../../../../public/fonts');
+
+    const state = {
+      mode: 'desktop', // 'desktop' | 'phone' | 'drive'
+      walletId: 'w1',
+      range: 'recent',
+      noticeOpen: false,
+    };
+
+    function renderInspector(t, w, ledger) {
+      if (state.mode === 'drive') {
+        return `
+          <div class="json-stage">
+            <pre class="json-code"><code>${TL.esc(TL.sampleJson)}</code></pre>
+            <div class="json-aside">
+              <div>
+                <h3>${t.archSteps[1].label}</h3>
+                <p>${t.archSteps[1].detail}</p>
+                <p>${t.driveScopeNote}</p>
+              </div>
+              <div class="path-box mono">${t.drivePath}</div>
+            </div>
+          </div>`;
+      }
+
+      if (state.mode === 'phone') {
+        return `
+          <div class="phone-stage">
+            <div class="phone-box">
+              <div class="phone-hdr">
+                <span>${TL.esc(w.name)} (${w.currency})</span>
+                <span class="${ledger.walletBalance < 0 ? 'exp' : ''}">${TL.fmt(ledger.walletBalance, w.currency)}</span>
+              </div>
+              ${ledger.rows.map((r) => `
+                <div class="phone-row">
+                  <div style="min-width:0">
+                    <div style="font-size:14px;font-weight:500">${TL.esc(r.desc)}</div>
+                    <div class="muted" style="font-size:12px;margin-top:2px">${TL.shortDate(r.at)}${r.transferId ? ` — ${TL.esc(TL.transferLabel(r))}` : ''}</div>
+                  </div>
+                  <div style="text-align:right;flex:none">
+                    <div class="${r.kind === 'income' ? 'inc' : 'exp'}" style="font-size:14px">${TL.fmt(r.amount, w.currency, { sign: 'kind', kind: r.kind })}</div>
+                    <div class="muted" style="font-size:12px;margin-top:2px">${TL.fmt(r.balance, w.currency)}</div>
+                  </div>
+                </div>`).join('')}
+              ${ledger.showBroughtForward ? `
+                <div class="phone-row" style="background:var(--muted)">
+                  <div><strong style="font-size:13.5px">${t.broughtForward}</strong><div class="muted" style="font-size:12px">${t.priorTo}</div></div>
+                  <strong style="font-size:14px">${TL.fmt(ledger.broughtForward, w.currency)}</strong>
+                </div>` : ''}
+            </div>
+            <div class="phone-notes">
+              <h3>${t.features[3].title}</h3>
+              <p>${t.features[3].body}</p>
+              <p>${t.archSteps[0].detail}</p>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="inspector-bar">
+          <div class="w-tabs" role="tablist" aria-label="${t.walletsGroup}">
+            ${TL.wallets.map((item) => {
+              const bal = TL.walletBalance(item.id);
+              return `<button type="button" class="w-tab ${item.id === state.walletId ? 'active' : ''}" data-wallet="${item.id}">${TL.esc(item.name)} (${item.currency})</button>`;
+            }).join('')}
+          </div>
+          <div class="w-tabs">
+            <button type="button" class="w-tab ${state.range === 'all' ? 'active' : ''}" data-range="all">${t.rangeAll}</button>
+            <button type="button" class="w-tab ${state.range === 'recent' ? 'active' : ''}" data-range="recent">${t.rangeRecent}</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table class="r-tbl">
+            <thead>
+              <tr>
+                <th>${t.colDate}</th>
+                <th>${t.colDesc}</th>
+                <th>${t.colTags}</th>
+                <th>${t.colTransfer}</th>
+                <th class="r">${t.colDebit}</th>
+                <th class="r">${t.colCredit}</th>
+                <th class="r">${t.colBalance}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ledger.rows.map((r) => `
+                <tr>
+                  <td class="muted" style="white-space:nowrap">${TL.shortDate(r.at)}</td>
+                  <td style="font-weight:500">${TL.esc(r.desc)}</td>
+                  <td>${r.tags.map((tg) => `<span class="tag-pill">${TL.esc(tg)}</span>`).join('')}</td>
+                  <td>${r.transferId ? `<span class="tr-pill">${TL.icon('transfer', 12)} ${TL.esc(TL.transferLabel(r))}</span>` : '<span class="muted">—</span>'}</td>
+                  <td class="r">${r.debit ? `<span class="inc">${TL.fmt(r.debit, w.currency)}</span>` : '<span class="muted">—</span>'}</td>
+                  <td class="r">${r.credit ? `<span class="exp">${TL.fmt(r.credit, w.currency)}</span>` : '<span class="muted">—</span>'}</td>
+                  <td class="r"><strong class="${r.balance < 0 ? 'exp' : ''}">${TL.fmt(r.balance, w.currency)}</strong></td>
+                </tr>`).join('')}
+              ${ledger.showBroughtForward ? `
+                <tr class="bf-row">
+                  <td class="muted">${TL.lang === 'id' ? '11 Des 2026' : '11 Dec 2026'}</td>
+                  <td colspan="3">${t.broughtForward} <span class="muted" style="font-weight:400;margin-left:6px">${t.priorTo}</span></td>
+                  <td class="r muted">—</td>
+                  <td class="r muted">—</td>
+                  <td class="r">${TL.fmt(ledger.broughtForward, w.currency)}</td>
+                </tr>` : ''}
+            </tbody>
+          </table>
+        </div>
+        <div class="sum-strip">
+          <div class="sum-cell"><span class="muted">${t.totalDebit}</span><strong class="inc">${TL.fmt(ledger.totalDebit, w.currency)}</strong></div>
+          <div class="sum-cell"><span class="muted">${t.totalCredit}</span><strong class="exp">${TL.fmt(ledger.totalCredit, w.currency)}</strong></div>
+          <div class="sum-cell"><span class="muted">${t.closingBalance}</span><strong class="${ledger.closingBalance < 0 ? 'exp' : ''}">${TL.fmt(ledger.closingBalance, w.currency)}</strong></div>
+        </div>`;
+    }
+
+    function render() {
+      document.documentElement.dataset.theme = TL.theme;
+      document.documentElement.lang = TL.lang;
+
+      const t = TL.t();
+      const w = TL.wallet(state.walletId);
+      const ledger = TL.computeLedger(state.walletId, { range: state.range });
+
+      document.getElementById('root').innerHTML = `
+        <div class="sheet">
+          <header class="r-nav">
+            <a href="#top" class="brand">${TL.appMark(24)}<span>${t.appName}</span></a>
+            <div class="nav-right">
+              <a href="#inspector" class="nav-link">${t.navLedger}</a>
+              <a href="#balance-sheet" class="nav-link">${t.navPrivacy}</a>
+              <div class="seg" role="group" aria-label="Language">
+                <button type="button" data-lang="en" class="${TL.lang === 'en' ? 'active' : ''}">EN</button>
+                <button type="button" data-lang="id" class="${TL.lang === 'id' ? 'active' : ''}">ID</button>
+              </div>
+              <button type="button" class="icon-sq" data-toggle-theme aria-label="${TL.theme === 'dark' ? t.themeLight : t.themeDark}">
+                ${TL.icon(TL.theme === 'dark' ? 'sun' : 'moon', 16)}
+              </button>
+            </div>
+          </header>
+
+          <main id="top">
+            <section class="hero-grid">
+              <div class="hero-left">
+                <h1>${t.heroTitle}</h1>
+                <p>${t.heroLead}</p>
+              </div>
+              <div class="hero-right">
+                <div class="hero-facts">
+                  <div class="hf-cell">
+                    <div class="hf-val">${TL.lang === 'id' ? '0 byte' : '0 bytes'}</div>
+                    <div class="hf-lbl">${TL.lang === 'id' ? 'di server kami' : 'stored on our server'}</div>
+                  </div>
+                  <div class="hf-cell">
+                    <div class="hf-val mono" style="font-size:15px">drive.file</div>
+                    <div class="hf-lbl">${TL.lang === 'id' ? 'izin Google terbatas' : 'narrow Google scope'}</div>
+                  </div>
+                </div>
+                <div>
+                  <button type="button" class="btn-flush" data-google-signin>
+                    ${TL.googleMark(18)}<span>${t.continueGoogle}</span>
+                  </button>
+                  <div class="hero-right-note" style="margin-top:10px">${t.heroSubNote}</div>
+                </div>
+              </div>
+            </section>
+
+            <div class="notice-bar ${state.noticeOpen ? 'open' : ''}" role="status">
+              <span>${t.signedInToast}</span>
+              <button type="button" class="icon-sq" data-close-notice aria-label="Close" style="width:28px;height:28px">${TL.icon('x', 14)}</button>
+            </div>
+
+            <section id="inspector">
+              <div class="mode-tabs" role="tablist">
+                <button type="button" class="mode-tab ${state.mode === 'desktop' ? 'active' : ''}" data-mode="desktop">
+                  <span>${TL.icon('monitor', 15)} &nbsp;${t.tabDesktop}</span>
+                  <span class="mode-tab-sub">${TL.lang === 'id' ? 'Debit / Kredit / Saldo' : 'Debit / Credit / Balance'}</span>
+                </button>
+                <button type="button" class="mode-tab ${state.mode === 'phone' ? 'active' : ''}" data-mode="phone">
+                  <span>${TL.icon('smartphone', 15)} &nbsp;${t.tabPhone}</span>
+                  <span class="mode-tab-sub">Offline PWA</span>
+                </button>
+                <button type="button" class="mode-tab ${state.mode === 'drive' ? 'active' : ''}" data-mode="drive">
+                  <span>${TL.icon('fileCode', 15)} &nbsp;${t.tabDrive}</span>
+                  <span class="mode-tab-sub mono">treasury-data.json</span>
+                </button>
+              </div>
+              <div class="inspector-bay">
+                ${renderInspector(t, w, ledger)}
+              </div>
+            </section>
+
+            <section id="balance-sheet">
+              <div class="sec-bar">
+                <h2>${t.privacyHeading}</h2>
+                <p>${t.archLead}</p>
+              </div>
+              <div class="bs-grid">
+                <div class="bs-head">
+                  <div>${TL.lang === 'id' ? 'Bagian' : 'Area'}</div>
+                  <div>${t.yoursCol}</div>
+                  <div>${t.serverCol}</div>
+                </div>
+                ${t.privacyRows.map((row) => `
+                  <div class="bs-row">
+                    <div class="bs-topic">${row.topic}</div>
+                    <div>${row.yours}</div>
+                    <div class="muted">${row.server}</div>
+                  </div>`).join('')}
+              </div>
+            </section>
+
+            <section class="cap-strip">
+              ${t.features.map((f) => `
+                <div class="cap-cell">
+                  <h3>${f.title}</h3>
+                  <p>${f.body}</p>
+                </div>`).join('')}
+            </section>
+
+            <section class="close-band">
+              <div class="close-left">
+                <h2>${t.closingTitle}</h2>
+                <p>${t.closingBody}</p>
+              </div>
+              <div class="close-right">
+                <button type="button" class="btn-flush" data-google-signin>
+                  ${TL.googleMark(18)}<span>${t.continueGoogle}</span>
+                </button>
+                <a href="#balance-sheet" class="priv-a" style="text-align:center">${t.readPrivacy}</a>
+              </div>
+            </section>
+          </main>
+
+          <footer class="r-foot">
+            <span>${t.footerNote}</span>
+            <a href="#balance-sheet">${t.navPrivacy}</a>
+          </footer>
+        </div>
+      `;
+    }
+
+    document.addEventListener('click', (ev) => {
+      const langBtn = ev.target.closest('[data-lang]');
+      if (langBtn) { TL.lang = langBtn.dataset.lang; render(); return; }
+      if (ev.target.closest('[data-toggle-theme]')) {
+        TL.theme = TL.theme === 'dark' ? 'light' : 'dark';
+        render();
+        return;
+      }
+      const mBtn = ev.target.closest('[data-mode]');
+      if (mBtn) { state.mode = mBtn.dataset.mode; render(); return; }
+      const wBtn = ev.target.closest('[data-wallet]');
+      if (wBtn) { state.walletId = wBtn.dataset.wallet; render(); return; }
+      const rBtn = ev.target.closest('[data-range]');
+      if (rBtn) { state.range = rBtn.dataset.range; render(); return; }
+      if (ev.target.closest('[data-google-signin]')) {
+        state.noticeOpen = true;
+        render();
+        return;
+      }
+      if (ev.target.closest('[data-close-notice]')) {
+        state.noticeOpen = false;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

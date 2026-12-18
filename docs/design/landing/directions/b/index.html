@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasury — Direction B: Split Folio (Approved)</title>
+  <!--
+    Approved Direction B: Split Folio (refined per owner feedback: plain-spoken copy,
+    no raw JSON file preview or Google Drive permission scope details).
+    Palette: Exact Treasury v2 OKLCH tokens from src/styles.css.
+  -->
+  <script src="../../shared/landing-data.js"></script>
+  <style id="base-tokens"></style>
+  <style>
+    .split-shell {
+      display: grid;
+      grid-template-columns: minmax(380px, 44%) minmax(0, 56%);
+      min-height: 100vh;
+    }
+
+    /* Left sticky charcoal sign-in folio */
+    .folio-pane {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--folio);
+      color: var(--folio-fg);
+      border-right: 1px solid var(--folio-border);
+      padding: 28px 40px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .folio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+      color: var(--folio-fg);
+      text-decoration: none;
+    }
+    .folio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg-dark {
+      display: inline-flex;
+      border: 1px solid var(--folio-border);
+      border-radius: 6px;
+      background: color-mix(in oklch, var(--folio) 70%, black);
+      padding: 2px;
+    }
+    .seg-dark button {
+      border: 0;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--folio-muted);
+      min-height: 28px;
+    }
+    .seg-dark button.active {
+      background: var(--folio-card);
+      color: var(--folio-fg);
+    }
+    .icon-btn-dark {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--folio-border);
+      background: var(--folio-card);
+      color: var(--folio-fg);
+    }
+    .icon-btn-dark:hover { background: oklch(0.28 0.008 70); }
+
+    .folio-core {
+      margin: auto 0;
+      padding: 28px 0;
+      max-width: 440px;
+    }
+    .folio-core h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 3.2vw, 44px);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--folio-fg);
+    }
+    .folio-lead {
+      margin: 0 0 24px;
+      font-size: 15px;
+      line-height: 1.58;
+      color: var(--folio-muted);
+    }
+
+    .promise-list {
+      list-style: none;
+      margin: 0 0 26px;
+      padding: 18px 0;
+      border-top: 1px solid var(--folio-border);
+      border-bottom: 1px solid var(--folio-border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .promise-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .p-ic {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--folio-card);
+      border: 1px solid var(--folio-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex: none;
+      margin-top: 1px;
+    }
+    .promise-list strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--folio-fg);
+      margin-bottom: 2px;
+    }
+    .promise-list span {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--folio-muted);
+    }
+
+    .google-cta {
+      width: 100%;
+      height: 46px;
+      border-radius: 7px;
+      border: 1px solid color-mix(in oklch, var(--primary) 78%, black);
+      background: var(--primary);
+      color: var(--primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 140ms ease;
+    }
+    .google-cta:hover {
+      background: color-mix(in oklch, var(--primary) 90%, white);
+    }
+    .folio-notice {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--folio-border);
+      background: var(--folio-card);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--folio-fg);
+    }
+    .folio-notice.open { display: block; }
+
+    .folio-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--folio-muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--folio-border);
+      flex-wrap: wrap;
+    }
+    .folio-foot a {
+      color: var(--folio-fg);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Right scrolling warm-paper proof column */
+    .proof-pane {
+      background: var(--bg);
+      padding: 36px 44px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      min-width: 0;
+    }
+    .chapter-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .chapter-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .chapter-head span {
+      font-size: 13px;
+      color: var(--muted-fg);
+    }
+
+    .totals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .total-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .total-cur { font-size: 12.5px; font-weight: 600; color: var(--muted-fg); }
+    .total-val { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .w-card {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .w-card:hover { background: var(--accent); }
+    .w-card.active {
+      border-color: var(--fg);
+      box-shadow: inset 0 0 0 1px var(--fg);
+    }
+    .w-card-name { font-size: 14px; font-weight: 600; }
+    .w-card-cur { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+    .w-card-bal { font-size: 14.5px; font-weight: 700; text-align: right; }
+    .neg { color: var(--expense); }
+    .inc { color: var(--income); }
+    .muted { color: var(--muted-fg); }
+
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .ledger-top {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .chip.active {
+      background: var(--fg);
+      color: var(--card);
+      border-color: var(--fg);
+    }
+    .tbl-wrap { overflow-x: auto; }
+    table.tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    table.tbl th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.tbl td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.tbl tr:last-child td { border-bottom: 0; }
+    table.tbl .r { text-align: right; white-space: nowrap; }
+    .bf-row td { background: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+    }
+    .badge-transfer { background: var(--transfer-muted); color: var(--fg); }
+    .ledger-sum {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .feature-card h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
+    .feature-card p { margin: 0; font-size: 13.5px; color: var(--muted-fg); line-height: 1.5; }
+
+    .priv-list {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .priv-item {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 14px;
+      font-size: 13.5px;
+      align-items: baseline;
+    }
+    .priv-item:last-child { border-bottom: 0; }
+    .priv-item strong { font-weight: 600; }
+
+    @media (max-width: 980px) {
+      .split-shell { grid-template-columns: 1fr; }
+      .folio-pane { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--folio-border); padding: 20px 20px 24px; }
+      .folio-core { padding: 22px 0 18px; max-width: none; }
+      .proof-pane { padding: 24px 16px 44px; gap: 28px; }
+      .totals-grid, .wallet-grid, .feature-grid { grid-template-columns: 1fr; }
+      .priv-item { grid-template-columns: 1fr; gap: 3px; }
+      .seg-dark button { min-height: 36px; padding: 6px 10px; }
+      .icon-btn-dark { width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    document.getElementById('base-tokens').textContent = TL.tokensCSS('../../../../../public/fonts');
+
+    const PLAIN_COPY = {
+      en: {
+        lead: 'Track what came in and what went out across separate wallets and currencies. Saved on your device first so it works offline, and synced to your own Google Drive.',
+        promises: [
+          { title: 'Works offline, right on your device', body: 'Record entries anytime, even without an internet connection.' },
+          { title: 'Saved to your own Google Drive', body: 'Stays in sync across your phone, tablet, and computer automatically.' },
+          { title: 'Private by default', body: 'Our server never sees your ledger or your Google sign-in.' },
+        ],
+        footLeft: 'No ads or tracking',
+        signedInNotice: 'In the live app, this opens Google sign-in to start your personal ledger.',
+        featuresTitle: 'Built for everyday cashbooks',
+        features: [
+          { title: 'Separate pots of money', body: 'Keep personal spending, side-business cash, rent, and savings in their own wallets. Archive old wallets anytime without losing history.' },
+          { title: 'Clear running balance', body: 'See money coming in and going out at a glance. Narrow any date range to see your exact brought-forward balance at the boundary.' },
+          { title: 'Linked wallet transfers', body: 'Move money between wallets in the same currency without double-counting your monthly income or expenses.' },
+          { title: 'Export and restore anytime', body: 'Download a full copy of your ledger or a spreadsheet-ready file whenever you want, and restore it in seconds.' },
+        ],
+        privacyTitle: 'Private by design',
+        privacyRows: [
+          { title: 'Stored with you', body: 'Kept on your device first and synced directly to your own Google Drive.' },
+          { title: 'No middleman database', body: 'Treasury’s server only delivers the app. It never receives your wallets, entries, or sign-in details.' },
+          { title: 'No ads or tracking', body: 'No analytics, no ad trackers, and no cookies beyond signing in with Google.' },
+          { title: 'Leave anytime', body: 'Sign out to clear this device and remove the folder in Google Drive whenever you choose.' },
+        ],
+      },
+      id: {
+        lead: 'Catat apa yang masuk dan apa yang keluar di berbagai dompet dan mata uang. Disimpan di perangkat Anda dulu agar jalan tanpa internet, lalu disinkronkan ke Google Drive Anda sendiri.',
+        promises: [
+          { title: 'Tetap jalan tanpa internet', body: 'Catat entri kapan saja di perangkat ini, bahkan saat sedang offline.' },
+          { title: 'Tersimpan di Google Drive Anda', body: 'Tetap tersinkron otomatis di ponsel, tablet, dan komputer Anda.' },
+          { title: 'Pribadi sejak awal', body: 'Server kami tidak pernah melihat buku kas atau login Google Anda.' },
+        ],
+        footLeft: 'Tanpa iklan atau pelacak',
+        signedInNotice: 'Di aplikasi langsung, tombol ini membuka login Google untuk memulai buku kas Anda.',
+        featuresTitle: 'Dirancang untuk pencatatan kas harian',
+        features: [
+          { title: 'Pisahkan tiap kantong uang', body: 'Pisahkan pengeluaran pribadi, kas usaha sampingan, sewa rumah, dan tabungan di dompet masing-masing. Arsipkan dompet lama tanpa menghapus riwayat.' },
+          { title: 'Saldo berjalan yang jelas', body: 'Lihat pemasukan dan pengeluaran sekilas. Saring rentang tanggal untuk melihat saldo pindahan yang tepat di batas periode.' },
+          { title: 'Transfer antardompet terhubung', body: 'Pindahkan dana antar dompet bermata uang sama tanpa menggandakan total pemasukan atau pengeluaran bulanan.' },
+          { title: 'Ekspor dan pulihkan kapan saja', body: 'Unduh salinan lengkap buku kas atau berkas spreadsheet kapan pun Anda mau, lalu pulihkan dalam hitungan detik.' },
+        ],
+        privacyTitle: 'Pribadi sejak awal',
+        privacyRows: [
+          { title: 'Tersimpan di tangan Anda', body: 'Disimpan di perangkat Anda dulu lalu disinkronkan langsung ke Google Drive Anda sendiri.' },
+          { title: 'Tanpa database perantara', body: 'Server Treasury hanya mengirim aplikasi. Server tidak pernah menerima dompet, entri, atau info masuk Anda.' },
+          { title: 'Tanpa iklan atau pelacak', body: 'Tidak ada analitik, pelacak iklan, atau cookie selain milik proses masuk Google.' },
+          { title: 'Berhenti kapan saja', body: 'Keluar untuk membersihkan perangkat ini dan hapus berkasnya di Google Drive kapan pun Anda mau.' },
+        ],
+      },
+    };
+
+    const state = { walletId: 'w1', range: 'recent', tag: null, noticeOpen: false };
+
+    function render() {
+      document.documentElement.dataset.theme = TL.theme;
+      document.documentElement.lang = TL.lang;
+
+      const t = TL.t();
+      const p = PLAIN_COPY[TL.lang];
+      const w = TL.wallet(state.walletId);
+      const ledger = TL.computeLedger(state.walletId, { range: state.range, tag: state.tag });
+      const totals = TL.totalsByCurrency();
+      const promiseIcons = ['wallet', 'cloudCheck', 'shield'];
+
+      document.getElementById('root').innerHTML = `
+        <div class="split-shell">
+          <aside class="folio-pane">
+            <div class="folio-top">
+              <a href="#top" class="brand">${TL.appMark(28)}<span>${t.appName}</span></a>
+              <div class="folio-controls">
+                <div class="seg-dark" role="group" aria-label="Language">
+                  <button type="button" data-lang="en" class="${TL.lang === 'en' ? 'active' : ''}">EN</button>
+                  <button type="button" data-lang="id" class="${TL.lang === 'id' ? 'active' : ''}">ID</button>
+                </div>
+                <button type="button" class="icon-btn-dark" data-toggle-theme aria-label="${TL.theme === 'dark' ? t.themeLight : t.themeDark}">
+                  ${TL.icon(TL.theme === 'dark' ? 'sun' : 'moon', 16)}
+                </button>
+              </div>
+            </div>
+
+            <div class="folio-core">
+              <h1>${t.heroTitleShort}</h1>
+              <p class="folio-lead">${p.lead}</p>
+
+              <ul class="promise-list">
+                ${p.promises.map((item, idx) => `
+                  <li>
+                    <span class="p-ic">${TL.icon(promiseIcons[idx], 13)}</span>
+                    <div>
+                      <strong>${item.title}</strong>
+                      <span>${item.body}</span>
+                    </div>
+                  </li>`).join('')}
+              </ul>
+
+              <button type="button" class="google-cta" data-google-signin>
+                ${TL.googleMark(18)}<span>${t.continueGoogle}</span>
+              </button>
+              <div class="folio-notice ${state.noticeOpen ? 'open' : ''}" role="status">
+                ${p.signedInNotice}
+              </div>
+            </div>
+
+            <div class="folio-foot">
+              <span>${p.footLeft}</span>
+              <a href="#privacy-chapter">${t.readPrivacy}</a>
+            </div>
+          </aside>
+
+          <main class="proof-pane" id="top">
+            <section>
+              <div class="chapter-head">
+                <h2>${t.totalsTitle}</h2>
+                <span>${t.totalsHint}</span>
+              </div>
+              <div class="totals-grid">
+                ${totals.map((x) => `
+                  <div class="total-card">
+                    <div class="total-cur">${x.currency}</div>
+                    <div class="total-val">${TL.fmt(x.amount, x.currency)}</div>
+                  </div>`).join('')}
+              </div>
+              <div class="wallet-grid">
+                ${TL.wallets.map((item) => {
+                  const bal = TL.walletBalance(item.id);
+                  return `
+                    <button type="button" class="w-card ${item.id === state.walletId ? 'active' : ''}" data-wallet="${item.id}">
+                      <div>
+                        <div class="w-card-name">${TL.esc(item.name)}</div>
+                        <div class="w-card-cur">${item.currency}${bal < 0 ? ` — ${t.belowZero}` : ''}</div>
+                      </div>
+                      <div class="w-card-bal ${bal < 0 ? 'neg' : ''}">${TL.fmt(bal, item.currency)}</div>
+                    </button>`;
+                }).join('')}
+              </div>
+            </section>
+
+            <section>
+              <div class="chapter-head">
+                <h2>${TL.esc(w.name)} (${w.currency})</h2>
+                <span>${t.interactiveHint}</span>
+              </div>
+              <div class="card-box">
+                <div class="ledger-top">
+                  <div style="font-size:14px;font-weight:700" class="${ledger.walletBalance < 0 ? 'neg' : ''}">
+                    ${TL.fmt(ledger.walletBalance, w.currency)}
+                  </div>
+                  <div class="chip-row">
+                    <button type="button" class="chip ${state.range === 'all' ? 'active' : ''}" data-range="all">${t.rangeAll}</button>
+                    <button type="button" class="chip ${state.range === 'recent' ? 'active' : ''}" data-range="recent">${t.rangeRecent}</button>
+                    <button type="button" class="chip ${state.tag === 'rumah' ? 'active' : ''}" data-toggle-tag="rumah">${t.tagFilter}</button>
+                  </div>
+                </div>
+                ${ledger.hideRunningBalance ? `<div style="padding:8px 14px;background:var(--muted);border-bottom:1px solid var(--border);font-size:12.5px;color:var(--muted-fg)">${t.subsetNote}</div>` : ''}
+                <div class="tbl-wrap">
+                  <table class="tbl">
+                    <thead>
+                      <tr>
+                        <th>${t.colDate}</th>
+                        <th>${t.colDesc}</th>
+                        <th class="r">${t.colDebit}</th>
+                        <th class="r">${t.colCredit}</th>
+                        <th class="r">${t.colBalance}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${ledger.rows.map((r) => `
+                        <tr>
+                          <td class="muted" style="white-space:nowrap">${TL.shortDate(r.at)}</td>
+                          <td>
+                            <div style="font-weight:500">${TL.esc(r.desc)}</div>
+                            ${r.transferId ? `<div style="margin-top:3px"><span class="badge badge-transfer">${TL.icon('transfer', 11)} ${TL.esc(TL.transferLabel(r))}</span></div>` : ''}
+                          </td>
+                          <td class="r">${r.debit ? `<span class="inc">${TL.fmt(r.debit, w.currency)}</span>` : '<span class="muted">—</span>'}</td>
+                          <td class="r">${r.credit ? `<span class="neg">${TL.fmt(r.credit, w.currency)}</span>` : '<span class="muted">—</span>'}</td>
+                          <td class="r">${ledger.hideRunningBalance ? '<span class="muted">—</span>' : `<strong class="${r.balance < 0 ? 'neg' : ''}">${TL.fmt(r.balance, w.currency)}</strong>`}</td>
+                        </tr>`).join('')}
+                      ${ledger.showBroughtForward ? `
+                        <tr class="bf-row">
+                          <td class="muted">${TL.lang === 'id' ? '11 Des' : '11 Dec'}</td>
+                          <td>${t.broughtForward} <span class="muted" style="font-weight:400">(${t.priorTo})</span></td>
+                          <td class="r muted">—</td>
+                          <td class="r muted">—</td>
+                          <td class="r">${TL.fmt(ledger.broughtForward, w.currency)}</td>
+                        </tr>` : ''}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="ledger-sum">
+                  <span>${t.totalDebit}: <strong class="inc">${TL.fmt(ledger.totalDebit, w.currency)}</strong></span>
+                  <span>${t.totalCredit}: <strong class="neg">${TL.fmt(ledger.totalCredit, w.currency)}</strong></span>
+                  <span>${ledger.hideRunningBalance ? t.filteredNet : t.closingBalance}: <strong>${TL.fmt(ledger.closingBalance, w.currency)}</strong></span>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="chapter-head">
+                <h2>${p.featuresTitle}</h2>
+              </div>
+              <div class="feature-grid">
+                ${p.features.map((f) => `
+                  <div class="feature-card">
+                    <h3>${f.title}</h3>
+                    <p>${f.body}</p>
+                  </div>`).join('')}
+              </div>
+            </section>
+
+            <section id="privacy-chapter">
+              <div class="chapter-head">
+                <h2>${p.privacyTitle}</h2>
+              </div>
+              <div class="priv-list">
+                ${p.privacyRows.map((row) => `
+                  <div class="priv-item">
+                    <strong>${row.title}</strong>
+                    <span class="muted">${row.body}</span>
+                  </div>`).join('')}
+              </div>
+            </section>
+          </main>
+        </div>
+      `;
+    }
+
+    document.addEventListener('click', (ev) => {
+      const langBtn = ev.target.closest('[data-lang]');
+      if (langBtn) { TL.lang = langBtn.dataset.lang; render(); return; }
+      if (ev.target.closest('[data-toggle-theme]')) {
+        TL.theme = TL.theme === 'dark' ? 'light' : 'dark';
+        render();
+        return;
+      }
+      const wBtn = ev.target.closest('[data-wallet]');
+      if (wBtn) { state.walletId = wBtn.dataset.wallet; state.tag = null; render(); return; }
+      const rBtn = ev.target.closest('[data-range]');
+      if (rBtn) { state.range = rBtn.dataset.range; render(); return; }
+      const tBtn = ev.target.closest('[data-toggle-tag]');
+      if (tBtn) {
+        state.tag = state.tag === tBtn.dataset.toggleTag ? null : tBtn.dataset.toggleTag;
+        render();
+        return;
+      }
+      if (ev.target.closest('[data-google-signin]')) {
+        state.noticeOpen = !state.noticeOpen;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

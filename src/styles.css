@@ -55,6 +55,11 @@
   --expense: oklch(0.44 0.14 32);
   --transfer-muted: oklch(0.940 0.022 86);
   --expense-muted: oklch(0.940 0.025 32);
+  --folio: oklch(0.185 0.006 70);
+  --folio-card: oklch(0.225 0.007 70);
+  --folio-foreground: oklch(0.94 0.008 85);
+  --folio-muted: oklch(0.74 0.012 80);
+  --folio-border: oklch(0.315 0.007 70);
   --sa-top: env(safe-area-inset-top, 0px);
   --sa-bottom: env(safe-area-inset-bottom, 0px);
   --dur-fast: 160ms;
@@ -90,6 +95,11 @@
   --expense: oklch(0.77 0.11 36);
   --transfer-muted: oklch(0.265 0.024 86);
   --expense-muted: oklch(0.255 0.032 32);
+  --folio: oklch(0.145 0.006 70);
+  --folio-card: oklch(0.190 0.007 70);
+  --folio-foreground: oklch(0.95 0.008 85);
+  --folio-muted: oklch(0.74 0.012 80);
+  --folio-border: oklch(0.285 0.007 70);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -132,6 +142,11 @@
   --color-expense: var(--expense);
   --color-transfer-muted: var(--transfer-muted);
   --color-expense-muted: var(--expense-muted);
+  --color-folio: var(--folio);
+  --color-folio-card: var(--folio-card);
+  --color-folio-foreground: var(--folio-foreground);
+  --color-folio-muted: var(--folio-muted);
+  --color-folio-border: var(--folio-border);
 
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 

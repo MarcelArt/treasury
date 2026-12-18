@@ -1,89 +1,29 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import type { ComponentType } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { AlertCircleIcon, CheckIcon, CloudIcon, WalletIcon } from 'lucide-react'
 import { LANGUAGE_NAMES, useI18n } from '#/lib/i18n/i18n'
-import type { Messages } from '#/lib/i18n/messages.en'
-import { AuthError } from '#/lib/google/auth-client'
-import type { AuthErrorCode } from '#/lib/google/auth-client'
-import { sessionStore } from '#/lib/google/session'
-import { requestPersistentStorage } from '#/lib/pwa/storage'
-import { useServices } from '#/lib/services'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import type { Language } from '#/lib/settings/device-settings'
-import { useOnline } from '#/lib/use-online'
 import { AppMark } from '#/components/AppMark'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { GoogleMark } from './GoogleMark'
+import { authErrorMessage, useGoogleSignIn } from './use-google-sign-in'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
 type IconComp = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
-function errorMessage(code: AuthErrorCode, m: Messages): string {
-  switch (code) {
-    case 'popup_closed':
-      return m.auth.cancelled
-    case 'popup_blocked':
-      return m.auth.popupBlocked
-    case 'scope_denied':
-      return m.auth.scopeDenied
-    case 'offline':
-      return m.auth.offline
-    default:
-      return m.auth.failed
-  }
-}
-
 /**
- * First screen without a session: brand mark, the three offline/Drive promises,
- * language switch, and Continue with Google.
+ * Focused sign-in screen at `/signin`: brand mark, the three offline/Drive
+ * promises, language switch, and Continue with Google.
  */
 export function SignInScreen() {
   const { m, language } = useI18n()
-  const services = useServices()
-  const navigate = useNavigate()
-  const online = useOnline()
+  const { configured, online, error, handleSignIn } = useGoogleSignIn()
   const languageId = useId()
   const noteId = useId()
-  const [error, setError] = useState<AuthErrorCode | null>(null)
-  const busy = useRef(false)
-  const configured = services.googleClientId !== ''
-
-  // Load Google's library before the click, so its popup isn't blocked.
-  useEffect(() => {
-    if (configured && online) services.auth.preload()
-  }, [configured, online, services])
-
-  async function handleSignIn() {
-    if (busy.current) return
-    busy.current = true
-    setError(null)
-    try {
-      const token = await services.auth.requestAccessToken({ prompt: 'select_account' })
-      sessionStore.setToken(token)
-      try {
-        const user = await services.createDrive(() => token.value).getAbout()
-        sessionStore.setSession({
-          accountId: user.permissionId,
-          email: user.emailAddress ?? '',
-          name: user.displayName,
-          photoUrl: user.photoLink ?? null,
-        })
-      } catch (e) {
-        sessionStore.clearToken()
-        throw e
-      }
-      // The ledger now lives on this device: ask the browser to keep it.
-      void requestPersistentStorage()
-      await navigate({ to: '/' })
-    } catch (e) {
-      setError(e instanceof AuthError ? e.code : 'unknown')
-    } finally {
-      busy.current = false
-    }
-  }
 
   const promises: Array<{ key: string; icon: IconComp; text: string }> = [
     { key: 'local', icon: WalletIcon, text: m.auth.promiseLocal },
@@ -143,7 +83,7 @@ export function SignInScreen() {
             <>
               {error ? (
                 <Notice icon={AlertCircleIcon} role="alert">
-                  {errorMessage(error, m)}
+                  {authErrorMessage(error, m)}
                 </Notice>
               ) : (
                 !online && (

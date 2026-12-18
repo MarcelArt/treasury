@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasury Landing Page — Six Candidate Directions</title>
+  <script src="shared/landing-data.js"></script>
+  <style id="base-tokens"></style>
+  <style>
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      padding: 36px 40px 48px;
+    }
+    .board {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    .board-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .board-head h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    .board-head p {
+      margin: 0;
+      max-width: 70ch;
+      font-size: 14px;
+      color: var(--muted-fg);
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--muted);
+      padding: 3px;
+      flex: none;
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted-fg);
+    }
+    .lang-switch button.active {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px 24px;
+    }
+    @media (max-width: 1080px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      body { padding: 20px 16px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    .cand-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .cand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .cand-src {
+      font-size: 12.5px;
+      color: var(--muted-fg);
+      margin: 2px 0 0;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex: none;
+    }
+    .pill-picked {
+      background: var(--fg);
+      color: var(--card);
+    }
+    .pill-alt {
+      background: var(--card);
+      color: var(--muted-fg);
+      border: 1px solid var(--border);
+    }
+    .thumb-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--card);
+      position: relative;
+    }
+    .cand-note {
+      margin: 10px 0 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--muted-fg);
+    }
+
+    /* Scaled miniature canvas inside each 16:10 frame (virtual 640x400 scaled smoothly via container query / transform) */
+    .mini {
+      width: 640px;
+      height: 400px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      font-family: "Geist", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* Shared miniature helpers */
+    .m-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 600;
+      font-size: 10px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid oklch(0.68 0.12 86);
+    }
+    .m-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 10px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .m-inc { color: var(--income); font-weight: 600; }
+    .m-exp { color: var(--expense); font-weight: 600; }
+    .m-muted { color: var(--muted-fg); }
+
+    /* 1. Instrument First (Direction A) */
+    .c1-top {
+      height: 30px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+    }
+    .c1-body { padding: 18px 22px 14px; }
+    .c1-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .c1-hero h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.12; letter-spacing: -0.025em; font-weight: 700; }
+    .c1-hero p { margin: 0; font-size: 9.5px; color: var(--muted-fg); line-height: 1.4; }
+    .c1-cta-col { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .c1-app {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--card);
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      overflow: hidden;
+      height: 236px;
+    }
+    .c1-side {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 10px;
+      font-size: 8.5px;
+    }
+    .c1-wrow {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+    .c1-wrow.active { background: var(--card); border: 1px solid var(--border); font-weight: 600; }
+    .c1-main { padding: 0; display: flex; flex-direction: column; }
+    .c1-bar {
+      height: 28px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 600;
+    }
+    .c1-tbl { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+    .c1-tbl th { text-align: left; padding: 5px 8px; background: var(--muted); color: var(--muted-fg); font-weight: 600; border-bottom: 1px solid var(--border); }
+    .c1-tbl td { padding: 5px 8px; border-bottom: 1px solid var(--border); }
+    .c1-tbl .r { text-align: right; }
+
+    /* 2. Split Folio (Direction B) */
+    .c2-wrap {
+      display: grid;
+      grid-template-columns: 44% 56%;
+      height: 100%;
+    }
+    .c2-left {
+      background: var(--folio);
+      color: var(--folio-fg);
+      padding: 22px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--folio-border);
+    }
+    .c2-left h2 { margin: 14px 0 8px; font-size: 19px; line-height: 1.12; letter-spacing: -0.025em; }
+    .c2-left p { margin: 0; font-size: 9.5px; color: var(--folio-muted); line-height: 1.45; }
+    .c2-promises {
+      margin: 14px 0;
+      padding: 10px 0;
+      border-top: 1px solid var(--folio-border);
+      border-bottom: 1px solid var(--folio-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 9px;
+      color: var(--folio-fg);
+    }
+    .c2-right {
+      background: var(--bg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .c2-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+    .c2-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .c2-tot-box { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 7px 9px; }
+
+    /* 3. Ruled Specification (Direction C) */
+    .c3-wrap {
+      padding: 0 20px;
+      height: 100%;
+      background: var(--bg);
+    }
+    .c3-frame {
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      height: 100%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+    }
+    .c3-nav {
+      height: 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 9px;
+    }
+    .c3-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .c3-hleft { padding: 14px 16px; border-right: 1px solid var(--border); }
+    .c3-hleft h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.1; letter-spacing: -0.03em; }
+    .c3-hright { padding: 14px 14px; background: var(--bg); display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+    .c3-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--muted);
+      font-size: 9px;
+      font-weight: 600;
+    }
+    .c3-tabs div { padding: 6px 10px; border-right: 1px solid var(--border); color: var(--muted-fg); }
+    .c3-tabs div:last-child { border-right: 0; }
+    .c3-tabs div.active { background: var(--card); color: var(--fg); border-bottom: 2px solid var(--primary); }
+    .c3-inspector {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      overflow: hidden;
+    }
+    .c3-json {
+      background: var(--folio);
+      color: var(--folio-fg);
+      padding: 10px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 8px;
+      line-height: 1.45;
+      border-left: 1px solid var(--border);
+    }
+
+    /* 4. Candid Letter (Alternate) */
+    .c4-wrap { background: var(--card); height: 100%; padding: 16px 24px; }
+    .c4-col { max-width: 340px; margin: 0 auto; }
+    .c4-col h2 { font-size: 19px; line-height: 1.18; letter-spacing: -0.02em; margin: 14px 0 8px; }
+    .c4-col p { font-size: 9.5px; line-height: 1.55; color: var(--muted-fg); margin: 0 0 10px; }
+    .c4-inline { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 8px 0; margin: 10px 0; display: flex; justify-content: space-between; font-size: 9.5px; }
+
+    /* 5. Sync Console (Alternate) */
+    .c5-wrap {
+      background: var(--folio);
+      color: var(--folio-fg);
+      height: 100%;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .c5-main { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; align-items: center; flex: 1; }
+    .c5-box {
+      background: oklch(0.145 0.006 70);
+      border: 1px solid var(--folio-border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 8.2px;
+      line-height: 1.5;
+    }
+    .c5-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--folio-border);
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 8.5px;
+    }
+    .c5-strip div { padding: 7px 9px; border-right: 1px solid var(--folio-border); }
+    .c5-strip div:last-child { border-right: 0; }
+
+    /* 6. Cashbook Fact Sheet (Alternate) */
+    .c6-wrap { padding: 14px 18px; height: 100%; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+    .c6-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; flex: 1; }
+    .c6-cell { background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 9px 10px; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <header class="board-head">
+      <div>
+        <h1 id="page-title">Treasury landing page (/): six structural candidates</h1>
+        <p id="page-sub">All six share Treasury’s v2 flat shadcn/ui primitives, warm-stone / charcoal + mustard / sage / terracotta OKLCH tokens, Geist tabular numerals, and honest local-first Drive ownership. Three distinct skeletons were picked for full interactive builds.</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="active">English</button>
+        <button type="button" data-lang="id">Bahasa Indonesia</button>
+      </div>
+    </header>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    document.getElementById('base-tokens').textContent = TL.tokensCSS('../../../public/fonts');
+
+    const CARDS = [
+      {
+        num: 1,
+        name: 'Instrument First',
+        src: 'Best designer: Dieter Rams & Linear workbench',
+        picked: 'Picked: Direction A',
+        note: 'Compact top statement puts a live clickable Treasury accounting ledger directly above the fold; 2-column data-flow & capability breakdown below.',
+        render: (t) => `
+          <div class="mini">
+            <div class="c1-top">
+              <div style="display:flex;align-items:center;gap:6px;font-weight:700">${TL.appMark(15)}<span>Treasury</span></div>
+              <div style="display:flex;gap:12px;color:var(--muted-fg)"><span>${t.navLedger}</span><span>${t.navStorage}</span><span>${t.navPrivacy}</span><span style="color:var(--fg);font-weight:600">${t.signInShort}</span></div>
+            </div>
+            <div class="c1-body">
+              <div class="c1-hero">
+                <div>
+                  <h2>${t.heroTitle}</h2>
+                  <p>${t.heroSubNote}</p>
+                </div>
+                <div class="c1-cta-col">
+                  <span class="m-btn-primary">${TL.googleMark(11)} ${t.continueGoogle}</span>
+                  <span style="font-size:8.5px;color:var(--muted-fg)">${t.drivePath}</span>
+                </div>
+              </div>
+              <div class="c1-app">
+                <div class="c1-side">
+                  <div style="color:var(--muted-fg);font-weight:600;margin-bottom:4px">${t.walletsGroup}</div>
+                  <div class="c1-wrow active"><span>Pribadi</span><span>Rp 4.812.500</span></div>
+                  <div class="c1-wrow"><span>Katering</span><span>Rp 12.340.000</span></div>
+                  <div class="c1-wrow"><span>Sewa rumah</span><span class="m-exp">−Rp 1.250.000</span></div>
+                  <div class="c1-wrow"><span>Dollar savings</span><span>$1,240.50</span></div>
+                </div>
+                <div class="c1-main">
+                  <div class="c1-bar">
+                    <span>Pribadi <span style="font-weight:500;color:var(--muted-fg)">IDR · Rp 4.812.500</span></span>
+                    <span style="font-size:8px;background:var(--muted);padding:2px 6px;border-radius:4px">11–12 Dec</span>
+                  </div>
+                  <table class="c1-tbl">
+                    <thead><tr><th>${t.colDate}</th><th>${t.colDesc}</th><th class="r">${t.colDebit}</th><th class="r">${t.colCredit}</th><th class="r">${t.colBalance}</th></tr></thead>
+                    <tbody>
+                      <tr><td class="m-muted">12 Dec</td><td>Coffee with Dimas</td><td class="r m-muted">—</td><td class="r m-exp">Rp 45.000</td><td class="r" style="font-weight:600">Rp 4.812.500</td></tr>
+                      <tr><td class="m-muted">12 Dec</td><td>Dana perbaikan atap</td><td class="r m-muted">—</td><td class="r m-exp">Rp 1.500.000</td><td class="r" style="font-weight:600">Rp 4.857.500</td></tr>
+                      <tr><td class="m-muted">12 Dec</td><td>Belanja pasar</td><td class="r m-muted">—</td><td class="r m-exp">Rp 186.000</td><td class="r" style="font-weight:600">Rp 6.357.500</td></tr>
+                      <tr><td class="m-muted">11 Dec</td><td>Reimburse parkir & tol</td><td class="r m-inc">Rp 193.000</td><td class="r m-muted">—</td><td class="r" style="font-weight:600">Rp 6.543.500</td></tr>
+                      <tr style="background:var(--muted)"><td class="m-muted">11 Dec</td><td style="font-weight:600">${t.broughtForward}</td><td class="r m-muted">—</td><td class="r m-muted">—</td><td class="r" style="font-weight:700">Rp 6.350.500</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        num: 2,
+        name: 'Split Folio',
+        src: 'Best designer: Kashiwa Sato & bound ledger split',
+        picked: 'Picked: Direction B',
+        note: 'Sticky 44% dark warm-charcoal sign-in column permanently docked beside a scrolling 56% warm-paper proof folio (totals, interactive ledger, Drive JSON).',
+        render: (t) => `
+          <div class="mini">
+            <div class="c2-wrap">
+              <div class="c2-left">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between">
+                    <div style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px">${TL.appMark(22)}<span>Treasury</span></div>
+                    <span style="font-size:8.5px;border:1px solid var(--folio-border);padding:2px 6px;border-radius:4px;color:var(--folio-muted)">EN / ID</span>
+                  </div>
+                  <h2>${t.heroTitleShort}</h2>
+                  <p>${t.heroLead}</p>
+                </div>
+                <div class="c2-promises">
+                  <div>✓ ${t.promises[0].title}</div>
+                  <div>✓ ${t.promises[1].title}</div>
+                  <div>✓ ${t.promises[2].title}</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span class="m-btn-primary" style="justify-content:center;padding:8px 10px">${TL.googleMark(12)} ${t.continueGoogle}</span>
+                  <div style="font-size:8.5px;color:var(--folio-muted);display:flex;justify-content:space-between"><span>drive.file only</span><span style="text-decoration:underline">${t.navPrivacy}</span></div>
+                </div>
+              </div>
+              <div class="c2-right">
+                <div class="c2-card">
+                  <div style="font-size:9px;font-weight:600;color:var(--muted-fg)">${t.totalsTitle}</div>
+                  <div class="c2-totals">
+                    <div class="c2-tot-box"><div style="font-size:8px;color:var(--muted-fg)">IDR</div><div style="font-size:13px;font-weight:700">Rp 15.902.500</div></div>
+                    <div class="c2-tot-box"><div style="font-size:8px;color:var(--muted-fg)">USD</div><div style="font-size:13px;font-weight:700">$1,240.50</div></div>
+                  </div>
+                </div>
+                <div class="c2-card" style="padding:0;overflow:hidden">
+                  <div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:9px;font-weight:600;display:flex;justify-content:space-between"><span>Pribadi · IDR</span><span>Rp 4.812.500</span></div>
+                  <table class="c1-tbl">
+                    <tbody>
+                      <tr><td>Coffee with Dimas</td><td class="r m-exp">−Rp 45.000</td><td class="r" style="font-weight:600">Rp 4.812.500</td></tr>
+                      <tr><td>Dana perbaikan atap</td><td class="r m-exp">−Rp 1.500.000</td><td class="r" style="font-weight:600">Rp 4.857.500</td></tr>
+                      <tr><td>Reimburse parkir</td><td class="r m-inc">+Rp 193.000</td><td class="r" style="font-weight:600">Rp 6.543.500</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="c2-card" style="background:var(--folio);color:var(--folio-fg);border-color:var(--folio-border);font-family:ui-monospace,monospace;font-size:8px;line-height:1.45">
+                  <div style="color:var(--primary);margin-bottom:3px">${t.drivePath}</div>
+                  <div>{ "app": "treasury", "wallets": 4, "entries": 22 }</div>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        num: 3,
+        name: 'Ruled Specification',
+        src: 'Real reference: Swiss 1px hairline grid & Drive manifest',
+        picked: 'Picked: Direction C',
+        note: 'Flush edge-to-edge 1px hairline grid with a 3-mode interactive inspector (Desktop Ledger | Phone View | Drive JSON) and an accounting-style Privacy Balance Sheet.',
+        render: (t) => `
+          <div class="mini">
+            <div class="c3-wrap">
+              <div class="c3-frame">
+                <div class="c3-nav">
+                  <div style="display:flex;align-items:center;gap:6px;font-weight:700">${TL.appMark(14)}<span>Treasury</span></div>
+                  <div style="display:flex;gap:10px;color:var(--muted-fg)"><span>${t.navPrivacy}</span><span>EN / ID</span></div>
+                </div>
+                <div class="c3-hero">
+                  <div class="c3-hleft">
+                    <h2>${t.heroTitle}</h2>
+                    <div style="font-size:8.8px;color:var(--muted-fg)">${t.heroSubNote}</div>
+                  </div>
+                  <div class="c3-hright">
+                    <span class="m-btn-primary" style="justify-content:center">${TL.googleMark(11)} ${t.continueGoogle}</span>
+                    <div style="font-size:8px;color:var(--muted-fg);text-align:center">0 bytes stored on our server</div>
+                  </div>
+                </div>
+                <div class="c3-tabs">
+                  <div class="active">${t.tabDesktop}</div>
+                  <div>${t.tabPhone}</div>
+                  <div>${t.tabDrive}</div>
+                </div>
+                <div class="c3-inspector">
+                  <div style="padding:8px 10px">
+                    <div style="font-size:8.5px;font-weight:700;margin-bottom:6px">Pribadi (IDR) · Rp 4.812.500</div>
+                    <table class="c1-tbl">
+                      <thead><tr><th>${t.colDesc}</th><th class="r">${t.colDebit}</th><th class="r">${t.colCredit}</th></tr></thead>
+                      <tbody>
+                        <tr><td>Coffee with Dimas</td><td class="r">—</td><td class="r m-exp">45.000</td></tr>
+                        <tr><td>Dana perbaikan atap</td><td class="r">—</td><td class="r m-exp">1.500.000</td></tr>
+                        <tr><td>Reimburse parkir</td><td class="r m-inc">193.000</td><td class="r">—</td></tr>
+                        <tr style="background:var(--muted)"><td style="font-weight:600">${t.broughtForward}</td><td class="r" colspan="2" style="font-weight:700">Rp 6.350.500</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="c3-json">
+                    <div style="color:var(--primary);margin-bottom:4px">.treasury/treasury-data.json</div>
+                    <div>{</div>
+                    <div>&nbsp;&nbsp;"app": "treasury",</div>
+                    <div>&nbsp;&nbsp;"version": 1,</div>
+                    <div>&nbsp;&nbsp;"wallets": [</div>
+                    <div>&nbsp;&nbsp;&nbsp;&nbsp;"Pribadi (IDR)",</div>
+                    <div>&nbsp;&nbsp;&nbsp;&nbsp;"Katering (IDR)",</div>
+                    <div>&nbsp;&nbsp;&nbsp;&nbsp;"Dollar savings (USD)"</div>
+                    <div>&nbsp;&nbsp;]</div>
+                    <div>}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        num: 4,
+        name: 'Candid Letter',
+        src: 'Real reference: iA Writer / Stripe Press single-column essay',
+        picked: null,
+        note: 'Quiet 66ch single-column editorial letter matching PrivacyPage.tsx, pairing plain-spoken ownership prose with inline sample balances and top/bottom sign-in.',
+        render: (t) => `
+          <div class="mini">
+            <div class="c4-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;max-width:440px;margin:0 auto;padding-bottom:10px;border-bottom:1px solid var(--border);font-size:9px">
+                <div style="display:flex;align-items:center;gap:6px;font-weight:700">${TL.appMark(14)}<span>Treasury</span></div>
+                <span class="m-btn-outline" style="padding:3px 8px;font-size:8.5px">${t.signInShort}</span>
+              </div>
+              <div class="c4-col">
+                <h2>${t.heroTitle}</h2>
+                <p>${t.heroLead}</p>
+                <div class="c4-inline">
+                  <div><div style="font-size:8px;color:var(--muted-fg)">IDR (3 wallets)</div><div style="font-weight:700;font-size:12px">Rp 15.902.500</div></div>
+                  <div style="text-align:right"><div style="font-size:8px;color:var(--muted-fg)">USD (1 wallet)</div><div style="font-weight:700;font-size:12px">$1,240.50</div></div>
+                </div>
+                <p>Treasury asks Google only for <code style="background:var(--muted);padding:1px 4px;border-radius:3px">drive.file</code>. Your browser writes locally first, then syncs to one file you can open or export anytime.</p>
+                <div style="margin-top:14px;display:flex;align-items:center;gap:10px">
+                  <span class="m-btn-primary">${TL.googleMark(11)} ${t.continueGoogle}</span>
+                  <span style="font-size:8.5px;text-decoration:underline;color:var(--muted-fg)">${t.navPrivacy}</span>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        num: 5,
+        name: 'Sync Console',
+        src: 'Roulette Web #16 (S=55): dark local ⇄ Drive console',
+        picked: null,
+        note: 'Dark-first warm-charcoal hero pairing sign-in on the left with a live IndexedDB ⇄ Google Drive merge log on the right and a 4-cell technical spec bar.',
+        render: (t) => `
+          <div class="mini">
+            <div class="c5-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px">
+                <div style="display:flex;align-items:center;gap:6px;font-weight:700">${TL.appMark(15)}<span>Treasury</span></div>
+                <span style="color:var(--folio-muted)">${t.drivePath}</span>
+              </div>
+              <div class="c5-main">
+                <div>
+                  <h2 style="margin:0 0 8px;font-size:19px;line-height:1.12;letter-spacing:-0.025em">${t.heroTitleShort}</h2>
+                  <p style="margin:0 0 12px;font-size:9.2px;color:var(--folio-muted);line-height:1.45">${t.heroSubNote}</p>
+                  <span class="m-btn-primary">${TL.googleMark(11)} ${t.continueGoogle}</span>
+                </div>
+                <div class="c5-box">
+                  <div style="color:var(--primary)">LOCAL INDEXEDDB → GOOGLE DRIVE</div>
+                  <div style="margin-top:5px;color:oklch(0.79 0.09 152)">+ write e_09  Coffee with Dimas   −45,000</div>
+                  <div style="color:var(--folio-muted)">  scope: drive.file (own files only)</div>
+                  <div style="color:var(--folio-muted)">  target: .treasury/treasury-data.json</div>
+                  <div style="color:oklch(0.79 0.09 152)">✓ merged entry-by-entry (newest wins)</div>
+                  <div style="margin-top:5px;color:var(--folio-muted)">  server bytes stored: 0</div>
+                </div>
+              </div>
+              <div class="c5-strip">
+                <div><div style="font-weight:700">0 bytes</div><div style="color:var(--folio-muted)">on our server</div></div>
+                <div><div style="font-weight:700">drive.file</div><div style="color:var(--folio-muted)">narrow scope</div></div>
+                <div><div style="font-weight:700">Offline</div><div style="color:var(--folio-muted)">local first</div></div>
+                <div><div style="font-weight:700">JSON / CSV</div><div style="color:var(--folio-muted)">full backup</div></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        num: 6,
+        name: 'Cashbook Fact Sheet',
+        src: 'Roulette East #12 (adapted): dense modular reference grid',
+        picked: null,
+        note: 'High-density 12-column poster grid with 3px functional top rules (Mustard, Sage, Terracotta, Charcoal) condensing wallets, math, and Drive ownership into one sheet.',
+        render: (t) => `
+          <div class="mini">
+            <div class="c6-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px">
+                <div style="display:flex;align-items:center;gap:6px;font-weight:700">${TL.appMark(14)}<span>Treasury</span></div>
+                <span class="m-btn-primary" style="padding:4px 9px">${TL.googleMark(10)} ${t.continueGoogle}</span>
+              </div>
+              <div class="c6-grid">
+                <div class="c6-cell" style="grid-column:span 7;border-top:3px solid var(--fg)">
+                  <div style="font-size:17px;font-weight:700;line-height:1.12;letter-spacing:-0.02em">${t.heroTitle}</div>
+                  <div style="font-size:8.8px;color:var(--muted-fg);margin-top:6px">${t.heroSubNote}</div>
+                </div>
+                <div class="c6-cell" style="grid-column:span 5;border-top:3px solid var(--primary)">
+                  <div style="font-size:8.5px;color:var(--muted-fg)">${t.totalsTitle}</div>
+                  <div style="font-size:15px;font-weight:700;margin-top:4px">Rp 15.902.500</div>
+                  <div style="font-size:12px;font-weight:600;color:var(--muted-fg)">$1,240.50 USD</div>
+                </div>
+                <div class="c6-cell" style="grid-column:span 4;border-top:3px solid var(--income)">
+                  <div style="font-size:9px;font-weight:700;color:var(--income)">Debit · Income</div>
+                  <div style="font-size:8.5px;color:var(--muted-fg);margin-top:4px">Gaji Desember +Rp 8.500.000</div>
+                  <div style="font-size:8.5px;color:var(--muted-fg)">Reimburse +Rp 193.000</div>
+                </div>
+                <div class="c6-cell" style="grid-column:span 4;border-top:3px solid var(--expense)">
+                  <div style="font-size:9px;font-weight:700;color:var(--expense)">Credit · Expense</div>
+                  <div style="font-size:8.5px;color:var(--muted-fg);margin-top:4px">Belanja pasar −Rp 186.000</div>
+                  <div style="font-size:8.5px;color:var(--muted-fg)">Sewa rumah −Rp 1.250.000</div>
+                </div>
+                <div class="c6-cell" style="grid-column:span 4;border-top:3px solid var(--fg)">
+                  <div style="font-size:9px;font-weight:700">Drive Ownership</div>
+                  <div style="font-size:8px;font-family:ui-monospace,monospace;color:var(--muted-fg);margin-top:4px">.treasury/treasury-data.json</div>
+                  <div style="font-size:8px;color:var(--muted-fg);margin-top:3px">drive.file · 0 server bytes</div>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+    ];
+
+    function fitMinis() {
+      document.querySelectorAll('.thumb-frame').forEach((frame) => {
+        const mini = frame.querySelector('.mini');
+        if (!mini) return;
+        const scale = frame.clientWidth / 640;
+        mini.style.transform = `scale(${scale})`;
+      });
+    }
+
+    function renderBoard() {
+      const t = TL.t();
+      document.documentElement.lang = TL.lang;
+      document.getElementById('grid').innerHTML = CARDS.map((c) => `
+        <article class="cand">
+          <div class="cand-head">
+            <div>
+              <h2 class="cand-title">${c.num}. ${c.name}</h2>
+              <p class="cand-src">${c.src}</p>
+            </div>
+            <span class="pill ${c.picked ? 'pill-picked' : 'pill-alt'}">${c.picked || 'Alternate'}</span>
+          </div>
+          <div class="thumb-frame">${c.render(t)}</div>
+          <p class="cand-note">${c.note}</p>
+        </article>
+      `).join('');
+      fitMinis();
+    }
+
+    document.querySelectorAll('.lang-switch button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        TL.lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-switch button').forEach((b) => b.classList.toggle('active', b === btn));
+        renderBoard();
+      });
+    });
+
+    window.addEventListener('resize', fitMinis);
+    renderBoard();
+  </script>
+</body>
+</html>

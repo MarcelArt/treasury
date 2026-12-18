@@ -9,10 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SigninRouteImport } from './routes/signin'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
@@ -23,6 +23,11 @@ import { Route as AppEntriesNewRouteImport } from './routes/_app/entries/new'
 import { Route as AppWalletsIndexRouteImport } from './routes/_app/wallets/index'
 import { Route as AppWalletsWalletIdRouteImport } from './routes/_app/wallets/$walletId'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -36,11 +41,6 @@ const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppRoute,
 } as any)
 const AppHistoryRoute = AppHistoryRouteImport.update({
   id: '/history',
@@ -89,7 +89,7 @@ const AppWalletsWalletIdRoute = AppWalletsWalletIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
+  '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
   '/history': typeof AppHistoryRoute
@@ -103,13 +103,13 @@ export interface FileRoutesByFullPath {
   '/wallets/': typeof AppWalletsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
   '/history': typeof AppHistoryRoute
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
   '/tags': typeof AppTagsRoute
-  '/': typeof AppIndexRoute
   '/entries/$entryId': typeof AppEntriesEntryIdRoute
   '/entries/new': typeof AppEntriesNewRoute
   '/wallets/$walletId': typeof AppWalletsWalletIdRoute
@@ -117,6 +117,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
@@ -125,7 +126,6 @@ export interface FileRoutesById {
   '/_app/summary': typeof AppSummaryRoute
   '/_app/tags': typeof AppTagsRoute
   '/_app/wallets': typeof AppWalletsRouteWithChildren
-  '/_app/': typeof AppIndexRoute
   '/_app/entries/$entryId': typeof AppEntriesEntryIdRoute
   '/_app/entries/new': typeof AppEntriesNewRoute
   '/_app/wallets/$walletId': typeof AppWalletsWalletIdRoute
@@ -148,19 +148,20 @@ export interface FileRouteTypes {
     | '/wallets/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/privacy'
     | '/signin'
     | '/history'
     | '/settings'
     | '/summary'
     | '/tags'
-    | '/'
     | '/entries/$entryId'
     | '/entries/new'
     | '/wallets/$walletId'
     | '/wallets'
   id:
     | '__root__'
+    | '/'
     | '/_app'
     | '/privacy'
     | '/signin'
@@ -169,7 +170,6 @@ export interface FileRouteTypes {
     | '/_app/summary'
     | '/_app/tags'
     | '/_app/wallets'
-    | '/_app/'
     | '/_app/entries/$entryId'
     | '/_app/entries/new'
     | '/_app/wallets/$walletId'
@@ -177,6 +177,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   SigninRoute: typeof SigninRoute
@@ -184,6 +185,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -204,13 +212,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_app/': {
-      id: '/_app/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
     }
     '/_app/history': {
       id: '/_app/history'
@@ -298,7 +299,6 @@ interface AppRouteChildren {
   AppSummaryRoute: typeof AppSummaryRoute
   AppTagsRoute: typeof AppTagsRoute
   AppWalletsRoute: typeof AppWalletsRouteWithChildren
-  AppIndexRoute: typeof AppIndexRoute
   AppEntriesEntryIdRoute: typeof AppEntriesEntryIdRoute
   AppEntriesNewRoute: typeof AppEntriesNewRoute
 }
@@ -309,7 +309,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppSummaryRoute: AppSummaryRoute,
   AppTagsRoute: AppTagsRoute,
   AppWalletsRoute: AppWalletsRouteWithChildren,
-  AppIndexRoute: AppIndexRoute,
   AppEntriesEntryIdRoute: AppEntriesEntryIdRoute,
   AppEntriesNewRoute: AppEntriesNewRoute,
 }
@@ -317,6 +316,7 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   SigninRoute: SigninRoute,

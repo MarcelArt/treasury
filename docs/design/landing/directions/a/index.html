@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treasury — Direction A: Instrument First</title>
+  <!--
+    Direction A: Instrument First (Best designer: Dieter Rams & Linear Workbench)
+    Form comes from content: People trust a personal ledger when they can test its
+    Debit, Credit, and Running Balance math in five seconds rather than reading hype.
+    Palette: Exact Treasury v2 OKLCH tokens from src/styles.css (warm stone/charcoal + mustard/sage/terracotta).
+  -->
+  <script src="../../shared/landing-data.js"></script>
+  <style id="base-tokens"></style>
+  <style>
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top utility bar — mirrors Treasury's 44-48px flat single-line header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+      color: var(--fg);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted-fg);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      padding: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted-fg);
+      min-height: 28px;
+    }
+    .seg button.active {
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+    }
+    .icon-btn:hover { background: var(--accent); }
+
+    /* Buttons (flat shadcn/ui, zero 3D bevel) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .btn-sm { height: 34px; padding: 0 12px; font-size: 13px; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: color-mix(in oklch, var(--primary) 78%, var(--fg));
+    }
+    .btn-primary:hover {
+      background: color-mix(in oklch, var(--primary) 90%, var(--fg));
+    }
+    .btn-outline {
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--accent); }
+
+    /* Hero: tight asymmetric header putting the live instrument above the fold */
+    .hero {
+      padding: 36px 0 40px;
+    }
+    .hero-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 3.1vw, 40px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 24ch;
+    }
+    .hero-lead {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted-fg);
+      max-width: 58ch;
+    }
+    .hero-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .hero-subnote {
+      font-size: 12.5px;
+      color: var(--muted-fg);
+      text-align: right;
+      max-width: 34ch;
+      line-height: 1.45;
+    }
+
+    /* Inline toast banner when Google sign-in clicked in prototype */
+    .auth-notice {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .auth-notice.open { display: flex; }
+
+    /* Live interactive Treasury cashbook workbench */
+    .instrument-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .instrument-meta {
+      padding: 8px 14px;
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted-fg);
+      flex-wrap: wrap;
+    }
+    .instrument-meta strong { color: var(--fg); font-weight: 600; }
+    .instrument-grid {
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr);
+      min-height: 410px;
+    }
+    .w-sidebar {
+      min-width: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .w-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      padding: 2px 8px 6px;
+    }
+    .w-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .w-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 6px;
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--fg);
+    }
+    .w-btn:hover { background: var(--accent); }
+    .w-btn.active {
+      background: var(--card);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .w-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .w-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+      background: var(--income);
+    }
+    .w-dot.neg { background: var(--expense); }
+    .w-bal { font-size: 12.5px; white-space: nowrap; }
+    .w-bal.neg { color: var(--expense); font-weight: 600; }
+    .w-totals {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .w-tot-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 0 6px;
+    }
+    .w-tot-row span { color: var(--muted-fg); }
+    .w-tot-row strong { color: var(--fg); font-weight: 600; }
+    .w-sync {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted-fg);
+      padding: 6px 6px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Main ledger pane inside workbench */
+    .ledger-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .ledger-bar {
+      min-height: 46px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ledger-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ledger-id h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+    }
+    .badge-transfer {
+      background: var(--transfer-muted);
+      color: var(--fg);
+      border-color: var(--border);
+      white-space: nowrap;
+    }
+    .badge-neg {
+      background: var(--expense-muted);
+      color: var(--expense);
+      border-color: color-mix(in oklch, var(--expense) 35%, var(--border));
+    }
+    .ledger-bal {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .ledger-bal.neg { color: var(--expense); }
+    .filter-bar {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .f-chip {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .f-chip:hover { color: var(--fg); }
+    .f-chip.active {
+      background: var(--fg);
+      color: var(--card);
+      border-color: var(--fg);
+    }
+    .subset-note {
+      padding: 7px 14px;
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted-fg);
+    }
+
+    .tbl-scroll {
+      overflow-x: auto;
+      flex: 1;
+    }
+    table.ledger-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    table.ledger-tbl th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.ledger-tbl td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.ledger-tbl tr:last-child td { border-bottom: 0; }
+    table.ledger-tbl .r { text-align: right; white-space: nowrap; }
+    .t-inc { color: var(--income); font-weight: 600; }
+    .t-exp { color: var(--expense); font-weight: 600; }
+    .t-bal { font-weight: 600; color: var(--fg); }
+    .t-bal.neg { color: var(--expense); }
+    .t-muted { color: var(--muted-fg); }
+    .bf-row td {
+      background: var(--muted);
+      font-weight: 600;
+    }
+
+    .ledger-foot {
+      padding: 10px 14px;
+      background: var(--muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .foot-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .foot-metrics span { color: var(--muted-fg); margin-right: 5px; }
+
+    /* Below-the-fold: 2-column ruled architecture + capabilities */
+    .section {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .sec-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+    .sec-lead {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      color: var(--muted-fg);
+      max-width: 52ch;
+    }
+
+    .arch-list {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .arch-row {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .arch-row:last-child { border-bottom: 0; }
+    .arch-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .arch-top strong { font-size: 14.5px; font-weight: 600; }
+    .arch-place {
+      font-size: 12.5px;
+      color: var(--muted-fg);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+    }
+    .arch-row p { margin: 0; font-size: 14px; color: var(--muted-fg); }
+
+    .cap-list {
+      border-top: 1px solid var(--border);
+    }
+    .cap-item {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cap-item h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .cap-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted-fg);
+    }
+
+    /* Compact Privacy table */
+    .priv-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    table.priv-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    table.priv-tbl th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted-fg);
+      background: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    table.priv-tbl td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.priv-tbl tr:last-child td { border-bottom: 0; }
+    .priv-topic { font-weight: 600; color: var(--fg); }
+
+    /* Closing sign-in strip */
+    .closing-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      padding: 26px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .closing-card h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .closing-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted-fg);
+      max-width: 52ch;
+    }
+    .closing-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .privacy-link {
+      font-size: 13px;
+      color: var(--muted-fg);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .privacy-link:hover { color: var(--fg); }
+
+    footer {
+      padding: 22px 0 32px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted-fg);
+    }
+    .foot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Mobile stacked ledger rows inside preview when narrow */
+    .mobile-rows { display: none; }
+
+    @media (max-width: 900px) {
+      .hero-head { grid-template-columns: 1fr; align-items: start; gap: 18px; }
+      .hero-action { align-items: flex-start; }
+      .hero-subnote { text-align: left; }
+      .instrument-grid { grid-template-columns: 1fr; }
+      .w-sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      .w-list { flex-direction: row; overflow-x: auto; gap: 6px; }
+      .w-btn { width: auto; flex: none; padding: 8px 11px; border: 1px solid var(--border); }
+      .w-totals, .w-sync { display: none; }
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav-links { display: none; }
+      .btn { min-height: 44px; }
+      .icon-btn { width: 40px; height: 40px; }
+      .seg button { min-height: 36px; padding: 6px 10px; }
+      .hero { padding: 24px 0 28px; }
+      .hero-action .btn { width: 100%; }
+      .tbl-scroll { display: none; }
+      .mobile-rows { display: block; }
+      .m-row {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .m-row:last-child { border-bottom: 0; }
+      .m-left { min-width: 0; }
+      .m-desc { font-size: 14px; font-weight: 500; }
+      .m-meta { font-size: 12px; color: var(--muted-fg); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .m-right { text-align: right; flex: none; }
+      .m-amt { font-size: 14px; font-weight: 600; }
+      .m-bal { font-size: 12px; color: var(--muted-fg); margin-top: 2px; }
+      .closing-card { padding: 20px 18px; }
+      .closing-actions { align-items: flex-start; width: 100%; }
+      .closing-actions .btn { width: 100%; }
+      table.priv-tbl th:nth-child(3), table.priv-tbl td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    document.getElementById('base-tokens').textContent = TL.tokensCSS('../../../../../public/fonts');
+
+    const state = {
+      walletId: 'w1',
+      range: 'recent',
+      tag: null,
+      noticeOpen: false,
+    };
+
+    function applyTheme() {
+      document.documentElement.dataset.theme = TL.theme;
+      document.documentElement.lang = TL.lang;
+    }
+
+    function render() {
+      applyTheme();
+      const t = TL.t();
+      const w = TL.wallet(state.walletId);
+      const ledger = TL.computeLedger(state.walletId, { range: state.range, tag: state.tag });
+      const totals = TL.totalsByCurrency();
+
+      document.getElementById('root').innerHTML = `
+        <header class="topbar">
+          <div class="container topbar-inner">
+            <a href="#top" class="brand">${TL.appMark(26)}<span>${t.appName}</span></a>
+            <nav class="nav-links" aria-label="Sections">
+              <a href="#ledger">${t.navLedger}</a>
+              <a href="#ownership">${t.navStorage}</a>
+              <a href="#privacy">${t.navPrivacy}</a>
+            </nav>
+            <div class="top-controls">
+              <div class="seg" role="group" aria-label="Language">
+                <button type="button" data-lang="en" class="${TL.lang === 'en' ? 'active' : ''}">EN</button>
+                <button type="button" data-lang="id" class="${TL.lang === 'id' ? 'active' : ''}">ID</button>
+              </div>
+              <button type="button" class="icon-btn" data-toggle-theme aria-label="${TL.theme === 'dark' ? t.themeLight : t.themeDark}" title="${TL.theme === 'dark' ? t.themeLight : t.themeDark}">
+                ${TL.icon(TL.theme === 'dark' ? 'sun' : 'moon', 16)}
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" data-google-signin>
+                ${TL.googleMark(15)}<span>${t.signInShort}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main id="top">
+          <section class="hero" id="ledger">
+            <div class="container">
+              <div class="hero-head">
+                <div>
+                  <h1>${t.heroTitle}</h1>
+                  <p class="hero-lead">${t.heroLead}</p>
+                </div>
+                <div class="hero-action">
+                  <button type="button" class="btn btn-primary" data-google-signin>
+                    ${TL.googleMark(18)}<span>${t.continueGoogle}</span>
+                  </button>
+                  <div class="hero-subnote">${t.heroSubNote}</div>
+                </div>
+              </div>
+
+              <div class="auth-notice ${state.noticeOpen ? 'open' : ''}" role="status">
+                <span>${t.signedInToast}</span>
+                <button type="button" class="icon-btn" data-close-notice aria-label="Close" style="width:28px;height:28px">${TL.icon('x', 14)}</button>
+              </div>
+
+              <div class="instrument-wrap">
+                <div class="instrument-meta">
+                  <span><strong>${t.sampleBadge}</strong> — ${TL.lang === 'id' ? 'klik dompet atau rentang tanggal' : 'click any wallet or filter range'}</span>
+                  <span class="mono">${t.drivePath}</span>
+                </div>
+                <div class="instrument-grid">
+                  <aside class="w-sidebar" aria-label="${t.walletsGroup}">
+                    <div>
+                      <div class="w-group-title">${t.walletsGroup}</div>
+                      <div class="w-list">
+                        ${TL.wallets.map((item) => {
+                          const bal = TL.walletBalance(item.id);
+                          return `
+                            <button type="button" class="w-btn ${item.id === state.walletId ? 'active' : ''}" data-wallet="${item.id}">
+                              <span class="w-name"><span class="w-dot ${bal < 0 ? 'neg' : ''}"></span><span>${TL.esc(item.name)}</span></span>
+                              <span class="w-bal ${bal < 0 ? 'neg' : ''}">${TL.fmt(bal, item.currency)}</span>
+                            </button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="w-totals">
+                        <div class="w-group-title">${t.totalsTitle}</div>
+                        ${totals.map((x) => `
+                          <div class="w-tot-row">
+                            <span>${x.currency}</span>
+                            <strong>${TL.fmt(x.amount, x.currency)}</strong>
+                          </div>`).join('')}
+                      </div>
+                      <div class="w-sync">
+                        ${TL.icon('cloudCheck', 14)}<span>${t.syncedDrive}</span>
+                      </div>
+                    </div>
+                  </aside>
+
+                  <div class="ledger-pane">
+                    <div class="ledger-bar">
+                      <div class="ledger-id">
+                        <h2>${TL.esc(w.name)}</h2>
+                        <span class="badge">${w.currency}</span>
+                        <span class="ledger-bal ${ledger.walletBalance < 0 ? 'neg' : ''}">${TL.fmt(ledger.walletBalance, w.currency)}</span>
+                        ${ledger.walletBalance < 0 ? `<span class="badge badge-neg">${TL.icon('alert', 12)} ${t.belowZero}</span>` : ''}
+                      </div>
+                      <div class="filter-group">
+                        <button type="button" class="f-chip ${state.range === 'all' ? 'active' : ''}" data-range="all">${t.rangeAll}</button>
+                        <button type="button" class="f-chip ${state.range === 'recent' ? 'active' : ''}" data-range="recent">${t.rangeRecent}</button>
+                        <button type="button" class="f-chip ${state.tag === 'rumah' ? 'active' : ''}" data-toggle-tag="rumah">${t.tagFilter}</button>
+                      </div>
+                    </div>
+
+                    ${ledger.hideRunningBalance ? `<div class="subset-note">${t.subsetNote}</div>` : ''}
+
+                    <div class="tbl-scroll">
+                      <table class="ledger-tbl">
+                        <thead>
+                          <tr>
+                            <th>${t.colDate}</th>
+                            <th>${t.colDesc}</th>
+                            <th>${t.colTags}</th>
+                            <th>${t.colTransfer}</th>
+                            <th class="r">${t.colDebit}</th>
+                            <th class="r">${t.colCredit}</th>
+                            <th class="r">${t.colBalance}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${ledger.rows.map((r) => `
+                            <tr>
+                              <td class="t-muted" style="white-space:nowrap">${TL.shortDate(r.at)}</td>
+                              <td style="font-weight:500">${TL.esc(r.desc)}</td>
+                              <td style="white-space:nowrap">${r.tags.map((tg) => `<span class="badge">${TL.esc(tg)}</span>`).join(' ')}</td>
+                              <td style="white-space:nowrap">${r.transferId ? `<span class="badge badge-transfer">${TL.icon('transfer', 12)} ${TL.esc(TL.transferLabel(r))}</span>` : '<span class="t-muted">—</span>'}</td>
+                              <td class="r">${r.debit ? `<span class="t-inc">${TL.fmt(r.debit, w.currency)}</span>` : '<span class="t-muted">—</span>'}</td>
+                              <td class="r">${r.credit ? `<span class="t-exp">${TL.fmt(r.credit, w.currency)}</span>` : '<span class="t-muted">—</span>'}</td>
+                              <td class="r">${ledger.hideRunningBalance ? '<span class="t-muted">—</span>' : `<span class="t-bal ${r.balance < 0 ? 'neg' : ''}">${TL.fmt(r.balance, w.currency)}</span>`}</td>
+                            </tr>`).join('')}
+                          ${ledger.showBroughtForward ? `
+                            <tr class="bf-row">
+                              <td class="t-muted">${TL.lang === 'id' ? '11 Des 2026' : '11 Dec 2026'}</td>
+                              <td colspan="3">${t.broughtForward} <span class="t-muted" style="font-weight:400;margin-left:6px">${t.priorTo}</span></td>
+                              <td class="r t-muted">—</td>
+                              <td class="r t-muted">—</td>
+                              <td class="r">${TL.fmt(ledger.broughtForward, w.currency)}</td>
+                            </tr>` : ''}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="mobile-rows">
+                      ${ledger.rows.map((r) => `
+                        <div class="m-row">
+                          <div class="m-left">
+                            <div class="m-desc">${TL.esc(r.desc)}</div>
+                            <div class="m-meta">
+                              <span>${TL.shortDate(r.at)}</span>
+                              ${r.transferId ? `<span class="badge badge-transfer">${TL.esc(TL.transferLabel(r))}</span>` : ''}
+                              ${r.tags.map((tg) => `<span class="badge">${TL.esc(tg)}</span>`).join('')}
+                            </div>
+                          </div>
+                          <div class="m-right">
+                            <div class="m-amt ${r.kind === 'income' ? 't-inc' : 't-exp'}">${TL.fmt(r.amount, w.currency, { sign: 'kind', kind: r.kind })}</div>
+                            <div class="m-bal">${ledger.hideRunningBalance ? '—' : TL.fmt(r.balance, w.currency)}</div>
+                          </div>
+                        </div>`).join('')}
+                      ${ledger.showBroughtForward ? `
+                        <div class="m-row" style="background:var(--muted)">
+                          <div class="m-left">
+                            <div class="m-desc">${t.broughtForward}</div>
+                            <div class="m-meta"><span>${t.priorTo}</span></div>
+                          </div>
+                          <div class="m-right">
+                            <div class="m-amt">${TL.fmt(ledger.broughtForward, w.currency)}</div>
+                          </div>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="ledger-foot">
+                      <span class="t-muted">${ledger.rows.length} ${TL.lang === 'id' ? 'entri' : 'entries'}</span>
+                      <div class="foot-metrics">
+                        <div><span>${t.totalDebit}</span><strong class="t-inc">${TL.fmt(ledger.totalDebit, w.currency)}</strong></div>
+                        <div><span>${t.totalCredit}</span><strong class="t-exp">${TL.fmt(ledger.totalCredit, w.currency)}</strong></div>
+                        <div><span>${ledger.hideRunningBalance ? t.filteredNet : t.closingBalance}</span><strong class="${ledger.closingBalance < 0 ? 't-exp' : ''}">${TL.fmt(ledger.closingBalance, w.currency)}</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="ownership">
+            <div class="container split-2">
+              <div>
+                <h2 class="sec-title">${t.archHeading}</h2>
+                <p class="sec-lead">${t.archLead}</p>
+                <div class="arch-list">
+                  ${t.archSteps.map((s) => `
+                    <div class="arch-row">
+                      <div class="arch-top">
+                        <strong>${s.label}</strong>
+                        <span class="arch-place mono">${s.place}</span>
+                      </div>
+                      <p>${s.detail}</p>
+                    </div>`).join('')}
+                </div>
+              </div>
+              <div>
+                <h2 class="sec-title">${t.featuresHeading}</h2>
+                <p class="sec-lead">${t.totalsHint}</p>
+                <div class="cap-list">
+                  ${t.features.map((f) => `
+                    <div class="cap-item">
+                      <h3>${f.title}</h3>
+                      <p>${f.body}</p>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="privacy">
+            <div class="container">
+              <h2 class="sec-title">${t.privacyHeading}</h2>
+              <p class="sec-lead">${t.driveScopeNote}</p>
+              <div class="priv-table-wrap">
+                <table class="priv-tbl">
+                  <thead>
+                    <tr>
+                      <th style="width:28%">${TL.lang === 'id' ? 'Bagian' : 'Area'}</th>
+                      <th style="width:38%">${t.yoursCol}</th>
+                      <th style="width:34%">${t.serverCol}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${t.privacyRows.map((row) => `
+                      <tr>
+                        <td class="priv-topic">${row.topic}</td>
+                        <td>${row.yours}</td>
+                        <td class="t-muted">${row.server}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="container">
+              <div class="closing-card">
+                <div>
+                  <h2>${t.closingTitle}</h2>
+                  <p>${t.closingBody}</p>
+                </div>
+                <div class="closing-actions">
+                  <button type="button" class="btn btn-primary" data-google-signin>
+                    ${TL.googleMark(18)}<span>${t.continueGoogle}</span>
+                  </button>
+                  <a href="#privacy" class="privacy-link">${t.readPrivacy}</a>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer>
+          <div class="container foot-inner">
+            <span>${t.footerNote}</span>
+            <a href="#privacy" class="privacy-link">${t.navPrivacy}</a>
+          </div>
+        </footer>
+      `;
+    }
+
+    document.addEventListener('click', (ev) => {
+      const langBtn = ev.target.closest('[data-lang]');
+      if (langBtn) { TL.lang = langBtn.dataset.lang; render(); return; }
+
+      if (ev.target.closest('[data-toggle-theme]')) {
+        TL.theme = TL.theme === 'dark' ? 'light' : 'dark';
+        render();
+        return;
+      }
+      const wBtn = ev.target.closest('[data-wallet]');
+      if (wBtn) {
+        state.walletId = wBtn.dataset.wallet;
+        state.tag = null;
+        render();
+        return;
+      }
+      const rBtn = ev.target.closest('[data-range]');
+      if (rBtn) { state.range = rBtn.dataset.range; render(); return; }
+
+      const tBtn = ev.target.closest('[data-toggle-tag]');
+      if (tBtn) {
+        state.tag = state.tag === tBtn.dataset.toggleTag ? null : tBtn.dataset.toggleTag;
+        render();
+        return;
+      }
+      if (ev.target.closest('[data-google-signin]')) {
+        state.noticeOpen = true;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (ev.target.closest('[data-close-notice]')) {
+        state.noticeOpen = false;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
