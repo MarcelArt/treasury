@@ -1,4 +1,4 @@
-import type { LedgerSnapshot } from '#/lib/ledger/types'
+import type { Entry, LedgerSnapshot } from '#/lib/ledger/types'
 import { backupIssue } from './errors'
 import type { BackupIssue } from './errors'
 
@@ -27,11 +27,11 @@ export function validateLedgerIntegrity(snapshot: LedgerSnapshot, opts: Integrit
     else wallets.set(wallet.id, wallet)
   })
 
-  const entryIds = new Set<string>()
+  const entriesById = new Map<string, Entry>()
   const transfers = new Map<string, number[]>()
   snapshot.entries.forEach((entry, i) => {
-    if (entryIds.has(entry.id)) issues.push(backupIssue('duplicateId', [entry.id], atEntry(i)))
-    entryIds.add(entry.id)
+    if (entriesById.has(entry.id)) issues.push(backupIssue('duplicateId', [entry.id], atEntry(i)))
+    else entriesById.set(entry.id, entry)
     if (!wallets.has(entry.walletId)) issues.push(backupIssue('unknownWallet', [entry.walletId], atEntry(i)))
     if (entry.transferId !== null) {
       const halves = transfers.get(entry.transferId)
@@ -59,5 +59,25 @@ export function validateLedgerIntegrity(snapshot: LedgerSnapshot, opts: Integrit
     const to = wallets.get(income.walletId)
     if (from && to && from.currency !== to.currency) issues.push(backupIssue('transferCurrency', [transferId], where))
   }
+
+  const goldHoldingIds = new Set<string>()
+  snapshot.goldHoldings.forEach((holding, i) => {
+    const where = { path: `goldHoldings[${i}]` }
+    if (goldHoldingIds.has(holding.id)) issues.push(backupIssue('duplicateId', [holding.id], where))
+    goldHoldingIds.add(holding.id)
+
+    if (!holding.deleted && holding.linkedEntryId !== null) {
+      const entry = entriesById.get(holding.linkedEntryId)
+      if (!entry || entry.deleted) {
+        issues.push(backupIssue('unknownGoldLinkedEntry', [holding.linkedEntryId], where))
+      } else {
+        const wallet = wallets.get(entry.walletId)
+        if (wallet && wallet.currency !== 'IDR') {
+          issues.push(backupIssue('goldLinkedEntryCurrency', [holding.linkedEntryId], where))
+        }
+      }
+    }
+  })
+
   return issues
 }

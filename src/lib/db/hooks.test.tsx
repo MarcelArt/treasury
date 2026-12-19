@@ -7,6 +7,9 @@ import {
   useAllEntries,
   useEntries,
   useEntry,
+  useGoldHolding,
+  useGoldHoldings,
+  useLinkedGoldHoldingsByEntryId,
   usePendingCount,
   useTags,
   useTransferPair,
@@ -136,15 +139,57 @@ describe('usePendingCount and useTags', () => {
     const w = await repo.createWallet({ name: 'A', currency: 'IDR' })
     await repo.addEntry({ walletId: w.id, kind: 'expense', amount: 1, description: 'x', tags: ['Food', 'snack'] })
     await repo.addEntry({ walletId: w.id, kind: 'income', amount: 1, description: 'y', tags: ['food'] })
+    await repo.addGoldHolding({ brand: 'antam', weightGrams: 1, buyPrice: 1_700_000_00 })
     await waitFor(() =>
       expect(result.current).toEqual({
-        pending: 3,
+        pending: 4,
         tags: [
           { tag: 'food', count: 2 },
           { tag: 'snack', count: 1 },
         ],
       }),
     )
+  })
+})
+
+describe('gold holding hooks', () => {
+  it('reactively list holdings newest first, look up by id, and index linked holdings by entry id', async () => {
+    const idr = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
+    const older = await repo.addGoldHolding({
+      brand: 'antam',
+      weightGrams: 1,
+      buyPrice: 1_600_000_00,
+      purchasedAt: '2026-01-01T00:00:00.000Z',
+    })
+    const newer = await repo.addGoldHolding({
+      brand: 'ubs',
+      weightGrams: 5,
+      buyPrice: 8_000_000_00,
+      purchasedAt: '2026-01-05T00:00:00.000Z',
+      walletId: idr.id,
+    })
+
+    const { result } = renderHook(
+      () => ({
+        list: useGoldHoldings(),
+        single: useGoldHolding(newer.id),
+        missing: useGoldHolding('nope'),
+        byEntry: useLinkedGoldHoldingsByEntryId(),
+      }),
+      { wrapper: Wrapper },
+    )
+
+    await waitFor(() => expect(result.current.list?.map((h) => h.id)).toEqual([newer.id, older.id]))
+    expect(result.current.single?.id).toBe(newer.id)
+    expect(result.current.missing).toBeNull()
+    expect(result.current.byEntry?.get(newer.linkedEntryId!)?.id).toBe(newer.id)
+    expect(result.current.byEntry?.size).toBe(1)
+
+    // Deleting removes it from all live hooks
+    await repo.deleteGoldHolding(newer.id)
+    await waitFor(() => expect(result.current.list?.map((h) => h.id)).toEqual([older.id]))
+    expect(result.current.single).toBeNull()
+    expect(result.current.byEntry?.size).toBe(0)
   })
 })
 
@@ -165,7 +210,7 @@ describe('LedgerProvider', () => {
     const { db: accountDb, accountId: given } = result.current.ledger
     expect(accountDb.name).toBe(`treasury-${accountId}`)
     expect(given).toBe(accountId)
-    expect(accountDb.tables.map((t) => t.name).sort()).toEqual(['entries', 'meta', 'wallets'])
+    expect(accountDb.tables.map((t) => t.name).sort()).toEqual(['entries', 'goldHoldings', 'meta', 'wallets'])
 
     await result.current.ledger.repo.createWallet({ name: 'Personal', currency: 'IDR' })
     await waitFor(() => expect(result.current.wallets?.map((w) => w.name)).toEqual(['Personal']))

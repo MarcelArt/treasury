@@ -64,13 +64,22 @@ async function syncOnce(deps: SyncDeps, attempt: 1 | 2): Promise<SyncResult> {
   const seen = {
     wallets: new Map(local.wallets.map((w) => [w.id, w.updatedAt])),
     entries: new Map(local.entries.map((e) => [e.id, e.updatedAt])),
+    goldHoldings: new Map(local.goldHoldings.map((h) => [h.id, h.updatedAt])),
   }
 
   // 3b. After a Replace import, nothing older than it survives: not on this
   //     device and not in Drive, where another device may have added records.
   const replacedAt = meta?.replacedAt ?? null
+  const replacedExcludesGold = meta?.replacedExcludesGold ?? false
   if (replacedAt) {
-    local = withRecords(local, await writeTombstones(db, expireBefore(local, remote, replacedAt), seen))
+    local = withRecords(
+      local,
+      await writeTombstones(
+        db,
+        expireBefore(local, remote, replacedAt, { includeGoldHoldings: !replacedExcludesGold }),
+        seen,
+      ),
+    )
   }
 
   // 4. Merge.
@@ -126,8 +135,17 @@ async function syncOnce(deps: SyncDeps, attempt: 1 | 2): Promise<SyncResult> {
   }
   await db.transaction('rw', db.meta, async () => {
     // A Replace made while this sync ran still waits for the next one.
-    const later = (await db.meta.get('sync'))?.replacedAt
-    await db.meta.put(later && later !== replacedAt ? { ...next, replacedAt: later } : next)
+    const current = await db.meta.get('sync')
+    const later = current?.replacedAt
+    await db.meta.put(
+      later && later !== replacedAt
+        ? {
+            ...next,
+            replacedAt: later,
+            ...(current.replacedExcludesGold ? { replacedExcludesGold: true } : {}),
+          }
+        : next,
+    )
   })
   return { uploaded, createdFile, appliedLocally, syncedAt }
 }
@@ -153,36 +171,57 @@ async function fileInfoOrNull(drive: DriveClient, id: string) {
   }
 }
 
-async function applyRemote(
-  db: LedgerDb,
-  apply: LedgerSnapshot,
-  seen: { wallets: Map<string, string>; entries: Map<string, string> },
-): Promise<number> {
-  if (apply.wallets.length === 0 && apply.entries.length === 0) return 0
-  return db.transaction('rw', db.wallets, db.entries, async () => {
+interface SeenTimestamps {
+  wallets: Map<string, string>
+  entries: Map<string, string>
+  goldHoldings: Map<string, string>
+}
+
+async function applyRemote(db: LedgerDb, apply: LedgerSnapshot, seen: SeenTimestamps): Promise<number> {
+  if (apply.wallets.length === 0 && apply.entries.length === 0 && apply.goldHoldings.length === 0) return 0
+  return db.transaction('rw', db.wallets, db.entries, db.goldHoldings, async () => {
     const wallets = unchangedSince(apply.wallets, await db.wallets.bulkGet(apply.wallets.map((w) => w.id)), seen.wallets)
     const entries = unchangedSince(apply.entries, await db.entries.bulkGet(apply.entries.map((e) => e.id)), seen.entries)
+    const goldHoldings = unchangedSince(
+      apply.goldHoldings,
+      await db.goldHoldings.bulkGet(apply.goldHoldings.map((h) => h.id)),
+      seen.goldHoldings,
+    )
     await db.wallets.bulkPut(wallets.map((w) => ({ ...w, dirty: 0 as const })))
     await db.entries.bulkPut(entries.map((e) => ({ ...e, dirty: 0 as const })))
-    return wallets.length + entries.length
+    await db.goldHoldings.bulkPut(goldHoldings.map((h) => ({ ...h, dirty: 0 as const })))
+    return wallets.length + entries.length + goldHoldings.length
   })
 }
 
 /** Writes the tombstones as dirty local rows, except over rows edited since step 3. Returns those written. */
-async function writeTombstones(
-  db: LedgerDb,
-  tombstones: LedgerSnapshot,
-  seen: { wallets: Map<string, string>; entries: Map<string, string> },
-): Promise<LedgerSnapshot> {
-  if (tombstones.wallets.length === 0 && tombstones.entries.length === 0) return EMPTY_SNAPSHOT
-  return db.transaction('rw', db.wallets, db.entries, async () => {
-    const wallets = unchangedSince(tombstones.wallets, await db.wallets.bulkGet(tombstones.wallets.map((w) => w.id)), seen.wallets)
-    const entries = unchangedSince(tombstones.entries, await db.entries.bulkGet(tombstones.entries.map((e) => e.id)), seen.entries)
+async function writeTombstones(db: LedgerDb, tombstones: LedgerSnapshot, seen: SeenTimestamps): Promise<LedgerSnapshot> {
+  if (tombstones.wallets.length === 0 && tombstones.entries.length === 0 && tombstones.goldHoldings.length === 0) {
+    return EMPTY_SNAPSHOT
+  }
+  return db.transaction('rw', db.wallets, db.entries, db.goldHoldings, async () => {
+    const wallets = unchangedSince(
+      tombstones.wallets,
+      await db.wallets.bulkGet(tombstones.wallets.map((w) => w.id)),
+      seen.wallets,
+    )
+    const entries = unchangedSince(
+      tombstones.entries,
+      await db.entries.bulkGet(tombstones.entries.map((e) => e.id)),
+      seen.entries,
+    )
+    const goldHoldings = unchangedSince(
+      tombstones.goldHoldings,
+      await db.goldHoldings.bulkGet(tombstones.goldHoldings.map((h) => h.id)),
+      seen.goldHoldings,
+    )
     await db.wallets.bulkPut(wallets.map((w) => ({ ...w, dirty: 1 as const })))
     await db.entries.bulkPut(entries.map((e) => ({ ...e, dirty: 1 as const })))
+    await db.goldHoldings.bulkPut(goldHoldings.map((h) => ({ ...h, dirty: 1 as const })))
     for (const w of wallets) seen.wallets.set(w.id, w.updatedAt)
     for (const e of entries) seen.entries.set(e.id, e.updatedAt)
-    return { wallets, entries, goldHoldings: [] }
+    for (const h of goldHoldings) seen.goldHoldings.set(h.id, h.updatedAt)
+    return { wallets, entries, goldHoldings }
   })
 }
 
@@ -210,7 +249,8 @@ function unchangedSince<T extends { id: string }>(
 async function clearDirty(db: LedgerDb, merged: LedgerSnapshot): Promise<void> {
   const walletTimes = new Map(merged.wallets.map((w) => [w.id, w.updatedAt]))
   const entryTimes = new Map(merged.entries.map((e) => [e.id, e.updatedAt]))
-  await db.transaction('rw', db.wallets, db.entries, async () => {
+  const goldHoldingTimes = new Map(merged.goldHoldings.map((h) => [h.id, h.updatedAt]))
+  await db.transaction('rw', db.wallets, db.entries, db.goldHoldings, async () => {
     await db.wallets
       .where('dirty')
       .equals(1)
@@ -220,6 +260,11 @@ async function clearDirty(db: LedgerDb, merged: LedgerSnapshot): Promise<void> {
       .where('dirty')
       .equals(1)
       .filter((e) => entryTimes.get(e.id) === e.updatedAt)
+      .modify({ dirty: 0 })
+    await db.goldHoldings
+      .where('dirty')
+      .equals(1)
+      .filter((h) => goldHoldingTimes.get(h.id) === h.updatedAt)
       .modify({ dirty: 0 })
   })
 }

@@ -42,17 +42,20 @@ type Step =
   | { kind: 'invalid'; issues: BackupIssue[] }
   | { kind: 'unreadable' }
   | { kind: 'choose'; backup: ParsedBackup }
-  | { kind: 'confirm-replace'; backup: ParsedBackup; removes: { wallets: number; entries: number } }
+  | { kind: 'confirm-replace'; backup: ParsedBackup; removes: { wallets: number; entries: number; goldHoldings: number } }
 
 /** "Imported: 2 wallets added, 148 entries added, and 3 entries updated." */
 export function importReportMessage(report: ImportReport, m: Messages, intlLocale: string): string {
   const parts: Array<[number, (n: number) => string]> = [
     [report.wallets.added, m.backup.walletsAdded],
     [report.entries.added, m.backup.entriesAdded],
+    [report.goldHoldings.added, m.backup.goldHoldingsAdded],
     [report.wallets.updated, m.backup.walletsUpdated],
     [report.entries.updated, m.backup.entriesUpdated],
+    [report.goldHoldings.updated, m.backup.goldHoldingsUpdated],
     [report.wallets.removed, m.backup.walletsRemoved],
     [report.entries.removed, m.backup.entriesRemoved],
+    [report.goldHoldings.removed, m.backup.goldHoldingsRemoved],
   ]
   const texts = parts.filter(([n]) => n > 0).map(([n, text]) => text(n))
   if (texts.length === 0) return m.backup.nothingChanged
@@ -124,7 +127,11 @@ export function ImportDialog({ file, onClose }: { file: File; onClose: () => voi
       setStep({
         kind: 'confirm-replace',
         backup,
-        removes: { wallets: report.wallets.removed, entries: report.entries.removed },
+        removes: {
+          wallets: report.wallets.removed,
+          entries: report.entries.removed,
+          goldHoldings: report.goldHoldings.removed,
+        },
       })
     } catch {
       setFailed(true)
@@ -152,7 +159,7 @@ export function ImportDialog({ file, onClose }: { file: File; onClose: () => voi
           <AlertDialogHeader>
             <AlertDialogTitle>{m.backup.replaceTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              {m.backup.replaceBody(step.removes.wallets, step.removes.entries)}
+              {m.backup.replaceBody(step.removes.wallets, step.removes.entries, step.removes.goldHoldings)}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -172,6 +179,7 @@ export function ImportDialog({ file, onClose }: { file: File; onClose: () => voi
     summary = m.backup.fileSummary(
       backup.snapshot.wallets.filter((w) => !w.deleted).length,
       backup.snapshot.entries.filter((e) => !e.deleted).length,
+      backup.snapshot.goldHoldings.filter((h) => !h.deleted).length,
     )
     if (backup.savedAt) {
       const date = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'long' }).format(new Date(backup.savedAt))

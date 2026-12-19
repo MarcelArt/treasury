@@ -1,4 +1,4 @@
-import { canonicalEntry, canonicalWallet } from '#/lib/ledger/document'
+import { canonicalEntry, canonicalGoldHolding, canonicalWallet } from '#/lib/ledger/document'
 import type { LedgerSnapshot } from '#/lib/ledger/types'
 
 export interface MergeResult {
@@ -31,10 +31,17 @@ interface Side<T> {
 export function mergeLedgers(local: LedgerSnapshot, remote: LedgerSnapshot): MergeResult {
   const wallets = mergeRecords(local.wallets, remote.wallets, (w) => JSON.stringify(canonicalWallet(w)))
   const entries = mergeRecords(local.entries, remote.entries, (e) => JSON.stringify(canonicalEntry(e)))
+  const goldHoldings = mergeRecords(local.goldHoldings, remote.goldHoldings, (h) =>
+    JSON.stringify(canonicalGoldHolding(h)),
+  )
   return {
-    merged: { wallets: wallets.merged, entries: entries.merged, goldHoldings: [] },
-    applyLocally: { wallets: wallets.applyLocally, entries: entries.applyLocally, goldHoldings: [] },
-    needsUpload: wallets.needsUpload || entries.needsUpload,
+    merged: { wallets: wallets.merged, entries: entries.merged, goldHoldings: goldHoldings.merged },
+    applyLocally: {
+      wallets: wallets.applyLocally,
+      entries: entries.applyLocally,
+      goldHoldings: goldHoldings.applyLocally,
+    },
+    needsUpload: wallets.needsUpload || entries.needsUpload || goldHoldings.needsUpload,
   }
 }
 
@@ -45,16 +52,25 @@ export function mergeLedgers(local: LedgerSnapshot, remote: LedgerSnapshot): Mer
  * this returns the winning version of each as a tombstone stamped with
  * `replacedAt`. A wallet stays while an entry that survives still uses it.
  */
-export function expireBefore(local: LedgerSnapshot, remote: LedgerSnapshot, replacedAt: string): LedgerSnapshot {
+export function expireBefore(
+  local: LedgerSnapshot,
+  remote: LedgerSnapshot,
+  replacedAt: string,
+  opts: { includeGoldHoldings?: boolean } = {},
+): LedgerSnapshot {
+  const includeGoldHoldings = opts.includeGoldHoldings ?? true
   const cutoff = Date.parse(replacedAt)
   const expires = (r: { deleted: boolean; updatedAt: string }) => !r.deleted && Date.parse(r.updatedAt) < cutoff
   const entries = winners(local.entries, remote.entries)
   const inUse = new Set(entries.filter((e) => !e.deleted && !expires(e)).map((e) => e.walletId))
   const wallets = winners(local.wallets, remote.wallets).filter((w) => expires(w) && !inUse.has(w.id))
+  const goldHoldings = includeGoldHoldings
+    ? winners(local.goldHoldings, remote.goldHoldings).filter(expires)
+    : []
   return {
     wallets: wallets.map((w) => ({ ...w, deleted: true, updatedAt: replacedAt })),
     entries: entries.filter(expires).map((e) => ({ ...e, deleted: true, updatedAt: replacedAt })),
-    goldHoldings: [],
+    goldHoldings: goldHoldings.map((h) => ({ ...h, deleted: true, updatedAt: replacedAt })),
   }
 }
 

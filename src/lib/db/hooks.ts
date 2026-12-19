@@ -1,5 +1,6 @@
 import Dexie from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
+import type { GoldHolding } from '#/lib/gold/types'
 import { compareStrings } from '#/lib/ledger/compare'
 import { collectTags } from '#/lib/ledger/tags'
 import type { Entry, Wallet } from '#/lib/ledger/types'
@@ -87,15 +88,48 @@ export function useTransferPair(transferId: string | null): { expense: Entry; in
   return transferId === null ? null : pair
 }
 
-/** Wallets and entries that changed since the last sync. */
+/** Every gold holding, newest `purchasedAt` first. */
+export function useGoldHoldings(): GoldHolding[] | undefined {
+  const { db } = useLedger()
+  return useLiveQuery(
+    () =>
+      db.goldHoldings
+        .orderBy('purchasedAt')
+        .reverse()
+        .filter((h) => !h.deleted)
+        .toArray(),
+    [db],
+  )
+}
+
+/** `null` when the gold holding does not exist or was deleted. */
+export function useGoldHolding(id: string): GoldHolding | null | undefined {
+  const { db } = useLedger()
+  return useLiveQuery(async () => {
+    const holding = await db.goldHoldings.get(id)
+    return holding && !holding.deleted ? holding : null
+  }, [db, id])
+}
+
+/** Live gold holdings linked to a wallet expense, keyed by `linkedEntryId`. */
+export function useLinkedGoldHoldingsByEntryId(): Map<string, GoldHolding> | undefined {
+  const { db } = useLedger()
+  return useLiveQuery(async () => {
+    const holdings = await db.goldHoldings.filter((h) => !h.deleted && h.linkedEntryId !== null).toArray()
+    return new Map(holdings.map((h) => [h.linkedEntryId as string, h]))
+  }, [db])
+}
+
+/** Wallets, entries, and gold holdings that changed since the last sync. */
 export function usePendingCount(): number | undefined {
   const { db } = useLedger()
   return useLiveQuery(async () => {
-    const [wallets, entries] = await Promise.all([
+    const [wallets, entries, goldHoldings] = await Promise.all([
       db.wallets.where('dirty').equals(1).count(),
       db.entries.where('dirty').equals(1).count(),
+      db.goldHoldings.where('dirty').equals(1).count(),
     ])
-    return wallets + entries
+    return wallets + entries + goldHoldings
   }, [db])
 }
 

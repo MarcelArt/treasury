@@ -1,6 +1,6 @@
 import type { LedgerDb, SyncMeta } from '#/lib/db/ledger-db'
 import { compareStrings } from '#/lib/ledger/compare'
-import { canonicalEntry, canonicalWallet } from '#/lib/ledger/document'
+import { canonicalEntry, canonicalGoldHolding, canonicalWallet } from '#/lib/ledger/document'
 import { newId } from '#/lib/ledger/ids'
 import type { LedgerSnapshot, Wallet } from '#/lib/ledger/types'
 import { mergeLedgers } from '#/lib/sync/merge'
@@ -18,6 +18,7 @@ export interface ImportCounts {
 export interface ImportReport {
   wallets: ImportCounts
   entries: ImportCounts
+  goldHoldings: ImportCounts
 }
 
 export interface ImportPlan {
@@ -56,10 +57,12 @@ export function planImport(
   const source = format === 'csv' ? matchCsvWallets(local, imported, mode) : imported
   let writes: LedgerSnapshot
   if (mode === 'merge') {
-    writes = mergeLedgers(local, source).applyLocally
+    const merged = mergeLedgers(local, source).applyLocally
+    writes = format === 'csv' ? { ...merged, goldHoldings: [] } : merged
   } else {
     const keepWallets = new Set(source.wallets.map((w) => w.id))
     const keepEntries = new Set(source.entries.map((e) => e.id))
+    const keepGoldHoldings = new Set(source.goldHoldings.map((h) => h.id))
     writes = {
       wallets: [
         ...local.wallets.filter((w) => !keepWallets.has(w.id)).map((w) => ({ ...w, deleted: true, updatedAt: now })),
@@ -69,7 +72,16 @@ export function planImport(
         ...local.entries.filter((e) => !keepEntries.has(e.id)).map((e) => ({ ...e, deleted: true, updatedAt: now })),
         ...source.entries.map((e) => ({ ...e, updatedAt: now })),
       ],
-      goldHoldings: [],
+      // Entries-only CSV imports never overwrite or tombstone the user's gold portfolio.
+      goldHoldings:
+        format === 'csv'
+          ? []
+          : [
+              ...local.goldHoldings
+                .filter((h) => !keepGoldHoldings.has(h.id))
+                .map((h) => ({ ...h, deleted: true, updatedAt: now })),
+              ...source.goldHoldings.map((h) => ({ ...h, updatedAt: now })),
+            ],
     }
   }
   return {
@@ -77,6 +89,7 @@ export function planImport(
     report: {
       wallets: countChanges(local.wallets, writes.wallets, canonicalWallet),
       entries: countChanges(local.entries, writes.entries, canonicalEntry),
+      goldHoldings: countChanges(local.goldHoldings, writes.goldHoldings, canonicalGoldHolding),
     },
   }
 }
@@ -165,19 +178,32 @@ export async function importLedger(
   clock: () => string,
   opts: { format?: BackupFormat } = {},
 ): Promise<ImportReport> {
-  return db.transaction('rw', db.wallets, db.entries, db.meta, async () => {
-    const [wallets, entries, meta] = await Promise.all([db.wallets.toArray(), db.entries.toArray(), db.meta.get('sync')])
+  return db.transaction('rw', db.wallets, db.entries, db.goldHoldings, db.meta, async () => {
+    const [wallets, entries, goldHoldings, meta] = await Promise.all([
+      db.wallets.toArray(),
+      db.entries.toArray(),
+      db.goldHoldings.toArray(),
+      db.meta.get('sync'),
+    ])
     const local: LedgerSnapshot = {
       wallets: wallets.map(canonicalWallet),
       entries: entries.map(canonicalEntry),
-      goldHoldings: [],
+      goldHoldings: goldHoldings.map(canonicalGoldHolding),
     }
     const now = clock()
     const { writes, report } = planImport(local, imported, mode, now, opts.format)
     const stamp = mode === 'merge' && meta?.replacedAt ? now : null
     await db.wallets.bulkPut(writes.wallets.map((w) => ({ ...w, updatedAt: stamp ?? w.updatedAt, dirty: 1 as const })))
     await db.entries.bulkPut(writes.entries.map((e) => ({ ...e, updatedAt: stamp ?? e.updatedAt, dirty: 1 as const })))
-    if (mode === 'replace') await db.meta.put({ ...(meta ?? EMPTY_SYNC_META), replacedAt: now })
+    await db.goldHoldings.bulkPut(
+      writes.goldHoldings.map((h) => ({ ...h, updatedAt: stamp ?? h.updatedAt, dirty: 1 as const })),
+    )
+    if (mode === 'replace') {
+      const nextMeta: SyncMeta = { ...(meta ?? EMPTY_SYNC_META), replacedAt: now }
+      if (opts.format === 'csv') nextMeta.replacedExcludesGold = true
+      else delete nextMeta.replacedExcludesGold
+      await db.meta.put(nextMeta)
+    }
     return report
   })
 }

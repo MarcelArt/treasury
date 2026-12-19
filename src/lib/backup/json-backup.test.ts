@@ -114,4 +114,50 @@ describe('JSON backup', () => {
 
     expect(parseLedgerJson(text)).toMatchObject({ wallets: [], entries: [], goldHoldings: [] })
   })
+
+  it('reads a schemaVersion 1 backup and normalizes goldHoldings to []', async () => {
+    const repo = openRepo()
+    await seed(repo)
+    const snapshot = await repo.snapshot()
+    const v1 = JSON.stringify({
+      format: 'treasury-ledger',
+      schemaVersion: 1,
+      savedAt: SAVED,
+      wallets: snapshot.wallets,
+      entries: snapshot.entries,
+    })
+
+    const doc = parseLedgerJson(v1)
+    expect(doc.schemaVersion).toBe(2)
+    expect(doc.goldHoldings).toEqual([])
+    expect(doc.wallets).toHaveLength(snapshot.wallets.length)
+  })
+
+  it('round-trips v2 backups with standalone, linked, and tombstoned gold holdings', async () => {
+    const repo = openRepo()
+    const personal = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
+    await repo.addGoldHolding({ brand: 'antam', weightGrams: 5, buyPrice: 8_000_000_00, walletId: personal.id })
+    await repo.addGoldHolding({ brand: 'ubs', weightGrams: 1, buyPrice: 1_650_000_00, note: 'Cert 123' })
+    const gone = await repo.addGoldHolding({ brand: 'antam', weightGrams: 0.5, buyPrice: 850_000_00 })
+    await repo.deleteGoldHolding(gone.id)
+    const snapshot = await repo.snapshot()
+
+    const doc = parseLedgerJson(exportLedgerJson(snapshot, SAVED))
+    expect(doc.schemaVersion).toBe(2)
+    expect(doc.goldHoldings).toEqual(sorted(snapshot).goldHoldings)
+    expect(doc.goldHoldings.some((h) => h.linkedEntryId !== null)).toBe(true)
+    expect(doc.goldHoldings.some((h) => h.deleted)).toBe(true)
+  })
+
+  it('rejects a v2 backup with a broken gold linkedEntryId', async () => {
+    const repo = openRepo()
+    const personal = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
+    await repo.addGoldHolding({ brand: 'antam', weightGrams: 1, buyPrice: 1_700_000_00, walletId: personal.id })
+    const doc = JSON.parse(exportLedgerJson(await repo.snapshot(), SAVED))
+    doc.goldHoldings[0].linkedEntryId = 'missing-entry'
+
+    expect(issuesOf(() => parseLedgerJson(JSON.stringify(doc)))).toMatchObject([
+      { code: 'unknownGoldLinkedEntry', path: 'goldHoldings[0]' },
+    ])
+  })
 })

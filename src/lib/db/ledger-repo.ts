@@ -1,13 +1,17 @@
 import { z } from 'zod'
+import { goldHoldingInputSchema, isPurchasedAtInFuture } from '#/lib/gold/schema'
+import type { GoldHoldingInput } from '#/lib/gold/schema'
+import type { GoldBrand, GoldHolding } from '#/lib/gold/types'
+import { formatWeightKey } from '#/lib/gold/valuation'
 import { newId, nowIso } from '#/lib/ledger/ids'
 import { entryInputSchema, transferInputSchema, walletInputSchema } from '#/lib/ledger/schema'
 import type { EntryInput, TransferInput, WalletInput } from '#/lib/ledger/schema'
 import { normalizeTag, normalizeTags } from '#/lib/ledger/tags'
 import type { Entry, LedgerSnapshot, Wallet } from '#/lib/ledger/types'
-import type { LedgerDb, StoredEntry, StoredWallet } from './ledger-db'
+import type { LedgerDb, StoredEntry, StoredGoldHolding, StoredWallet } from './ledger-db'
 
 export class NotFoundError extends Error {
-  constructor(readonly what: 'wallet' | 'entry' | 'transfer') {
+  constructor(readonly what: 'wallet' | 'entry' | 'transfer' | 'goldHolding') {
     super(`The ${what} does not exist or was deleted`)
     // Not 'NotFoundError': Dexie rewraps any error with an IndexedDB
     // DOMException name into its own class when it leaves a transaction.
@@ -39,15 +43,45 @@ export class TransferCurrencyMismatchError extends Error {
   }
 }
 
-/** A transfer can only move money into or out of an active wallet. */
+/** A transfer or gold wallet link can only target an active wallet. */
 export class WalletArchivedError extends Error {
   constructor(readonly walletId: string) {
-    super('An archived wallet cannot take part in a new transfer')
+    super('An archived wallet cannot take part in a new transfer or gold link')
     this.name = 'WalletArchivedError'
   }
 }
 
+/** A gold holding can only link to an IDR wallet. */
+export class GoldWalletCurrencyError extends Error {
+  constructor(readonly currency: string) {
+    super(`Only IDR wallets can be linked to a gold holding, not ${currency}`)
+    this.name = 'GoldWalletCurrencyError'
+  }
+}
+
+/** A gold holding's purchase time cannot be in the future. */
+export class FuturePurchaseDateError extends Error {
+  constructor(readonly purchasedAt: string) {
+    super('A gold holding purchase time cannot be in the future')
+    this.name = 'FuturePurchaseDateError'
+  }
+}
+
 export type WalletPatch = Partial<WalletInput> & { archived?: boolean }
+
+export interface AddGoldHoldingInput extends GoldHoldingInput {
+  /** Optional localized description for the linked wallet expense (defaults to "Gold purchase: Antam 5g"). */
+  linkedDescription?: string
+}
+
+export type GoldHoldingPatch = Partial<Omit<AddGoldHoldingInput, 'walletId'>> & {
+  /**
+   * - `undefined`: keep current wallet link as-is
+   * - `null`: unlink from the wallet expense (entry remains in the wallet)
+   * - `string`: link to this active IDR wallet (creates an expense if unlinked, or moves the linked expense)
+   */
+  walletId?: string | null
+}
 
 /** A raw tag as typed, normalized; empty or over-long tags are a ZodError. */
 const tagSchema = z.string().transform((raw, ctx) => {
@@ -63,6 +97,16 @@ function stripWallet({ dirty: _dirty, ...wallet }: StoredWallet): Wallet {
 
 function stripEntry({ dirty: _dirty, ...entry }: StoredEntry): Entry {
   return entry
+}
+
+function stripGoldHolding({ dirty: _dirty, ...holding }: StoredGoldHolding): GoldHolding {
+  return holding
+}
+
+function defaultGoldDescription(brand: GoldBrand, weightGrams: number, note: string): string {
+  const brandName = brand === 'antam' ? 'Antam' : 'UBS'
+  const base = `Gold purchase: ${brandName} ${formatWeightKey(weightGrams)}g`
+  return note ? `${base} — ${note}`.slice(0, 200).trim() : base
 }
 
 /** Drops `undefined` values, so a patch only overrides the fields it sets. */
@@ -202,11 +246,13 @@ export class LedgerRepo {
   }
 
   /**
-   * Tombstones the entry, or both halves of a transfer. `undo` restores the
-   * same rows with a fresh `updatedAt`, as long as their wallets still exist.
+   * Tombstones the entry, or both halves of a transfer. Any live gold holding
+   * linked to a deleted entry is unlinked in the same transaction. `undo`
+   * restores the same entry rows with a fresh `updatedAt`, as long as their
+   * wallets still exist.
    */
   async deleteEntry(id: string): Promise<{ undo: () => Promise<void> }> {
-    const ids = await this.db.transaction('rw', this.db.entries, async () => {
+    const ids = await this.db.transaction('rw', this.db.entries, this.db.goldHoldings, async () => {
       const entry = await this.liveEntry(id)
       const rows =
         entry.transferId === null
@@ -216,9 +262,20 @@ export class LedgerRepo {
               .equals(entry.transferId)
               .filter((e) => !e.deleted)
               .toArray()
+      const deletedIds = rows.map((row) => row.id)
       const updatedAt = this.clock()
       await this.db.entries.bulkPut(rows.map((row) => ({ ...row, deleted: true, updatedAt, dirty: 1 as const })))
-      return rows.map((row) => row.id)
+      const linkedHoldings = await this.db.goldHoldings
+        .where('linkedEntryId')
+        .anyOf(deletedIds)
+        .filter((h) => !h.deleted)
+        .toArray()
+      if (linkedHoldings.length > 0) {
+        await this.db.goldHoldings.bulkPut(
+          linkedHoldings.map((h) => ({ ...h, linkedEntryId: null, updatedAt, dirty: 1 as const })),
+        )
+      }
+      return deletedIds
     })
     return { undo: () => this.restoreEntries(ids) }
   }
@@ -277,24 +334,233 @@ export class LedgerRepo {
     return this.rewriteTag(source, (tags) => tags.filter((t) => t !== source))
   }
 
-  // ── sync helpers (steps 13 and 14) ───────────────────────────────────────
+  // ── gold holdings ────────────────────────────────────────────────────────
 
-  /** Every wallet and entry, tombstones included, without the local `dirty` flag. */
-  snapshot(): Promise<LedgerSnapshot> {
-    return this.db.transaction('r', this.db.wallets, this.db.entries, async () => {
-      const [wallets, entries] = await Promise.all([this.db.wallets.toArray(), this.db.entries.toArray()])
-      return { wallets: wallets.map(stripWallet), entries: entries.map(stripEntry), goldHoldings: [] }
+  /**
+   * Adds a gold holding, optionally recording a linked IDR wallet expense
+   * atomically in the same transaction.
+   */
+  async addGoldHolding(input: AddGoldHoldingInput): Promise<GoldHolding> {
+    const { linkedDescription, ...holdingInput } = input
+    const h = goldHoldingInputSchema.parse(holdingInput)
+    return this.db.transaction('rw', this.db.wallets, this.db.entries, this.db.goldHoldings, async () => {
+      const now = this.clock()
+      const purchasedAt = h.purchasedAt ?? now
+      if (isPurchasedAtInFuture(purchasedAt, Date.parse(now))) throw new FuturePurchaseDateError(purchasedAt)
+
+      let linkedEntryId: string | null = null
+      if (h.walletId) {
+        const wallet = await this.liveWallet(h.walletId)
+        if (wallet.archived) throw new WalletArchivedError(wallet.id)
+        if (wallet.currency !== 'IDR') throw new GoldWalletCurrencyError(wallet.currency)
+        const e = entryInputSchema.parse({
+          walletId: wallet.id,
+          kind: 'expense',
+          amount: h.buyPrice,
+          description: linkedDescription ?? defaultGoldDescription(h.brand, h.weightGrams, h.note),
+          tags: ['gold'],
+          occurredAt: purchasedAt,
+        })
+        const entryRow: StoredEntry = {
+          id: newId(),
+          walletId: e.walletId,
+          kind: 'expense',
+          amount: e.amount,
+          description: e.description,
+          tags: normalizeTags(e.tags),
+          occurredAt: e.occurredAt ?? purchasedAt,
+          transferId: null,
+          deleted: false,
+          createdAt: now,
+          updatedAt: now,
+          dirty: 1,
+        }
+        await this.db.entries.add(entryRow)
+        linkedEntryId = entryRow.id
+      }
+
+      const row: StoredGoldHolding = {
+        id: newId(),
+        brand: h.brand,
+        weightGrams: h.weightGrams,
+        buyPrice: h.buyPrice,
+        purchasedAt,
+        note: h.note,
+        linkedEntryId,
+        deleted: false,
+        createdAt: now,
+        updatedAt: now,
+        dirty: 1,
+      }
+      await this.db.goldHoldings.add(row)
+      return stripGoldHolding(row)
     })
   }
 
-  /** How many wallets and entries changed since the last sync. */
+  /**
+   * Edits a gold holding and keeps any linked IDR wallet expense in sync.
+   * `walletId: null` unlinks (leaving the expense in the wallet);
+   * `walletId: string` links or moves the expense to that active IDR wallet.
+   */
+  async updateGoldHolding(id: string, patch: GoldHoldingPatch): Promise<void> {
+    const { walletId, linkedDescription, ...rest } = patch
+    const nextWalletId = goldHoldingInputSchema.shape.walletId.parse(walletId)
+    await this.db.transaction('rw', this.db.wallets, this.db.entries, this.db.goldHoldings, async () => {
+      const holding = await this.liveGoldHolding(id)
+      const h = goldHoldingInputSchema.parse({
+        brand: holding.brand,
+        weightGrams: holding.weightGrams,
+        buyPrice: holding.buyPrice,
+        purchasedAt: holding.purchasedAt,
+        note: holding.note,
+        ...definedOnly(rest),
+      })
+      const now = this.clock()
+      const purchasedAt = h.purchasedAt ?? holding.purchasedAt
+      if (isPurchasedAtInFuture(purchasedAt, Date.parse(now))) throw new FuturePurchaseDateError(purchasedAt)
+
+      const existing = holding.linkedEntryId ? await this.db.entries.get(holding.linkedEntryId) : undefined
+      const liveLinked = existing && !existing.deleted ? existing : null
+
+      let linkedEntryId: string | null
+      if (nextWalletId === null) {
+        linkedEntryId = null
+      } else if (typeof nextWalletId === 'string') {
+        const wallet = await this.liveWallet(nextWalletId)
+        if (wallet.archived && liveLinked?.walletId !== wallet.id) throw new WalletArchivedError(wallet.id)
+        if (wallet.currency !== 'IDR') throw new GoldWalletCurrencyError(wallet.currency)
+
+        if (liveLinked) {
+          const e = entryInputSchema.parse({
+            walletId: wallet.id,
+            kind: 'expense',
+            amount: h.buyPrice,
+            description: linkedDescription ?? liveLinked.description,
+            tags: liveLinked.tags,
+            occurredAt: purchasedAt,
+          })
+          await this.db.entries.put({
+            ...liveLinked,
+            walletId: e.walletId,
+            amount: e.amount,
+            description: e.description,
+            occurredAt: e.occurredAt ?? purchasedAt,
+            updatedAt: now,
+            dirty: 1,
+          })
+          linkedEntryId = liveLinked.id
+        } else {
+          const e = entryInputSchema.parse({
+            walletId: wallet.id,
+            kind: 'expense',
+            amount: h.buyPrice,
+            description: linkedDescription ?? defaultGoldDescription(h.brand, h.weightGrams, h.note),
+            tags: ['gold'],
+            occurredAt: purchasedAt,
+          })
+          const entryRow: StoredEntry = {
+            id: newId(),
+            walletId: e.walletId,
+            kind: 'expense',
+            amount: e.amount,
+            description: e.description,
+            tags: normalizeTags(e.tags),
+            occurredAt: e.occurredAt ?? purchasedAt,
+            transferId: null,
+            deleted: false,
+            createdAt: now,
+            updatedAt: now,
+            dirty: 1,
+          }
+          await this.db.entries.add(entryRow)
+          linkedEntryId = entryRow.id
+        }
+      } else if (liveLinked) {
+        const e = entryInputSchema.parse({
+          walletId: liveLinked.walletId,
+          kind: 'expense',
+          amount: h.buyPrice,
+          description: linkedDescription ?? liveLinked.description,
+          tags: liveLinked.tags,
+          occurredAt: purchasedAt,
+        })
+        await this.db.entries.put({
+          ...liveLinked,
+          amount: e.amount,
+          description: e.description,
+          occurredAt: e.occurredAt ?? purchasedAt,
+          updatedAt: now,
+          dirty: 1,
+        })
+        linkedEntryId = liveLinked.id
+      } else {
+        linkedEntryId = null
+      }
+
+      await this.db.goldHoldings.put({
+        ...holding,
+        brand: h.brand,
+        weightGrams: h.weightGrams,
+        buyPrice: h.buyPrice,
+        purchasedAt,
+        note: h.note,
+        linkedEntryId,
+        updatedAt: now,
+        dirty: 1,
+      })
+    })
+  }
+
+  /**
+   * Tombstones the holding and its live linked wallet expense (if any) together.
+   * `undo` restores the holding and — if its wallet still exists and is IDR —
+   * restores the linked expense as well.
+   */
+  async deleteGoldHolding(id: string): Promise<{ undo: () => Promise<void> }> {
+    const deleted = await this.db.transaction('rw', this.db.entries, this.db.goldHoldings, async () => {
+      const holding = await this.liveGoldHolding(id)
+      const updatedAt = this.clock()
+      let linkedEntryId: string | null = null
+      if (holding.linkedEntryId !== null) {
+        const entry = await this.db.entries.get(holding.linkedEntryId)
+        if (entry && !entry.deleted) {
+          await this.db.entries.put({ ...entry, deleted: true, updatedAt, dirty: 1 })
+          linkedEntryId = entry.id
+        }
+      }
+      await this.db.goldHoldings.put({ ...holding, deleted: true, updatedAt, dirty: 1 })
+      return { holdingId: holding.id, linkedEntryId }
+    })
+    return { undo: () => this.restoreGoldHolding(deleted.holdingId, deleted.linkedEntryId) }
+  }
+
+  // ── sync helpers (steps 13 and 14) ───────────────────────────────────────
+
+  /** Every wallet, entry, and gold holding, tombstones included, without the local `dirty` flag. */
+  snapshot(): Promise<LedgerSnapshot> {
+    return this.db.transaction('r', this.db.wallets, this.db.entries, this.db.goldHoldings, async () => {
+      const [wallets, entries, goldHoldings] = await Promise.all([
+        this.db.wallets.toArray(),
+        this.db.entries.toArray(),
+        this.db.goldHoldings.toArray(),
+      ])
+      return {
+        wallets: wallets.map(stripWallet),
+        entries: entries.map(stripEntry),
+        goldHoldings: goldHoldings.map(stripGoldHolding),
+      }
+    })
+  }
+
+  /** How many wallets, entries, and gold holdings changed since the last sync. */
   pendingCount(): Promise<number> {
-    return this.db.transaction('r', this.db.wallets, this.db.entries, async () => {
-      const [wallets, entries] = await Promise.all([
+    return this.db.transaction('r', this.db.wallets, this.db.entries, this.db.goldHoldings, async () => {
+      const [wallets, entries, goldHoldings] = await Promise.all([
         this.db.wallets.where('dirty').equals(1).count(),
         this.db.entries.where('dirty').equals(1).count(),
+        this.db.goldHoldings.where('dirty').equals(1).count(),
       ])
-      return wallets + entries
+      return wallets + entries + goldHoldings
     })
   }
 
@@ -310,6 +576,12 @@ export class LedgerRepo {
     const entry = await this.db.entries.get(id)
     if (!entry || entry.deleted) throw new NotFoundError('entry')
     return entry
+  }
+
+  private async liveGoldHolding(id: string): Promise<StoredGoldHolding> {
+    const holding = await this.db.goldHoldings.get(id)
+    if (!holding || holding.deleted) throw new NotFoundError('goldHolding')
+    return holding
   }
 
   private async hasLiveEntries(walletId: string): Promise<boolean> {
@@ -371,6 +643,36 @@ export class LedgerRepo {
       }
       const updatedAt = this.clock()
       await this.db.entries.bulkPut(rows.map((row) => ({ ...row, deleted: false, updatedAt, dirty: 1 as const })))
+    })
+  }
+
+  private async restoreGoldHolding(holdingId: string, linkedEntryId: string | null): Promise<void> {
+    await this.db.transaction('rw', this.db.wallets, this.db.entries, this.db.goldHoldings, async () => {
+      const holding = await this.db.goldHoldings.get(holdingId)
+      if (!holding || !holding.deleted) return
+      const updatedAt = this.clock()
+
+      let restoredEntryId: string | null = null
+      if (linkedEntryId !== null) {
+        const entry = await this.db.entries.get(linkedEntryId)
+        if (entry && entry.deleted) {
+          const wallet = await this.db.wallets.get(entry.walletId)
+          if (wallet && !wallet.deleted && wallet.currency === 'IDR') {
+            await this.db.entries.put({ ...entry, deleted: false, updatedAt, dirty: 1 })
+            restoredEntryId = entry.id
+          }
+        } else if (entry && !entry.deleted) {
+          restoredEntryId = entry.id
+        }
+      }
+
+      await this.db.goldHoldings.put({
+        ...holding,
+        linkedEntryId: restoredEntryId,
+        deleted: false,
+        updatedAt,
+        dirty: 1,
+      })
     })
   }
 

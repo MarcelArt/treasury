@@ -1,4 +1,5 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
+import { makeGoldHolding } from '#/test/factories'
 import { FakeDrive } from '#/test/fakes/fake-drive'
 import { LedgerDb } from '#/lib/db/ledger-db'
 import { LedgerRepo } from '#/lib/db/ledger-repo'
@@ -58,16 +59,22 @@ const entry = (id: string, overrides: Partial<Entry> = {}): Entry => ({
 
 /** Rows as stored, `dirty` included, by id. */
 async function rows(db: LedgerDb) {
-  const [wallets, entries] = await Promise.all([db.wallets.toArray(), db.entries.toArray()])
+  const [wallets, entries, goldHoldings] = await Promise.all([
+    db.wallets.toArray(),
+    db.entries.toArray(),
+    db.goldHoldings.toArray(),
+  ])
   return {
     wallets: Object.fromEntries(wallets.map((w) => [w.id, w])),
     entries: Object.fromEntries(entries.map((e) => [e.id, e])),
+    goldHoldings: Object.fromEntries(goldHoldings.map((h) => [h.id, h])),
   }
 }
 
 async function put(db: LedgerDb, s: LedgerSnapshot) {
   await db.wallets.bulkPut(s.wallets.map((w) => ({ ...w, dirty: 0 as const })))
   await db.entries.bulkPut(s.entries.map((e) => ({ ...e, dirty: 0 as const })))
+  await db.goldHoldings.bulkPut(s.goldHoldings.map((h) => ({ ...h, dirty: 0 as const })))
 }
 
 describe('importLedger', () => {
@@ -94,6 +101,7 @@ describe('importLedger', () => {
     expect(report).toEqual({
       wallets: { added: 0, updated: 0, removed: 0 },
       entries: { added: 1, updated: 0, removed: 0 },
+      goldHoldings: { added: 0, updated: 0, removed: 0 },
     })
     expect((await db.meta.get('sync'))?.replacedAt).toBeUndefined()
   })
@@ -213,6 +221,7 @@ describe('importLedger', () => {
     expect(report).toEqual({
       wallets: { added: 1, updated: 0, removed: 0 },
       entries: { added: 2, updated: 0, removed: 0 },
+      goldHoldings: { added: 0, updated: 0, removed: 0 },
     })
   })
 
@@ -233,6 +242,7 @@ describe('importLedger', () => {
     expect(report).toEqual({
       wallets: { added: 0, updated: 0, removed: 0 },
       entries: { added: 0, updated: 0, removed: 0 },
+      goldHoldings: { added: 0, updated: 0, removed: 0 },
     })
     expect(await repo.snapshot()).toEqual(before)
   })
@@ -254,7 +264,66 @@ describe('importLedger', () => {
     expect(report).toEqual({
       wallets: { added: 0, updated: 0, removed: 0 },
       entries: { added: 1, updated: 0, removed: 1 },
+      goldHoldings: { added: 0, updated: 0, removed: 0 },
     })
+  })
+
+  it('merges and replaces gold holdings for JSON imports', async () => {
+    const { db, clock, at } = setup()
+    const g1 = makeGoldHolding({ id: 'g1', note: 'Old', updatedAt: T0 })
+    const g2 = makeGoldHolding({ id: 'g2', updatedAt: T0 })
+    await put(db, { wallets: [wallet('w')], entries: [], goldHoldings: [g1, g2] })
+    at(NOW)
+
+    const g1Updated = { ...g1, note: 'Updated', updatedAt: T1 }
+    const g3 = makeGoldHolding({ id: 'g3', updatedAt: T1 })
+    const mergeReport = await importLedger(
+      db,
+      { wallets: [wallet('w')], entries: [], goldHoldings: [g1Updated, g3] },
+      'merge',
+      clock,
+      { format: 'json' },
+    )
+    expect(mergeReport.goldHoldings).toEqual({ added: 1, updated: 1, removed: 0 })
+    expect((await rows(db)).goldHoldings.g1).toMatchObject({ note: 'Updated', dirty: 1 })
+    expect((await rows(db)).goldHoldings.g3).toMatchObject({ deleted: false, dirty: 1 })
+
+    at(LATER)
+    const replaceReport = await importLedger(
+      db,
+      { wallets: [wallet('w')], entries: [], goldHoldings: [g3] },
+      'replace',
+      clock,
+      { format: 'json' },
+    )
+    expect(replaceReport.goldHoldings).toEqual({ added: 0, updated: 0, removed: 2 })
+    const afterReplace = await rows(db)
+    expect(afterReplace.goldHoldings.g1).toMatchObject({ deleted: true, updatedAt: LATER, dirty: 1 })
+    expect(afterReplace.goldHoldings.g2).toMatchObject({ deleted: true, updatedAt: LATER, dirty: 1 })
+    expect(afterReplace.goldHoldings.g3).toMatchObject({ deleted: false, updatedAt: LATER, dirty: 1 })
+  })
+
+  it('preserves existing local gold holdings on CSV Replace import and subsequent Drive sync', async () => {
+    const { db, repo, clock, at } = setup()
+    const drive = new FakeDrive()
+    const personal = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
+    await repo.addEntry({ walletId: personal.id, kind: 'expense', amount: 25_000, description: 'Kopi', tags: [] })
+    const holding = await repo.addGoldHolding({ brand: 'antam', weightGrams: 5, buyPrice: 8_000_000_00 })
+    await runSync({ db, drive, accountId: 'p1', clock })
+
+    at(NOW)
+    const csv = ['kind,amount,description,occurred_at,wallet_name,wallet_currency', 'income,1000,Gaji,2026-01-02,Personal,IDR'].join(
+      '\n',
+    )
+    const report = await importLedger(db, parseLedgerCsv(csv, NOW), 'replace', clock, { format: 'csv' })
+
+    expect(report.goldHoldings).toEqual({ added: 0, updated: 0, removed: 0 })
+    expect(await db.goldHoldings.get(holding.id)).toMatchObject({ id: holding.id, deleted: false, updatedAt: T0 })
+
+    at(LATER)
+    await runSync({ db, drive, accountId: 'p1', clock })
+    expect(drive.ledger().goldHoldings).toMatchObject([{ id: holding.id, deleted: false }])
+    expect((await repo.snapshot()).goldHoldings.filter((h) => !h.deleted).map((h) => h.id)).toEqual([holding.id])
   })
 })
 

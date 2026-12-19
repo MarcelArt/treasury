@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { makeEntry, makeWallet } from '#/test/factories'
+import { makeEntry, makeGoldHolding, makeWallet } from '#/test/factories'
 import { EMPTY_SNAPSHOT } from '#/lib/ledger/document'
-import { mergeLedgers } from './merge'
+import { expireBefore, mergeLedgers } from './merge'
 
 const T1 = '2026-03-01T10:00:00.000Z'
 const T2 = '2026-03-01T11:00:00.000Z'
@@ -119,5 +119,52 @@ describe('mergeLedgers', () => {
     expect(r.merged.entries.map((e) => e.id).sort()).toEqual([shared.id, mine.id, theirs.id].sort())
     expect(r.applyLocally.entries).toEqual([theirs])
     expect(r.needsUpload).toBe(true)
+  })
+
+  it('merges goldHoldings record-by-record alongside wallets and entries', () => {
+    const mine = makeGoldHolding({ id: 'g-mine', updatedAt: T1 })
+    const theirs = makeGoldHolding({ id: 'g-theirs', updatedAt: T1 })
+    const editedLocal = makeGoldHolding({ id: 'g-edit', note: 'Old', updatedAt: T1 })
+    const editedRemote = { ...editedLocal, note: 'New', updatedAt: T2 }
+    const deletedLocal = makeGoldHolding({ id: 'g-del', deleted: true, updatedAt: T2 })
+    const olderRemote = { ...deletedLocal, deleted: false, updatedAt: T1 }
+
+    const r = mergeLedgers(
+      { wallets: [], entries: [], goldHoldings: [mine, editedLocal, deletedLocal] },
+      { wallets: [], entries: [], goldHoldings: [theirs, editedRemote, olderRemote] },
+    )
+
+    expect(r.merged.goldHoldings.map((h) => [h.id, h.note, h.deleted])).toEqual(
+      expect.arrayContaining([
+        ['g-mine', '', false],
+        ['g-theirs', '', false],
+        ['g-edit', 'New', false],
+        ['g-del', '', true],
+      ]),
+    )
+    expect(r.applyLocally.goldHoldings.map((h) => h.id).sort()).toEqual(['g-edit', 'g-theirs'])
+    expect(r.needsUpload).toBe(true)
+  })
+})
+
+describe('expireBefore', () => {
+  it('tombstones live goldHoldings older than replacedAt unless excluded', () => {
+    const oldHolding = makeGoldHolding({ id: 'g-old', updatedAt: T1 })
+    const freshHolding = makeGoldHolding({ id: 'g-new', updatedAt: T2 })
+
+    const expiredAll = expireBefore(
+      { wallets: [], entries: [], goldHoldings: [oldHolding, freshHolding] },
+      EMPTY_SNAPSHOT,
+      T2,
+    )
+    expect(expiredAll.goldHoldings).toEqual([{ ...oldHolding, deleted: true, updatedAt: T2 }])
+
+    const excluded = expireBefore(
+      { wallets: [], entries: [], goldHoldings: [oldHolding, freshHolding] },
+      EMPTY_SNAPSHOT,
+      T2,
+      { includeGoldHoldings: false },
+    )
+    expect(excluded.goldHoldings).toEqual([])
   })
 })

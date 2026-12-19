@@ -321,4 +321,66 @@ describe('runSync', () => {
 
     expect(await a.db.meta.get('sync')).toMatchObject({ replacedAt: T2, lastSyncedAt: T0 })
   })
+
+  it('upgrades a schemaVersion 1 Drive file to schemaVersion 2 while preserving local gold holdings', async () => {
+    const drive = new FakeDrive()
+    const a = device(drive)
+    const { wallet, x } = await seed(a.repo)
+    // Seed Drive with a legacy schemaVersion 1 file (no goldHoldings property).
+    const folder = drive.addFile({
+      name: '.treasury',
+      mimeType: 'application/vnd.google-apps.folder',
+      appProperties: { treasuryRole: 'folder' },
+    })
+    drive.addFile({
+      name: 'treasury-data.json',
+      parents: [folder.id],
+      appProperties: { treasuryRole: 'ledger' },
+      content: JSON.stringify({
+        format: 'treasury-ledger',
+        schemaVersion: 1,
+        savedAt: T0,
+        wallets: [wallet],
+        entries: [x],
+      }),
+    })
+
+    a.at(T1)
+    const holding = await a.repo.addGoldHolding({ brand: 'antam', weightGrams: 5, buyPrice: 8_000_000_00 })
+
+    const result = await a.sync()
+    expect(result.uploaded).toBe(true)
+    const remoteDoc = drive.ledger()
+    expect(remoteDoc.schemaVersion).toBe(2)
+    expect(remoteDoc.goldHoldings.map((h) => h.id)).toEqual([holding.id])
+    expect(await a.repo.pendingCount()).toBe(0)
+  })
+
+  it('merges gold holdings edited and deleted across two devices record-by-record', async () => {
+    const drive = new FakeDrive()
+    const a = device(drive)
+    const b = device(drive)
+    const h1 = await a.repo.addGoldHolding({ brand: 'antam', weightGrams: 1, buyPrice: 1_700_000_00, note: 'Initial' })
+    const h2 = await a.repo.addGoldHolding({ brand: 'ubs', weightGrams: 5, buyPrice: 8_000_000_00 })
+    await a.sync()
+    await b.sync()
+
+    a.at(T1)
+    await a.repo.updateGoldHolding(h1.id, { note: 'From A' })
+    b.at(T2)
+    await b.repo.updateGoldHolding(h1.id, { note: 'From B' })
+    await b.repo.deleteGoldHolding(h2.id)
+
+    await a.sync()
+    await b.sync()
+    await a.sync()
+
+    const aHoldings = (await a.repo.snapshot()).goldHoldings
+    const bHoldings = (await b.repo.snapshot()).goldHoldings
+    expect(aHoldings.find((h) => h.id === h1.id)?.note).toBe('From B')
+    expect(bHoldings.find((h) => h.id === h1.id)?.note).toBe('From B')
+    expect(aHoldings.find((h) => h.id === h2.id)?.deleted).toBe(true)
+    expect(await a.repo.pendingCount()).toBe(0)
+    expect(await b.repo.pendingCount()).toBe(0)
+  })
 })

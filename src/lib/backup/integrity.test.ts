@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeEntry, makeWallet } from '#/test/factories'
+import { makeEntry, makeGoldHolding, makeWallet } from '#/test/factories'
 import type { LedgerSnapshot } from '#/lib/ledger/types'
 import { validateLedgerIntegrity } from './integrity'
 
@@ -97,5 +97,56 @@ describe('validateLedgerIntegrity', () => {
     expect(issue).toMatchObject({ row: 5, code: 'unknownWallet' })
     expect(issue.path).toBeUndefined()
     expect(issue.message).toBe("Row 5: Wallet nowhere isn't in the file.")
+  })
+
+  it('accepts a live gold holding linked to a live IDR entry and standalone holdings', () => {
+    const s = ledger()
+    s.goldHoldings = [
+      makeGoldHolding({ id: 'g1', linkedEntryId: null }),
+      makeGoldHolding({ id: 'g2', linkedEntryId: 'plain' }),
+    ]
+    expect(validateLedgerIntegrity(s)).toEqual([])
+  })
+
+  it('reports duplicate gold holding ids', () => {
+    const s = ledger()
+    s.goldHoldings = [makeGoldHolding({ id: 'g1' }), makeGoldHolding({ id: 'g1' })]
+
+    const issues = validateLedgerIntegrity(s)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ code: 'duplicateId', path: 'goldHoldings[1]', args: ['g1'] })
+  })
+
+  it('reports a live gold holding whose linkedEntryId is missing or deleted', () => {
+    const s = ledger()
+    s.entries.push(makeEntry({ id: 'gone', walletId: 'idr', deleted: true }))
+    s.goldHoldings = [
+      makeGoldHolding({ id: 'g-missing', linkedEntryId: 'no-such-entry' }),
+      makeGoldHolding({ id: 'g-deleted', linkedEntryId: 'gone' }),
+    ]
+
+    const issues = validateLedgerIntegrity(s)
+    expect(issues).toMatchObject([
+      { code: 'unknownGoldLinkedEntry', path: 'goldHoldings[0]', args: ['no-such-entry'] },
+      { code: 'unknownGoldLinkedEntry', path: 'goldHoldings[1]', args: ['gone'] },
+    ])
+  })
+
+  it('reports a live gold holding linked to a non-IDR wallet entry', () => {
+    const s = ledger()
+    s.entries.push(makeEntry({ id: 'usd-exp', walletId: 'usd', kind: 'expense' }))
+    s.goldHoldings = [makeGoldHolding({ id: 'g-usd', linkedEntryId: 'usd-exp' })]
+
+    const issues = validateLedgerIntegrity(s)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ code: 'goldLinkedEntryCurrency', path: 'goldHoldings[0]', args: ['usd-exp'] })
+  })
+
+  it('skips linkedEntryId checks for deleted gold holdings', () => {
+    const s = ledger()
+    s.entries.push(makeEntry({ id: 'gone', walletId: 'usd', deleted: true }))
+    s.goldHoldings = [makeGoldHolding({ id: 'g-tomb', linkedEntryId: 'gone', deleted: true })]
+
+    expect(validateLedgerIntegrity(s)).toEqual([])
   })
 })

@@ -7,6 +7,7 @@ import { sessionStore } from '#/lib/google/session'
 import type { StoredSession } from '#/lib/google/session'
 import { FakeAuthClient } from './fakes/fake-auth'
 import { FakeDrive } from './fakes/fake-drive'
+import { FakeGoldPriceClient } from './fakes/fake-gold-price'
 
 /**
  * `AppServices` built from fakes. Every Drive client the app creates is the
@@ -15,16 +16,18 @@ import { FakeDrive } from './fakes/fake-drive'
 export function createFakeServices(overrides: Partial<AppServices> = {}) {
   const auth = new FakeAuthClient()
   const drive = new FakeDrive()
+  const goldPrices = new FakeGoldPriceClient()
   const deleteLocalData = vi.fn(async (_accountId: string) => {})
   const services: AppServices = {
     googleClientId: 'test-client-id.apps.googleusercontent.com',
     auth,
     createDrive: () => drive,
+    goldPrices,
     deleteLocalData,
     now: () => Date.now(),
     ...overrides,
   }
-  return { services, auth, drive, deleteLocalData }
+  return { services, auth, drive, goldPrices, deleteLocalData }
 }
 
 /** A `renderWithRouter` wrapper: the given services, then language and theme. */

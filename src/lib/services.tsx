@@ -1,6 +1,8 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { deleteLedgerDb } from '#/lib/db/ledger-db'
+import { createHttpGoldPriceClient } from '#/lib/gold/price-client'
+import type { GoldPriceClient } from '#/lib/gold/price-client'
 import { createGisAuthClient } from '#/lib/google/auth-client'
 import type { AuthClient } from '#/lib/google/auth-client'
 import { createHttpDriveClient } from '#/lib/google/drive-client'
@@ -15,6 +17,7 @@ export interface AppServices {
   googleClientId: string
   auth: AuthClient
   createDrive: (getAccessToken: () => string | null) => DriveClient
+  goldPrices: GoldPriceClient
   /** Removes an account's local copy. Default: `deleteLedgerDb`. */
   deleteLocalData: (accountId: string) => Promise<void>
   now: () => number
@@ -26,6 +29,7 @@ export function createDefaultServices(googleClientId: string = import.meta.env.V
     googleClientId: googleClientId.trim(),
     auth: createGisAuthClient(googleClientId.trim(), now),
     createDrive: (getAccessToken) => createHttpDriveClient(getAccessToken),
+    goldPrices: createHttpGoldPriceClient(),
     deleteLocalData: deleteLedgerDb,
     now,
   }
