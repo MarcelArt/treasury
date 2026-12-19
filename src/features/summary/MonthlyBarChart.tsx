@@ -1,6 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { formatAmount } from '#/lib/money/money'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
+import { PRIVACY_MASK } from '#/features/money/AmountText'
 import { formatMonth } from './summary-search'
 
 export interface MonthPoint {
@@ -45,6 +47,7 @@ export function MonthlyBarChart({
   onSelectMonth: (month: string) => void
 }) {
   const { m, intlLocale } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   const clipId = `bars${useId().replace(/[^\w-]/g, '')}`
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(DEFAULT_WIDTH)
@@ -68,7 +71,7 @@ export function MonthlyBarChart({
   const barW = Math.round(Math.min(28, Math.max(14, columnW * 0.24)))
   const barGap = isWide ? 5 : 3
   const slotMaxW = Math.max(60, barW * 2 + barGap + 24)
-  const money = (value: number) => formatAmount(value, currency, intlLocale)
+  const money = (value: number) => (privacyMode ? PRIVACY_MASK : formatAmount(value, currency, intlLocale))
   const monthValues = (p: MonthPoint) =>
     m.summary.monthValues(formatMonth(p.month, intlLocale), money(p.income), money(p.expense))
 
@@ -105,11 +108,11 @@ export function MonthlyBarChart({
               {formatMonth(activePoint.month, intlLocale)}
             </span>
             <span className="text-border">·</span>
-            <span className={activePoint.income > 0 ? 'font-medium text-income' : 'text-muted-foreground'}>
+            <span className={!privacyMode && activePoint.income > 0 ? 'font-medium text-income' : 'text-muted-foreground'}>
               {money(activePoint.income)}
             </span>
             <span className="text-border">/</span>
-            <span className={activePoint.expense > 0 ? 'font-medium text-expense' : 'text-muted-foreground'}>
+            <span className={!privacyMode && activePoint.expense > 0 ? 'font-medium text-expense' : 'text-muted-foreground'}>
               {money(activePoint.expense)}
             </span>
           </div>

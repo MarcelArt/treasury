@@ -122,6 +122,7 @@ export function SideNav() {
 
 function SidebarWallets({ collapsed }: { collapsed: boolean }) {
   const { m } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   const activeWallets = useWallets()
   const entries = useAllEntries()
   const balances = useMemo(() => walletBalances(entries ?? []), [entries])
@@ -178,7 +179,9 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
                     )}
                   >
                     {walletMonogram(wallet.name)}
-                    {balance < 0 && <span className="absolute -top-0.5 -right-1.5 size-1.5 rounded-full bg-expense" />}
+                    {balance < 0 && !privacyMode && (
+                      <span className="absolute -top-0.5 -right-1.5 size-1.5 rounded-full bg-expense" />
+                    )}
                   </span>
                   <span
                     className={cn(
@@ -190,7 +193,10 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span
                         aria-hidden="true"
-                        className={cn('size-1.5 flex-none rounded-full', balance < 0 ? 'bg-expense' : 'bg-income')}
+                        className={cn(
+                          'size-1.5 flex-none rounded-full',
+                          privacyMode ? 'bg-muted-foreground/50' : balance < 0 ? 'bg-expense' : 'bg-income',
+                        )}
                       />
                       <span className="truncate">{wallet.name}</span>
                     </span>
@@ -198,7 +204,7 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
                       amount={balance}
                       currency={wallet.currency}
                       tone="balance"
-                      className={cn('text-xs font-medium', balance >= 0 && 'text-muted-foreground')}
+                      className={cn('text-xs font-medium', (privacyMode || balance >= 0) && 'text-muted-foreground')}
                     />
                   </span>
                 </Link>

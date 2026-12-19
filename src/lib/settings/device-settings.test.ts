@@ -9,12 +9,13 @@ describe('defaultSettings', () => {
     expect(defaultSettings('nl-NL').language).toBe('en')
   })
 
-  it('follows the system theme, has no last wallet, and starts with an expanded sidebar', () => {
+  it('follows the system theme, has no last wallet, starts with an expanded sidebar, and has privacy mode off', () => {
     expect(defaultSettings('en')).toEqual({
       language: 'en',
       theme: 'system',
       lastWalletId: null,
       sidebarCollapsed: false,
+      privacyMode: false,
     })
   })
 })
@@ -30,13 +31,29 @@ describe('deviceSettings', () => {
   })
 
   it('replaces an unknown value with that field’s default and keeps the rest', () => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: 'purple', language: 'id', lastWalletId: 'w1' }))
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ theme: 'purple', language: 'id', lastWalletId: 'w1', privacyMode: 'yes' }),
+    )
     expect(deviceSettings.get()).toEqual({
       theme: 'system',
       language: 'id',
       lastWalletId: 'w1',
       sidebarCollapsed: false,
+      privacyMode: false,
     })
+  })
+
+  it('persists privacyMode per device and ignores non-boolean stored values', () => {
+    expect(deviceSettings.get().privacyMode).toBe(false)
+
+    deviceSettings.update({ privacyMode: true })
+
+    expect(localStorage.getItem(SETTINGS_KEY)).toContain('"privacyMode":true')
+    expect(deviceSettings.get().privacyMode).toBe(true)
+
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ privacyMode: 1 }))
+    expect(deviceSettings.get().privacyMode).toBe(false)
   })
 
   it('persists sidebarCollapsed per device', () => {

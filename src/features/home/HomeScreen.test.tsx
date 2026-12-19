@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '#/test/render-app'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
+import { deviceSettings } from '#/lib/settings/device-settings'
 import { HomeScreen } from './HomeScreen'
 
 const plain = (text: string | null) => text?.replace(/\u00a0/g, ' ')
@@ -139,5 +140,35 @@ describe('HomeScreen', () => {
     await waitFor(() => expect(totals('Totals')).toEqual(['−IDR 11,900']))
     expect(within(recent).getAllByRole('listitem')).toHaveLength(10)
     expect(within(recent).getByText('Refund')).toBeInTheDocument()
+  })
+
+  it('masks balances, totals, and Below zero warning in privacy mode while keeping names and descriptions visible', async () => {
+    deviceSettings.update({ privacyMode: true })
+    await renderApp(<HomeScreen />, {
+      seed: async (repo) => {
+        const rent = await repo.createWallet({ name: 'Sewa rumah', currency: 'IDR' })
+        await repo.addEntry({
+          walletId: rent.id,
+          kind: 'expense',
+          amount: 50_000_000,
+          description: 'Deposit bulan depan',
+          tags: [],
+        })
+      },
+    })
+
+    const link = await walletLink(/^Sewa rumah/)
+    const card = link.closest('.relative') as HTMLElement
+    const balance = card.querySelector('[data-sign]')
+    expect(balance).toHaveAttribute('data-sign', 'masked')
+    expect(balance).toHaveAttribute('data-masked', 'true')
+    expect(balance).toHaveTextContent('••••••')
+    expect(balance).not.toHaveClass('text-expense')
+    expect(within(card).queryByText('Below zero')).not.toBeInTheDocument()
+    expect(totals('Totals')).toEqual(['••••••'])
+
+    const recent = screen.getByRole('region', { name: 'Recent entries' })
+    expect(within(recent).getByText('Deposit bulan depan')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/500,000|500\.000/)
   })
 })

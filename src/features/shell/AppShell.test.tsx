@@ -136,4 +136,51 @@ describe('AppShell', () => {
     expect(deviceSettings.get().sidebarCollapsed).toBe(false)
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
   })
+
+  it('toggles global privacy mode from ScreenHeader and masks sidebar wallet cues', async () => {
+    const user = userEvent.setup()
+    await renderApp(
+      <AppShell>
+        <ScreenHeader title={en.nav.home} brand />
+      </AppShell>,
+      {
+        path: '/',
+        extraPaths: ['/wallets', '/wallets/$walletId', '/history', '/summary', '/settings'],
+        seed: async (repo) => {
+          const sewa = await repo.createWallet({ name: 'Sewa rumah', currency: 'IDR' })
+          await repo.addEntry({
+            walletId: sewa.id,
+            kind: 'expense',
+            amount: 125_000_000,
+            description: 'Roof repair',
+            tags: [],
+          })
+        },
+      },
+    )
+
+    const sidebar = await screen.findByRole('complementary')
+    const sewaLink = await within(sidebar).findByRole('link', { name: /Sewa rumah/ })
+    expect(sewaLink.querySelector('.bg-expense')).not.toBeNull()
+
+    const hideButton = screen.getByRole('button', { name: en.privacy.hideAmounts })
+    expect(hideButton).toHaveAttribute('aria-pressed', 'false')
+    expect(deviceSettings.get().privacyMode).toBe(false)
+
+    await user.click(hideButton)
+
+    const showButton = screen.getByRole('button', { name: en.privacy.showAmounts })
+    expect(showButton).toHaveAttribute('aria-pressed', 'true')
+    expect(deviceSettings.get().privacyMode).toBe(true)
+
+    const maskedAmount = sewaLink.querySelector('[data-masked="true"]')
+    expect(maskedAmount).toHaveTextContent('••••••')
+    expect(maskedAmount).toHaveAttribute('data-sign', 'masked')
+    expect(sewaLink.querySelector('.bg-expense')).toBeNull()
+    expect(sewaLink.querySelector('.bg-income')).toBeNull()
+
+    await user.click(showButton)
+    expect(deviceSettings.get().privacyMode).toBe(false)
+    expect(screen.getByRole('button', { name: en.privacy.hideAmounts })).toHaveAttribute('aria-pressed', 'false')
+  })
 })

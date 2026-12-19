@@ -1,5 +1,7 @@
 import { useI18n } from '#/lib/i18n/i18n'
 import { formatAmount, formatAmountParts } from '#/lib/money/money'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
+import { cn } from '#/lib/utils'
 
 /**
  * - `income`: "+" in the income ink
@@ -9,19 +11,23 @@ import { formatAmount, formatAmountParts } from '#/lib/money/money'
  */
 export type AmountTone = 'income' | 'expense' | 'balance' | 'plain'
 
+/** Shared privacy mask string reused by Gold weight/count helpers. */
+export const PRIVACY_MASK = '••••••'
+
 /** U+2212, so the sign lines up with "+" in tabular figures. */
 const MINUS = '−'
 
 /**
  * DESIGN.md "AmountText": a formatted amount from hundredths, zero decimals
  * hidden, never wrapping. `data-sign` is the sign it shows ("negative",
- * "positive" or "zero"), so colour is never the only cue.
+ * "positive", "zero", or "masked"), so colour is never the only cue.
  */
 export function AmountText({
   amount,
   currency,
   tone = 'plain',
   split = false,
+  allowPrivacy = true,
   className = '',
   numberClassName = '',
 }: {
@@ -34,10 +40,27 @@ export function AmountText({
    * the signed number on the right (`numberClassName` sizes it).
    */
   split?: boolean
+  /** Set false only for public market rates (such as scraped gold price tables). */
+  allowPrivacy?: boolean
   className?: string
   numberClassName?: string
 }) {
-  const { intlLocale } = useI18n()
+  const { m, intlLocale } = useI18n()
+  const { privacyMode } = useDeviceSettings()
+
+  if (allowPrivacy && privacyMode) {
+    return (
+      <span
+        data-masked="true"
+        data-sign="masked"
+        aria-label={m.privacy.maskedLabel}
+        className={cn(className, 'whitespace-nowrap text-muted-foreground')}
+      >
+        {PRIVACY_MASK}
+      </span>
+    )
+  }
+
   const value = tone === 'income' ? Math.abs(amount) : tone === 'expense' ? -Math.abs(amount) : amount
   const sign = value < 0 ? 'negative' : value > 0 ? 'positive' : 'zero'
   const prefix = tone === 'income' ? '+' : value < 0 ? MINUS : ''

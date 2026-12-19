@@ -20,6 +20,7 @@ import type { WalletLedgerSearch } from '#/lib/ledger/accounting'
 import { collectTags } from '#/lib/ledger/tags'
 import type { Wallet } from '#/lib/ledger/types'
 import { useServices } from '#/lib/services'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { AddEntryOverlay, EditEntryOverlay } from '#/features/entries/EntryOverlay'
 import { localDayKey } from '#/features/entries/occurred-at'
@@ -78,6 +79,7 @@ export function WalletDetail({
   const { repo } = useLedger()
   const { now } = useServices()
   const isTablet = useIsTablet()
+  const { privacyMode } = useDeviceSettings()
   const wallet = useWallet(walletId)
   const entries = useEntries(walletId)
   const wallets = useWallets({ includeArchived: true })
@@ -185,7 +187,7 @@ export function WalletDetail({
         tone="balance"
         className="text-[15px] font-semibold"
       />
-      {ledger.walletBalance < 0 && (
+      {ledger.walletBalance < 0 && !privacyMode && (
         <Badge variant="outline" className="border-expense/40 bg-expense-muted text-expense">
           <AlertTriangleIcon className="size-3" aria-hidden="true" />
           {m.wallets.belowZero}

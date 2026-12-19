@@ -5,6 +5,7 @@ import { useI18n } from '#/lib/i18n/i18n'
 import { useAllEntries, useWallets } from '#/lib/db/hooks'
 import { walletBalances } from '#/lib/ledger/balance'
 import type { Wallet } from '#/lib/ledger/types'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { AmountText } from '#/features/money/AmountText'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
@@ -138,6 +139,7 @@ export function WalletList({
 
 function WalletRow({ wallet, balance }: { wallet: Wallet; balance: number }) {
   const { m } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   return (
     <li className="flex items-center gap-1 pr-2 transition-colors hover:bg-muted/50">
       <Link
@@ -149,14 +151,14 @@ function WalletRow({ wallet, balance }: { wallet: Wallet; balance: number }) {
           aria-hidden="true"
           className={cn(
             'size-2 flex-none rounded-full',
-            wallet.archived ? 'bg-muted-foreground/50' : balance < 0 ? 'bg-expense' : 'bg-income',
+            wallet.archived || privacyMode ? 'bg-muted-foreground/50' : balance < 0 ? 'bg-expense' : 'bg-income',
           )}
         />
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
           <span className="truncate text-sm font-medium text-foreground">{wallet.name}</span>
           <Badge variant="outline">{wallet.currency}</Badge>
           {wallet.archived && <Badge variant="secondary">{m.wallets.archivedTag}</Badge>}
-          {balance < 0 && (
+          {balance < 0 && !privacyMode && (
             <Badge variant="outline" className="border-expense/40 bg-expense-muted text-expense">
               <AlertTriangleIcon className="size-3" aria-hidden="true" />
               {m.wallets.belowZero}

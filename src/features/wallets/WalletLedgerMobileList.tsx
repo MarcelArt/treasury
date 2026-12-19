@@ -3,6 +3,7 @@ import { ArrowLeftRightIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { WalletLedgerResult, WalletLedgerRow, WalletLedgerSearch } from '#/lib/ledger/accounting'
 import type { Wallet } from '#/lib/ledger/types'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { AmountText } from '#/features/money/AmountText'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
@@ -34,6 +35,7 @@ export function WalletLedgerMobileList({
   onShowMore,
 }: WalletLedgerMobileListProps) {
   const { m, intlLocale } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   const sort = search.sort ?? 'desc'
 
   const dateTimeFmt = useMemo(
@@ -91,7 +93,7 @@ export function WalletLedgerMobileList({
             amount={ledger.totalDebit}
             currency={wallet.currency}
             tone="plain"
-            className="text-xs font-semibold text-income"
+            className={privacyMode ? 'text-xs font-semibold' : 'text-xs font-semibold text-income'}
           />
         </div>
         <div className="flex flex-col gap-0.5 px-2.5 py-2">
@@ -100,7 +102,7 @@ export function WalletLedgerMobileList({
             amount={ledger.totalCredit}
             currency={wallet.currency}
             tone="plain"
-            className="text-xs font-semibold text-expense"
+            className={privacyMode ? 'text-xs font-semibold' : 'text-xs font-semibold text-expense'}
           />
         </div>
         <div className="flex flex-col gap-0.5 px-2.5 py-2">
@@ -175,7 +177,7 @@ export function WalletLedgerMobileList({
                       amount={row.balance}
                       currency={wallet.currency}
                       tone="balance"
-                      className={row.balance >= 0 ? 'text-xs text-muted-foreground' : 'text-xs'}
+                      className={privacyMode || row.balance >= 0 ? 'text-xs text-muted-foreground' : 'text-xs'}
                     />
                   ) : (
                     <span className="text-xs text-muted-foreground">—</span>

@@ -4,6 +4,7 @@ import { ArrowLeftRightIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import type { Entry, Wallet } from '#/lib/ledger/types'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { AmountText } from '#/features/money/AmountText'
 import { useIsTablet } from '#/features/shell/use-is-tablet'
@@ -18,6 +19,7 @@ interface CrossWalletRenderContextValue {
   counterparts: ReadonlyMap<string, Wallet>
   dateTimeFmt: Intl.DateTimeFormat
   selectedId?: string
+  privacyMode: boolean
   m: Messages
   onSelectEntry: (entryId: string) => void
 }
@@ -119,7 +121,7 @@ function DescriptionCell({ entry }: { entry: Entry }) {
 }
 
 function DebitCell({ entry }: { entry: Entry }) {
-  const { walletsById } = useCrossWalletContext()
+  const { walletsById, privacyMode } = useCrossWalletContext()
   if (entry.kind !== 'income') return <span className="text-muted-foreground">—</span>
   const currency = walletsById.get(entry.walletId)?.currency ?? 'IDR'
   return (
@@ -127,13 +129,13 @@ function DebitCell({ entry }: { entry: Entry }) {
       amount={entry.amount}
       currency={currency}
       tone="plain"
-      className="font-medium text-income"
+      className={privacyMode ? 'font-medium' : 'font-medium text-income'}
     />
   )
 }
 
 function CreditCell({ entry }: { entry: Entry }) {
-  const { walletsById } = useCrossWalletContext()
+  const { walletsById, privacyMode } = useCrossWalletContext()
   if (entry.kind !== 'expense') return <span className="text-muted-foreground">—</span>
   const currency = walletsById.get(entry.walletId)?.currency ?? 'IDR'
   return (
@@ -141,7 +143,7 @@ function CreditCell({ entry }: { entry: Entry }) {
       amount={entry.amount}
       currency={currency}
       tone="plain"
-      className="font-medium text-expense"
+      className={privacyMode ? 'font-medium' : 'font-medium text-expense'}
     />
   )
 }
@@ -204,6 +206,7 @@ export function CrossWalletEntryTable({
   onShowMore,
 }: CrossWalletEntryTableProps) {
   const { m, intlLocale } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   const counterparts = useTransferCounterparts(entries, wallets)
   const walletsById = useMemo(() => new Map(wallets.map((w) => [w.id, w])), [wallets])
 
@@ -226,10 +229,11 @@ export function CrossWalletEntryTable({
       counterparts,
       dateTimeFmt,
       selectedId,
+      privacyMode,
       m,
       onSelectEntry,
     }),
-    [walletsById, counterparts, dateTimeFmt, selectedId, m, onSelectEntry],
+    [walletsById, counterparts, dateTimeFmt, selectedId, privacyMode, m, onSelectEntry],
   )
 
   const table = useTable({

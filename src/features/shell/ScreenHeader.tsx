@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { PanelLeft } from 'lucide-react'
+import { Eye, EyeOff, PanelLeft } from 'lucide-react'
 import { AppMark } from '#/components/AppMark'
 import { Button } from '#/components/ui/button'
 import { SyncIndicator } from '#/features/sync/SyncIndicator'
 import { useI18n } from '#/lib/i18n/i18n'
 import { deviceSettings, useDeviceSettings } from '#/lib/settings/device-settings'
+import { cn } from '#/lib/utils'
 
 export interface ScreenHeaderProps {
   title: string
@@ -29,7 +30,7 @@ export interface ScreenHeaderProps {
  */
 export function ScreenHeader({ title, titleId, brand = false, leading, meta, actions, children }: ScreenHeaderProps) {
   const { m } = useI18n()
-  const { sidebarCollapsed } = useDeviceSettings()
+  const { sidebarCollapsed, privacyMode } = useDeviceSettings()
   const rightSlot = actions ?? children
 
   return (
@@ -55,6 +56,17 @@ export function ScreenHeader({ title, titleId, brand = false, leading, meta, act
         {meta}
       </div>
       <div className="flex flex-none items-center gap-1.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className={cn('size-7', privacyMode ? 'text-primary' : 'text-muted-foreground hover:text-foreground')}
+          aria-label={privacyMode ? m.privacy.showAmounts : m.privacy.hideAmounts}
+          aria-pressed={privacyMode}
+          onClick={() => deviceSettings.update({ privacyMode: !privacyMode })}
+        >
+          {privacyMode ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+        </Button>
         {rightSlot ? (
           rightSlot
         ) : (

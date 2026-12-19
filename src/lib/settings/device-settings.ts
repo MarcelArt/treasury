@@ -14,6 +14,8 @@ export interface DeviceSettings {
   lastWalletId: string | null
   /** Desktop (>= 1024px) sidebar collapsed to a 52px icon rail. */
   sidebarCollapsed: boolean
+  /** Hides personal monetary amounts and sign cues across screens. */
+  privacyMode: boolean
 }
 
 export const SETTINGS_KEY = 'treasury.settings'
@@ -29,6 +31,7 @@ export function defaultSettings(
     theme: 'system',
     lastWalletId: null,
     sidebarCollapsed: false,
+    privacyMode: false,
   }
 }
 
@@ -48,6 +51,7 @@ function parse(raw: string | null): DeviceSettings {
     theme: THEMES.includes(s.theme as ThemePreference) ? (s.theme as ThemePreference) : defaults.theme,
     lastWalletId: typeof s.lastWalletId === 'string' ? s.lastWalletId : defaults.lastWalletId,
     sidebarCollapsed: typeof s.sidebarCollapsed === 'boolean' ? s.sidebarCollapsed : defaults.sidebarCollapsed,
+    privacyMode: typeof s.privacyMode === 'boolean' ? s.privacyMode : defaults.privacyMode,
   }
 }
 

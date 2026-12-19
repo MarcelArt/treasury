@@ -5,6 +5,7 @@ import { useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import type { WalletLedgerResult, WalletLedgerRow, WalletLedgerSearch } from '#/lib/ledger/accounting'
 import type { Wallet } from '#/lib/ledger/types'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { AmountText } from '#/features/money/AmountText'
 import { Badge } from '#/components/ui/badge'
@@ -18,6 +19,7 @@ interface TableRenderContextValue {
   selectedTags: readonly string[]
   counterparts: ReadonlyMap<string, Wallet>
   dateTimeFmt: Intl.DateTimeFormat
+  privacyMode: boolean
   m: Messages
   onToggleSort: () => void
   onToggleTag: (tag: string) => void
@@ -148,27 +150,27 @@ function TransferCell({ row }: { row: WalletLedgerRow }) {
 }
 
 function DebitCell({ debit }: { debit: number }) {
-  const { wallet } = useTableRenderContext()
+  const { wallet, privacyMode } = useTableRenderContext()
   if (debit <= 0) return <span className="text-muted-foreground">—</span>
   return (
     <AmountText
       amount={debit}
       currency={wallet.currency}
       tone="plain"
-      className="font-medium text-income"
+      className={privacyMode ? 'font-medium' : 'font-medium text-income'}
     />
   )
 }
 
 function CreditCell({ credit }: { credit: number }) {
-  const { wallet } = useTableRenderContext()
+  const { wallet, privacyMode } = useTableRenderContext()
   if (credit <= 0) return <span className="text-muted-foreground">—</span>
   return (
     <AmountText
       amount={credit}
       currency={wallet.currency}
       tone="plain"
-      className="font-medium text-expense"
+      className={privacyMode ? 'font-medium' : 'font-medium text-expense'}
     />
   )
 }
@@ -262,6 +264,7 @@ export function WalletLedgerTable({
   onShowMore,
 }: WalletLedgerTableProps) {
   const { m, intlLocale } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   const sort = search.sort ?? 'desc'
 
   const dateTimeFmt = useMemo(
@@ -293,12 +296,13 @@ export function WalletLedgerTable({
       selectedTags: search.tags ?? EMPTY_TAGS,
       counterparts,
       dateTimeFmt,
+      privacyMode,
       m,
       onToggleSort,
       onToggleTag,
       onSelectEntry,
     }),
-    [wallet, sort, search.tags, counterparts, dateTimeFmt, m, onToggleSort, onToggleTag, onSelectEntry],
+    [wallet, sort, search.tags, counterparts, dateTimeFmt, privacyMode, m, onToggleSort, onToggleTag, onSelectEntry],
   )
 
   const table = useTable({
@@ -412,7 +416,7 @@ export function WalletLedgerTable({
                 amount={ledger.totalDebit}
                 currency={wallet.currency}
                 tone="plain"
-                className="font-semibold text-income"
+                className={privacyMode ? 'font-semibold' : 'font-semibold text-income'}
               />
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -421,7 +425,7 @@ export function WalletLedgerTable({
                 amount={ledger.totalCredit}
                 currency={wallet.currency}
                 tone="plain"
-                className="font-semibold text-expense"
+                className={privacyMode ? 'font-semibold' : 'font-semibold text-expense'}
               />
             </span>
             <span className="inline-flex items-center gap-1.5">

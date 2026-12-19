@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderApp } from '#/test/render-app'
+import { deviceSettings } from '#/lib/settings/device-settings'
 import { MonthlyBarChart } from './MonthlyBarChart'
 import type { MonthPoint } from './MonthlyBarChart'
 
@@ -80,5 +81,28 @@ describe('MonthlyBarChart', () => {
     }
     expect(screen.getByText('No income or expenses in these 6 months.')).toBeInTheDocument()
     expect(screen.getByRole('img')).toHaveAccessibleName(/No income or expenses in these 6 months/)
+  })
+
+  it('(e) masks SVG aria-label, scale label, hover readout, and sr-only table when privacyMode is true', async () => {
+    deviceSettings.update({ privacyMode: true })
+    const { container } = await renderApp(
+      <MonthlyBarChart series={SERIES} currency="IDR" selectedMonth="2026-12" onSelectMonth={() => {}} />,
+    )
+
+    const chart = screen.getByRole('img')
+    const label = chart.getAttribute('aria-label') ?? ''
+    expect(label).toContain('December 2026: income ••••••, expense ••••••')
+    expect(label).not.toMatch(/1,000,000|100,000/)
+
+    const scaleText = container.querySelector('svg g > text')
+    expect(scaleText?.textContent).toBe('••••••')
+
+    expect(container.querySelector('.text-income')).toBeNull()
+    expect(container.querySelector('.text-expense')).toBeNull()
+
+    const table = screen.getByRole('table', { name: 'Income and expense per month in IDR' })
+    const rows = within(table).getAllByRole('row')
+    expect(rows.at(-1)?.textContent).toBe('December 2026••••••••••••')
+    expect(container.textContent).not.toMatch(/1,000,000|100,000|500,000|300,000/)
   })
 })

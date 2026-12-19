@@ -1,5 +1,6 @@
 import { useI18n } from '#/lib/i18n/i18n'
 import type { MonthlyTotals } from '#/lib/ledger/summary'
+import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { AmountText } from '#/features/money/AmountText'
 import { Badge } from '#/components/ui/badge'
@@ -12,6 +13,7 @@ import { Card } from '#/components/ui/card'
  */
 export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTotals[]; monthName: string }) {
   const { m } = useI18n()
+  const { privacyMode } = useDeviceSettings()
   const single = cards.length === 1
 
   return (
@@ -40,7 +42,7 @@ export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTot
                     <AmountText
                       amount={card.income}
                       currency={card.currency}
-                      className={card.income > 0 ? 'text-income' : 'text-muted-foreground'}
+                      className={privacyMode ? undefined : card.income > 0 ? 'text-income' : 'text-muted-foreground'}
                     />
                   </dd>
                 </div>
@@ -50,7 +52,7 @@ export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTot
                     <AmountText
                       amount={card.expense}
                       currency={card.currency}
-                      className={card.expense > 0 ? 'text-expense' : 'text-muted-foreground'}
+                      className={privacyMode ? undefined : card.expense > 0 ? 'text-expense' : 'text-muted-foreground'}
                     />
                   </dd>
                 </div>
@@ -83,7 +85,7 @@ export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTot
                     <AmountText
                       amount={card.income}
                       currency={card.currency}
-                      className={card.income > 0 ? 'text-income' : 'text-muted-foreground'}
+                      className={privacyMode ? undefined : card.income > 0 ? 'text-income' : 'text-muted-foreground'}
                     />
                   </dd>
                 </div>
@@ -93,7 +95,7 @@ export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTot
                     <AmountText
                       amount={card.expense}
                       currency={card.currency}
-                      className={card.expense > 0 ? 'text-expense' : 'text-muted-foreground'}
+                      className={privacyMode ? undefined : card.expense > 0 ? 'text-expense' : 'text-muted-foreground'}
                     />
                   </dd>
                 </div>
