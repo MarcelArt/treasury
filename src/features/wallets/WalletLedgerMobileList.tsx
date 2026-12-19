@@ -1,5 +1,8 @@
 import { useMemo } from 'react'
-import { ArrowLeftRightIcon } from 'lucide-react'
+import { ArrowLeftRightIcon, CoinsIcon } from 'lucide-react'
+import { goldBrandLabel } from '#/features/gold/format'
+import type { GoldHolding } from '#/lib/gold/types'
+import { formatWeightKey } from '#/lib/gold/valuation'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { WalletLedgerResult, WalletLedgerRow, WalletLedgerSearch } from '#/lib/ledger/accounting'
 import type { Wallet } from '#/lib/ledger/types'
@@ -9,11 +12,14 @@ import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
 
+const EMPTY_LINKED_GOLD: ReadonlyMap<string, GoldHolding> = new Map()
+
 export interface WalletLedgerMobileListProps {
   wallet: Wallet
   ledger: WalletLedgerResult
   rows: readonly WalletLedgerRow[]
   counterparts: ReadonlyMap<string, Wallet>
+  linkedGoldByEntryId?: ReadonlyMap<string, GoldHolding>
   search: WalletLedgerSearch
   onSelectEntry: (entryId: string) => void
   onShowMore?: () => void
@@ -30,6 +36,7 @@ export function WalletLedgerMobileList({
   ledger,
   rows,
   counterparts,
+  linkedGoldByEntryId = EMPTY_LINKED_GOLD,
   search,
   onSelectEntry,
   onShowMore,
@@ -130,6 +137,7 @@ export function WalletLedgerMobileList({
           {rows.map((row) => {
             const { entry } = row
             const otherWallet = counterparts.get(entry.id)
+            const linkedGold = linkedGoldByEntryId.get(entry.id)
             const transferLabel =
               entry.transferId !== null
                 ? otherWallet
@@ -152,6 +160,12 @@ export function WalletLedgerMobileList({
                     <time dateTime={entry.occurredAt} className="tabular-nums">
                       {dateTimeFmt.format(new Date(entry.occurredAt))}
                     </time>
+                    {linkedGold && (
+                      <Badge variant="outline" className="gap-1 px-1.5 py-0 text-xs text-muted-foreground">
+                        <CoinsIcon className="size-3" aria-hidden="true" />
+                        <span>{`${goldBrandLabel(linkedGold.brand, m)} ${formatWeightKey(linkedGold.weightGrams)}g`}</span>
+                      </Badge>
+                    )}
                     {transferLabel && (
                       <Badge variant="secondary" className="bg-transfer-muted px-1.5 py-0 text-xs text-foreground">
                         <ArrowLeftRightIcon className="size-3" aria-hidden="true" />

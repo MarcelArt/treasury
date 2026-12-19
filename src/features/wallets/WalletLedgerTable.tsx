@@ -1,6 +1,9 @@
 import { createContext, useContext, useMemo } from 'react'
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { ArrowDownIcon, ArrowLeftRightIcon, ArrowUpIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowLeftRightIcon, ArrowUpIcon, CoinsIcon } from 'lucide-react'
+import { goldBrandLabel } from '#/features/gold/format'
+import type { GoldHolding } from '#/lib/gold/types'
+import { formatWeightKey } from '#/lib/gold/valuation'
 import { useI18n } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import type { WalletLedgerResult, WalletLedgerRow, WalletLedgerSearch } from '#/lib/ledger/accounting'
@@ -18,6 +21,7 @@ interface TableRenderContextValue {
   sort: 'asc' | 'desc'
   selectedTags: readonly string[]
   counterparts: ReadonlyMap<string, Wallet>
+  linkedGoldByEntryId: ReadonlyMap<string, GoldHolding>
   dateTimeFmt: Intl.DateTimeFormat
   privacyMode: boolean
   m: Messages
@@ -86,18 +90,27 @@ function DateCell({ occurredAt }: { occurredAt: string }) {
 }
 
 function DescriptionCell({ row }: { row: WalletLedgerRow }) {
-  const { onSelectEntry } = useTableRenderContext()
+  const { m, linkedGoldByEntryId, onSelectEntry } = useTableRenderContext()
+  const linkedGold = linkedGoldByEntryId.get(row.entry.id)
   return (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation()
-        onSelectEntry(row.entry.id)
-      }}
-      className="max-w-[340px] cursor-pointer truncate text-left font-medium text-foreground hover:underline"
-    >
-      {row.entry.description}
-    </button>
+    <div className="flex min-w-0 items-center gap-1.5">
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation()
+          onSelectEntry(row.entry.id)
+        }}
+        className="max-w-[340px] cursor-pointer truncate text-left font-medium text-foreground hover:underline"
+      >
+        {row.entry.description}
+      </button>
+      {linkedGold && (
+        <Badge variant="outline" className="shrink-0 gap-1 px-1.5 py-0 text-xs text-muted-foreground">
+          <CoinsIcon className="size-3" aria-hidden="true" />
+          <span>{`${goldBrandLabel(linkedGold.brand, m)} ${formatWeightKey(linkedGold.weightGrams)}g`}</span>
+        </Badge>
+      )}
+    </div>
   )
 }
 
@@ -232,6 +245,7 @@ const columns = columnHelper.columns([
 
 const RIGHT_ALIGNED_COLUMNS = new Set(['debit', 'credit', 'balance'])
 const EMPTY_TAGS: readonly string[] = []
+const EMPTY_LINKED_GOLD: ReadonlyMap<string, GoldHolding> = new Map()
 
 export interface WalletLedgerTableProps {
   wallet: Wallet
@@ -239,6 +253,7 @@ export interface WalletLedgerTableProps {
   /** Paginated slice of `ledger.rows` (memoized by caller for stable table data). */
   rows: WalletLedgerRow[]
   counterparts: ReadonlyMap<string, Wallet>
+  linkedGoldByEntryId?: ReadonlyMap<string, GoldHolding>
   search: WalletLedgerSearch
   onToggleSort: () => void
   onToggleTag: (tag: string) => void
@@ -257,6 +272,7 @@ export function WalletLedgerTable({
   ledger,
   rows,
   counterparts,
+  linkedGoldByEntryId = EMPTY_LINKED_GOLD,
   search,
   onToggleSort,
   onToggleTag,
@@ -295,6 +311,7 @@ export function WalletLedgerTable({
       sort,
       selectedTags: search.tags ?? EMPTY_TAGS,
       counterparts,
+      linkedGoldByEntryId,
       dateTimeFmt,
       privacyMode,
       m,
@@ -302,7 +319,19 @@ export function WalletLedgerTable({
       onToggleTag,
       onSelectEntry,
     }),
-    [wallet, sort, search.tags, counterparts, dateTimeFmt, privacyMode, m, onToggleSort, onToggleTag, onSelectEntry],
+    [
+      wallet,
+      sort,
+      search.tags,
+      counterparts,
+      linkedGoldByEntryId,
+      dateTimeFmt,
+      privacyMode,
+      m,
+      onToggleSort,
+      onToggleTag,
+      onSelectEntry,
+    ],
   )
 
   const table = useTable({

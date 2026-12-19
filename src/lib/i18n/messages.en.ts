@@ -93,6 +93,7 @@ export const en = {
     saveFailed: "Couldn't save the gold holding. Try again.",
     deleteFailed: "Couldn't delete the gold holding. Try again.",
     undoFailed: "Couldn't bring the gold holding back.",
+    notFound: "This gold holding doesn't exist or was deleted.",
     weightRequired: 'Enter a weight greater than 0',
     weightDecimalsError: 'Use at most 4 decimal places',
     priceRequired: 'Enter a buy price greater than 0',

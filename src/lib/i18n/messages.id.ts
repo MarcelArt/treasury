@@ -89,6 +89,7 @@ export const id: Messages = {
     saveFailed: 'Kepemilikan emas tidak bisa disimpan. Coba lagi.',
     deleteFailed: 'Kepemilikan emas tidak bisa dihapus. Coba lagi.',
     undoFailed: 'Kepemilikan emas tidak bisa dikembalikan.',
+    notFound: 'Kepemilikan emas ini tidak ada atau sudah dihapus.',
     weightRequired: 'Masukkan berat lebih dari 0',
     weightDecimalsError: 'Gunakan maksimal 4 angka desimal',
     priceRequired: 'Masukkan harga beli lebih dari 0',

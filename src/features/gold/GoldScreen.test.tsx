@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { goldPriceCache } from '#/lib/gold/price-cache'
 import { deviceSettings } from '#/lib/settings/device-settings'
-import { makeGoldPriceSnapshot } from '#/test/factories'
+import { FIXED_TIME, makeGoldPriceSnapshot } from '#/test/factories'
 import { FakeGoldPriceClient } from '#/test/fakes/fake-gold-price'
 import { renderApp } from '#/test/render-app'
 import { GoldScreen } from './GoldScreen'
@@ -238,12 +238,59 @@ describe('GoldScreen', () => {
     expect(plain(prices.textContent)).toContain('IDR 1,700,000')
   })
 
-  it('renders empty state when the user has no gold holdings', async () => {
-    await renderApp(<GoldScreen />, {
+  it('renders empty state when the user has no gold holdings and lets them add, edit, and delete with Undo', async () => {
+    setViewportMatches(true)
+    const user = userEvent.setup()
+    const fixedMs = Date.parse(FIXED_TIME)
+
+    const { repo } = await renderApp(<GoldScreen />, {
       path: '/gold',
-      services: { goldPrices: new FakeGoldPriceClient(SNAPSHOT) },
+      services: { goldPrices: new FakeGoldPriceClient(SNAPSHOT), now: () => fixedMs },
+      seed: async (r) => {
+        await r.createWallet({ name: 'Pribadi', currency: 'IDR' })
+      },
     })
 
     expect(await screen.findByRole('heading', { name: 'No gold holdings yet' })).toBeInTheDocument()
+
+    // Add via empty-state CTA inside Holdings section
+    const holdingsRegion = screen.getByRole('region', { name: 'Holdings' })
+    await user.click(within(holdingsRegion).getByRole('button', { name: 'Add gold' }))
+
+    const addDialog = await screen.findByRole('dialog', { name: 'Add gold holding' })
+    await user.click(within(addDialog).getByRole('button', { name: '5g' }))
+    await user.type(within(addDialog).getByRole('textbox', { name: 'Buy price' }), '7500000')
+    await user.click(within(addDialog).getByRole('combobox', { name: 'Also record as wallet expense' }))
+    await user.click(await screen.findByRole('option', { name: 'Pribadi' }))
+    await user.click(within(addDialog).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add gold holding' })).not.toBeInTheDocument())
+    await waitFor(() => expect(within(holdingsRegion).getAllByRole('listitem')).toHaveLength(1))
+    expect(within(holdingsRegion).getByText('5 g')).toBeInTheDocument()
+    expect(within(holdingsRegion).getByText('Linked to Pribadi')).toBeInTheDocument()
+
+    // Edit via row Edit button
+    await user.click(within(holdingsRegion).getByRole('button', { name: 'Edit' }))
+    const editDialog = await screen.findByRole('dialog', { name: 'Edit gold holding' })
+    const note = within(editDialog).getByRole('textbox', { name: 'Note' })
+    await user.type(note, 'Updated cert')
+    await user.click(within(editDialog).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit gold holding' })).not.toBeInTheDocument())
+    expect(await within(holdingsRegion).findByText('Updated cert')).toBeInTheDocument()
+
+    // Delete via row Delete button -> Undo restores both holding and linked entry
+    await user.click(within(holdingsRegion).getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'No gold holdings yet' })).toBeInTheDocument())
+
+    const toastEl = await screen.findByRole('status')
+    expect(toastEl).toHaveTextContent('Gold holding deleted')
+    await user.click(within(toastEl).getByRole('button', { name: 'Undo' }))
+
+    await waitFor(() => expect(within(holdingsRegion).getAllByRole('listitem')).toHaveLength(1))
+    expect(within(holdingsRegion).getByText('Updated cert')).toBeInTheDocument()
+    const snapshot = await repo.snapshot()
+    expect(snapshot.goldHoldings.filter((h) => !h.deleted)).toHaveLength(1)
+    expect(snapshot.entries.filter((e) => !e.deleted)).toHaveLength(1)
   })
 })

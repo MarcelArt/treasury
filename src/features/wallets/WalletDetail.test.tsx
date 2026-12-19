@@ -416,4 +416,58 @@ describe('WalletDetail', () => {
     expect(await screen.findByText("This wallet doesn't exist or was deleted.")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to Wallets' })).toHaveAttribute('href', '/wallets')
   })
+
+  it('(h) renders a gold badge on entries linked to a gold holding and unlinks the holding when deleted from the wallet', async () => {
+    mockViewport('desktop')
+    const user = userEvent.setup()
+
+    const { repo, unmount } = await renderApp(<ControlledWalletDetail name="Main" />, {
+      seed: async (r) => {
+        const main = await r.createWallet({ name: 'Main', currency: 'IDR' })
+        await r.addGoldHolding({
+          brand: 'antam',
+          weightGrams: 5,
+          buyPrice: 750_000_000,
+          purchasedAt: '2026-01-10T08:00:00.000Z',
+          note: 'Butik Antam',
+          walletId: main.id,
+        })
+      },
+    })
+
+    const table = await screen.findByRole('table')
+    expect(await within(table).findByText('Antam 5g')).toBeInTheDocument()
+
+    // Click the linked expense row -> EditEntryOverlay -> Delete
+    await user.click(within(table).getByRole('button', { name: /Gold purchase: Antam 5g/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' })
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit entry' })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('No entries in this wallet yet.')).toBeInTheDocument())
+
+    const snapshot = await repo.snapshot()
+    expect(snapshot.entries[0].deleted).toBe(true)
+    expect(snapshot.goldHoldings[0].deleted).toBe(false)
+    expect(snapshot.goldHoldings[0].linkedEntryId).toBeNull()
+    unmount()
+
+    // Phone mobile list also renders the gold badge
+    mockViewport('phone')
+    await renderApp(<ControlledWalletDetail name="Main" />, {
+      seed: async (r) => {
+        const main = await r.createWallet({ name: 'Main', currency: 'IDR' })
+        await r.addGoldHolding({
+          brand: 'ubs',
+          weightGrams: 2.5,
+          buyPrice: 400_000_000,
+          purchasedAt: '2026-01-11T09:00:00.000Z',
+          walletId: main.id,
+        })
+      },
+    })
+
+    const article = await screen.findByRole('article', { name: 'Main' })
+    expect(await within(article).findByText('UBS 2.5g')).toBeInTheDocument()
+  })
 })

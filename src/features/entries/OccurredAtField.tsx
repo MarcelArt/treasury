@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { ClockIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useServices } from '#/lib/services'
@@ -10,7 +11,8 @@ import { fromLocalInputValue, toLocalInputValue } from './occurred-at'
  * Compact "When" control: shows "Now" with a "Change time" button that reveals
  * a `datetime-local` Input prefilled with the current local time. `value` stays
  * `undefined` until changed, so the repository stamps the save moment. With
- * `alwaysOpen` (edit mode) the input is always visible.
+ * `alwaysOpen` (edit mode) the input is always visible. Passing `maxIso`
+ * restricts future dates natively via the `max` attribute.
  */
 export function OccurredAtField({
   id,
@@ -18,6 +20,10 @@ export function OccurredAtField({
   onChange,
   labelledBy,
   alwaysOpen = false,
+  maxIso,
+  invalid,
+  describedBy,
+  inputRef,
 }: {
   id?: string
   value: string | undefined
@@ -25,6 +31,11 @@ export function OccurredAtField({
   /** Id of the visible label ("When"). */
   labelledBy?: string
   alwaysOpen?: boolean
+  /** Optional ISO-8601 upper bound passed as `max` to `<input type="datetime-local">`. */
+  maxIso?: string
+  invalid?: boolean
+  describedBy?: string
+  inputRef?: RefObject<HTMLInputElement | null>
 }) {
   const { m } = useI18n()
   const { now } = useServices()
@@ -67,10 +78,16 @@ export function OccurredAtField({
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Input
-        ref={input}
+        ref={(node) => {
+          input.current = node
+          if (inputRef) inputRef.current = node
+        }}
         id={id}
         type="datetime-local"
+        max={maxIso ? toLocalInputValue(maxIso) : undefined}
         aria-labelledby={labelledBy}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         value={draft}
         onChange={(event) => {
           setDraft(event.target.value)

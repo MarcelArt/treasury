@@ -13,8 +13,9 @@ import {
   Trash2Icon,
 } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
-import { useEntries, useWallet, useWallets } from '#/lib/db/hooks'
+import { useEntries, useLinkedGoldHoldingsByEntryId, useWallet, useWallets } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
+import type { GoldHolding } from '#/lib/gold/types'
 import { cleanWalletLedgerSearch, computeWalletLedger } from '#/lib/ledger/accounting'
 import type { WalletLedgerSearch } from '#/lib/ledger/accounting'
 import { collectTags } from '#/lib/ledger/tags'
@@ -53,6 +54,7 @@ import { WalletLedgerMobileList } from './WalletLedgerMobileList'
 import { WalletLedgerTable } from './WalletLedgerTable'
 
 export const LEDGER_PAGE_SIZE = 100
+const EMPTY_LINKED_GOLD: ReadonlyMap<string, GoldHolding> = new Map()
 
 /**
  * Full-width wallet accounting-book screen (`/wallets/$walletId`):
@@ -83,6 +85,7 @@ export function WalletDetail({
   const wallet = useWallet(walletId)
   const entries = useEntries(walletId)
   const wallets = useWallets({ includeArchived: true })
+  const linkedGold = useLinkedGoldHoldingsByEntryId()
 
   // Fallback local search state when mounted standalone without route search wiring.
   const [localSearch, setLocalSearch] = useState<WalletLedgerSearch>({})
@@ -329,6 +332,7 @@ export function WalletDetail({
             ledger={ledger}
             rows={shownRows}
             counterparts={counterparts}
+            linkedGoldByEntryId={linkedGold ?? EMPTY_LINKED_GOLD}
             search={currentSearch}
             onToggleSort={toggleSort}
             onToggleTag={toggleTag}
@@ -341,6 +345,7 @@ export function WalletDetail({
             ledger={ledger}
             rows={shownRows}
             counterparts={counterparts}
+            linkedGoldByEntryId={linkedGold ?? EMPTY_LINKED_GOLD}
             search={currentSearch}
             onSelectEntry={(id) => updateSearch({ ...currentSearch, entry: id })}
             onShowMore={() => setLimit((n) => n + LEDGER_PAGE_SIZE)}
