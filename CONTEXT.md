@@ -1,6 +1,6 @@
 # Treasury
 
-A personal cash-flow ledger. A person signs in with their Google account, records money coming in and going out of several wallets, and keeps the ledger in their own Google Drive rather than on the app's host.
+A personal cash-flow ledger and gold portfolio tracker. A person signs in with their Google account, records money coming in and going out of several wallets alongside their physical gold holdings, and keeps their ledger in their own Google Drive rather than on the app's host.
 
 ## Language
 
@@ -11,7 +11,7 @@ The person's Google identity. It owns one ledger and the Drive copy of it.
 _Avoid_: Account (on its own), user account, profile
 
 **Ledger**:
-Everything one Google account has recorded: its wallets and their entries.
+Everything one Google account has recorded: its wallets, their entries and its gold holdings.
 _Avoid_: Database, data, book
 
 **Local copy**:
@@ -83,3 +83,33 @@ _Avoid_: Category, label, group
 **Occurred at**:
 The moment the money actually moved. It defaults to when the entry is typed in and the person can change it.
 _Avoid_: Date, timestamp, created at
+
+### Gold
+
+**Gold holding**:
+One recorded physical gold bar or lot owned by the person, with a brand, weight in grams, buy price and purchase time.
+_Avoid_: Collection, gold entry, asset, item
+
+**Gold price snapshot**:
+The public Antam and UBS buy and buyback price tables per gram denomination scraped at a single point in time.
+_Avoid_: Price feed, market quote, spot price
+
+**Buy price**:
+The retail IDR price to purchase a gold bar, or the total IDR the person paid when acquiring a gold holding.
+_Avoid_: Purchase cost, retail rate
+
+**Buyback price**:
+The IDR price a dealer pays to buy a gold bar back, used to value a gold holding's current worth.
+_Avoid_: Sell price, bid price
+
+**Spread**:
+The percentage gap between a denomination's buy price and buyback price at a given gold price snapshot.
+_Avoid_: Margin, fee
+
+**Purchased at**:
+The moment the person bought a gold holding. It defaults to the current time and can be backdated, never set in the future.
+_Avoid_: Purchase date, bought date, created at
+
+**Privacy mode**:
+A per-device view toggle that masks personal balances, amounts, weights, counts and profit/loss indicators while keeping structure and public gold market prices visible.
+_Avoid_: Hide mode, stealth mode, incognito
