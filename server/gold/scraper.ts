@@ -101,13 +101,102 @@ export function scrapeAntamGoldPrices(html: string): ScrapedBrandPrices {
   return result
 }
 
+function parseWeightGrams(raw: string): number {
+  const trimmed = raw.trim()
+  if (!/^\d+(?:[.,]\d+)?$/.test(trimmed)) return Number.NaN
+  const value = Number.parseFloat(trimmed.replace(',', '.'))
+  return Number.isFinite(value) && value > 0 ? value : Number.NaN
+}
+
+function formatWeightKey(weightGrams: number): string {
+  return Number(weightGrams.toFixed(4)).toString()
+}
+
+function getReferencePerGramPrice(prices: ScrapedBrandPrices): number | null {
+  const exact1g = prices.beli['1']
+  if (typeof exact1g === 'number' && Number.isFinite(exact1g) && exact1g > 0) {
+    return exact1g
+  }
+
+  let bestWeight = 0
+  let bestPerGram: number | null = null
+  for (const [unit, beliNum] of Object.entries(prices.beli)) {
+    const weight = parseWeightGrams(unit)
+    if (Number.isNaN(weight) || !Number.isFinite(beliNum) || beliNum <= 0) continue
+    if (weight > bestWeight) {
+      bestWeight = weight
+      bestPerGram = beliNum / weight
+    }
+  }
+  if (bestPerGram !== null) return bestPerGram
+
+  const jual1g = prices.jual['1']
+  return typeof jual1g === 'number' && Number.isFinite(jual1g) && jual1g > 0 ? jual1g : null
+}
+
+/**
+ * Detects whether harga-emas.org stripped the decimal separator from a UBS gram
+ * weight (e.g. `0.1 → 1`, `0.25 → 25`, `1.0 → 10`, `100.0 → 1000`) by comparing
+ * the row's implied buyback-per-gram against Antam's 1g buyback reference.
+ * Returns `1` when weights are normal, `10`/`100` when shifted, or `null` for
+ * implausible values.
+ */
+function detectDecimalStripFactor(
+  perGramPrice: number,
+  referencePerGram: number,
+): 1 | 10 | 100 | null {
+  const ratio = perGramPrice / referencePerGram
+  if (ratio >= 0.5 && ratio <= 2.0) return 1
+  if (ratio >= 0.05 && ratio <= 0.2) return 10
+  if (ratio >= 0.005 && ratio <= 0.02) return 100
+  return null
+}
+
+export function normalizeUbsWeights(
+  ubs: ScrapedBrandPrices,
+  referencePerGram: number | null,
+): ScrapedBrandPrices {
+  if (referencePerGram === null || !Number.isFinite(referencePerGram) || referencePerGram <= 0) {
+    return ubs
+  }
+
+  const jual: GoldPriceTable = {}
+  const beli: GoldPriceTable = {}
+  const unshiftedKeys = new Set<string>()
+
+  for (const [unit, beliNum] of Object.entries(ubs.beli)) {
+    const rawWeight = parseWeightGrams(unit)
+    const jualNum = ubs.jual[unit]
+    if (Number.isNaN(rawWeight) || jualNum === undefined) continue
+
+    const factor = detectDecimalStripFactor(beliNum / rawWeight, referencePerGram)
+    if (factor === null) continue
+
+    const key = formatWeightKey(rawWeight / factor)
+    if (factor === 1) {
+      unshiftedKeys.add(key)
+      jual[key] = jualNum
+      beli[key] = beliNum
+    } else if (!unshiftedKeys.has(key)) {
+      jual[key] = jualNum
+      beli[key] = beliNum
+    }
+  }
+
+  if (Object.keys(jual).length === 0 || Object.keys(beli).length === 0) {
+    throw new Error('UBS gold table contains no valid price rows after weight normalization')
+  }
+
+  return { jual, beli }
+}
+
 export function parseGoldPriceSnapshot(
   html: string,
   source: string,
   retrievedAt: string,
 ): Omit<GoldPriceSnapshot, 'id'> {
-  const ubs = scrapeUbsGoldPrices(html)
   const antam = scrapeAntamGoldPrices(html)
+  const ubs = normalizeUbsWeights(scrapeUbsGoldPrices(html), getReferencePerGramPrice(antam))
 
   return {
     retrievedAt,
