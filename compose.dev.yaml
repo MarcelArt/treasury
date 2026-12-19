@@ -1,0 +1,19 @@
+# Local PostgreSQL 17 for development (ADR-0006).
+# Start with: docker compose -f compose.dev.yaml up -d
+# Connect with: DATABASE_URL=postgres://treasury:treasury@127.0.0.1:5432/treasury
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: treasury-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: treasury
+      POSTGRES_USER: treasury
+      POSTGRES_PASSWORD: treasury
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - treasury_pgdata:/var/lib/postgresql/data
+
+volumes:
+  treasury_pgdata:

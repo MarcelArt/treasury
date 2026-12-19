@@ -19,12 +19,25 @@ const config = defineConfig({
     devtools(),
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
-      // Files written after Nitro lists the public ones (ADR-0005).
-      handlers: ['/sw.js', '/_shell.html'].map((route) => ({
-        route,
-        handler: './server/post-build-files.ts',
-        env: 'prod',
-      })),
+      plugins: ['./server/plugins/gold-prices.ts'],
+      handlers: [
+        {
+          route: '/api/gold-prices/latest',
+          method: 'GET',
+          handler: './server/api/gold-prices/latest.get.ts',
+        },
+        {
+          route: '/api/gold-prices/refresh',
+          method: 'POST',
+          handler: './server/api/gold-prices/refresh.post.ts',
+        },
+        // Files written after Nitro lists the public ones (ADR-0005).
+        ...['/sw.js', '/_shell.html'].map((route) => ({
+          route,
+          handler: './server/post-build-files.ts',
+          env: 'prod' as const,
+        })),
+      ],
       routeRules: {
         '/**': { headers: { 'cross-origin-opener-policy': 'same-origin-allow-popups' } },
         '/sw.js': { headers: { 'cache-control': 'no-cache' } },
