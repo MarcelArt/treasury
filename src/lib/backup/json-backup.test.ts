@@ -29,7 +29,7 @@ async function seed(repo: LedgerRepo) {
 
 function sorted(s: LedgerSnapshot): LedgerSnapshot {
   const doc = toLedgerDocument(s, SAVED)
-  return { wallets: doc.wallets, entries: doc.entries }
+  return { wallets: doc.wallets, entries: doc.entries, goldHoldings: doc.goldHoldings }
 }
 
 function issuesOf(run: () => unknown) {
@@ -50,8 +50,8 @@ describe('JSON backup', () => {
 
     const doc = parseLedgerJson(exportLedgerJson(snapshot, SAVED))
 
-    expect(doc).toMatchObject({ format: 'treasury-ledger', schemaVersion: 1, savedAt: SAVED })
-    expect({ wallets: doc.wallets, entries: doc.entries }).toEqual(sorted(snapshot))
+    expect(doc).toMatchObject({ format: 'treasury-ledger', schemaVersion: 2, savedAt: SAVED })
+    expect({ wallets: doc.wallets, entries: doc.entries, goldHoldings: doc.goldHoldings }).toEqual(sorted(snapshot))
     expect(doc.wallets.some((w) => w.archived)).toBe(true)
     expect(doc.entries.some((e) => e.deleted)).toBe(true)
     expect(doc.entries.filter((e) => e.transferId !== null)).toHaveLength(2)
@@ -74,13 +74,13 @@ describe('JSON backup', () => {
   })
 
   it('(c) rejects another format or schema version', () => {
-    const doc = JSON.parse(exportLedgerJson({ wallets: [], entries: [] }, SAVED))
+    const doc = JSON.parse(exportLedgerJson({ wallets: [], entries: [], goldHoldings: [] }, SAVED))
 
     expect(issuesOf(() => parseLedgerJson(JSON.stringify({ ...doc, format: 'other' })))).toMatchObject([
       { code: 'notTreasury' },
     ])
-    expect(issuesOf(() => parseLedgerJson(JSON.stringify({ ...doc, schemaVersion: 2 })))).toMatchObject([
-      { code: 'unsupportedVersion', args: ['2'] },
+    expect(issuesOf(() => parseLedgerJson(JSON.stringify({ ...doc, schemaVersion: 3 })))).toMatchObject([
+      { code: 'unsupportedVersion', args: ['3'] },
     ])
     expect(issuesOf(() => parseLedgerJson('[]'))).toMatchObject([{ code: 'notTreasury' }])
   })
@@ -110,8 +110,8 @@ describe('JSON backup', () => {
   })
 
   it('reads a file that starts with a byte order mark', () => {
-    const text = `﻿${exportLedgerJson({ wallets: [], entries: [] }, SAVED)}`
+    const text = `﻿${exportLedgerJson({ wallets: [], entries: [], goldHoldings: [] }, SAVED)}`
 
-    expect(parseLedgerJson(text)).toMatchObject({ wallets: [], entries: [] })
+    expect(parseLedgerJson(text)).toMatchObject({ wallets: [], entries: [], goldHoldings: [] })
   })
 })

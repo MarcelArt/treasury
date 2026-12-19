@@ -1,3 +1,5 @@
+import type { GoldHolding } from '#/lib/gold/types'
+
 /**
  * Treasury's records as they are synced and backed up. Local-only fields such
  * as `dirty` are added by the on-device store (step 05). Times are ISO-8601
@@ -40,11 +42,12 @@ export interface Entry {
 export interface LedgerSnapshot {
   wallets: Wallet[]
   entries: Entry[]
+  goldHoldings: GoldHolding[]
 }
 
 /** The JSON shape of the Drive copy and of a JSON backup. */
 export interface LedgerDocument extends LedgerSnapshot {
   format: 'treasury-ledger'
-  schemaVersion: 1
+  schemaVersion: 2
   savedAt: string
 }

@@ -3,9 +3,15 @@
 // Values that need a number or a name are functions.
 const walletCount = (n: number) => (n === 1 ? '1 wallet' : `${n} wallets`)
 const entryCount = (n: number) => (n === 1 ? '1 entry' : `${n} entries`)
-/** "3 wallets and 52 entries", leaving out a zero. */
-const walletsAndEntries = (wallets: number, entries: number) =>
-  [wallets > 0 && walletCount(wallets), entries > 0 && entryCount(entries)].filter(Boolean).join(' and ')
+const goldHoldingCount = (n: number) => (n === 1 ? '1 gold holding' : `${n} gold holdings`)
+/** "3 wallets and 52 entries", or "3 wallets, 52 entries, and 2 gold holdings", leaving out zeros. */
+const joinCounts = (parts: Array<string | false>) => {
+  const active = parts.filter((p): p is string => Boolean(p))
+  if (active.length <= 2) return active.join(' and ')
+  return `${active.slice(0, -1).join(', ')}, and ${active[active.length - 1]}`
+}
+const walletsAndEntries = (wallets: number, entries: number, goldHoldings = 0) =>
+  joinCounts([wallets > 0 && walletCount(wallets), entries > 0 && entryCount(entries), goldHoldings > 0 && goldHoldingCount(goldHoldings)])
 
 export const en = {
   appName: 'Treasury',
@@ -13,11 +19,85 @@ export const en = {
     label: 'Main',
     home: 'Home',
     wallets: 'Wallets',
+    gold: 'Gold',
     history: 'History',
     summary: 'Summary',
     settings: 'Settings',
     add: 'Add entry',
     toggleSidebar: 'Toggle sidebar',
+  },
+  privacy: {
+    hideAmounts: 'Hide amounts',
+    showAmounts: 'Show amounts',
+    maskedLabel: 'Amount hidden',
+  },
+  gold: {
+    title: 'Gold',
+    portfolio: 'Gold portfolio',
+    viewPortfolio: 'View gold portfolio',
+    brand: 'Brand',
+    antam: 'Antam',
+    ubs: 'UBS',
+    allBrands: 'All',
+    currentValue: 'Current value',
+    invested: 'Invested',
+    profit: 'Profit',
+    loss: 'Loss',
+    profitLoss: 'Profit / Loss',
+    totalWeight: 'Total weight',
+    holdings: 'Holdings',
+    holdingCount: (n: number) => (n === 1 ? '1 holding' : `${n} holdings`),
+    todaysPrices: "Today's prices",
+    perGram: 'per gram',
+    buy: 'Buy',
+    buyback: 'Buyback',
+    spread: 'Spread',
+    weight: 'Weight',
+    priceList: 'Price list',
+    brandPriceList: (brand: string) => `${brand} price list`,
+    refreshPrices: 'Refresh prices',
+    updatedAt: (time: string) => `Updated ${time}`,
+    offlineUpdatedAt: (time: string) => `Offline — last updated ${time}`,
+    pricesUnavailable: 'Prices unavailable',
+    pricesLoadFailed: "Couldn't load gold prices.",
+    retry: 'Retry',
+    estimatedFromOneGram: 'Estimated from 1g buyback',
+    estimatedShort: 'est.',
+    addGold: 'Add gold',
+    addTitle: 'Add gold holding',
+    editTitle: 'Edit gold holding',
+    emptyTitle: 'No gold holdings yet',
+    emptyBody: 'Track your Antam and UBS gold bars with live buyback valuations and profit or loss.',
+    noMatch: 'No gold holdings match this filter.',
+    buyPrice: 'Buy price',
+    purchasedAt: 'Purchased',
+    weightGrams: 'Weight (g)',
+    customWeightPlaceholder: 'e.g. 1.5',
+    note: 'Note',
+    notePlaceholder: 'Optional store or certificate note',
+    noteCount: (n: number) => `${n}/200`,
+    walletLinkLabel: 'Also record as wallet expense',
+    walletLinkHint: 'Only active IDR wallets',
+    standaloneOption: 'Standalone (no wallet)',
+    noIdrWallets: 'No active IDR wallets available. Holdings can still be saved standalone.',
+    linkedToWallet: (wallet: string) => `Linked to ${wallet}`,
+    goldPurchaseDescription: (brand: string, weight = '', note = '') => {
+      const item = weight ? `${brand} ${weight}g` : `${brand}`
+      const trimmedNote = note.trim()
+      return trimmedNote ? `Gold purchase: ${item} — ${trimmedNote}` : `Gold purchase: ${item}`
+    },
+    edit: 'Edit',
+    delete: 'Delete',
+    savedToast: 'Gold holding saved',
+    deletedToast: 'Gold holding deleted',
+    saveFailed: "Couldn't save the gold holding. Try again.",
+    deleteFailed: "Couldn't delete the gold holding. Try again.",
+    undoFailed: "Couldn't bring the gold holding back.",
+    weightRequired: 'Enter a weight greater than 0',
+    weightDecimalsError: 'Use at most 4 decimal places',
+    priceRequired: 'Enter a buy price greater than 0',
+    futureTimeError: "Purchased time can't be in the future",
+    idrWalletOnlyError: 'Only active IDR wallets can be linked',
   },
   settings: {
     language: 'Language',
@@ -358,7 +438,10 @@ export const en = {
     exportFailed: "Couldn't export. Try again.",
     importTitle: 'Import backup',
     reading: 'Reading the file…',
-    fileSummary: (wallets: number, entries = 0) => `${walletCount(wallets)}, ${entryCount(entries)}`,
+    fileSummary: (wallets: number, entries = 0, goldHoldings = 0) =>
+      goldHoldings > 0
+        ? `${walletCount(wallets)}, ${entryCount(entries)}, ${goldHoldingCount(goldHoldings)}`
+        : `${walletCount(wallets)}, ${entryCount(entries)}`,
     savedOn: (date: string) => `exported ${date}`,
     how: 'How should this file be imported?',
     merge: 'Merge',
@@ -366,10 +449,10 @@ export const en = {
     replace: 'Replace everything',
     replaceHint: 'Your ledger becomes exactly this file. Anything not in it is removed, here and in Drive.',
     replaceTitle: 'Replace your whole ledger?',
-    replaceBody: (wallets: number, entries = 0) =>
-      wallets + entries === 0
+    replaceBody: (wallets: number, entries = 0, goldHoldings = 0) =>
+      wallets + entries + goldHoldings === 0
         ? 'Everything on this device is in the file. Drive matches it after the next sync.'
-        : `This removes ${walletsAndEntries(wallets, entries)} that aren't in the file, on this device and in Drive at the next sync.`,
+        : `This removes ${walletsAndEntries(wallets, entries, goldHoldings)} that aren't in the file, on this device and in Drive at the next sync.`,
     importing: 'Importing…',
     invalidTitle: "This file can't be imported",
     invalidBody: 'Nothing was changed.',
@@ -385,6 +468,9 @@ export const en = {
     entriesAdded: (n: number) => `${entryCount(n)} added`,
     entriesUpdated: (n: number) => `${entryCount(n)} updated`,
     entriesRemoved: (n: number) => `${entryCount(n)} removed`,
+    goldHoldingsAdded: (n: number) => `${goldHoldingCount(n)} added`,
+    goldHoldingsUpdated: (n: number) => `${goldHoldingCount(n)} updated`,
+    goldHoldingsRemoved: (n: number) => `${goldHoldingCount(n)} removed`,
     issue: {
       notJson: () => 'Not valid JSON.',
       notTreasury: () => "This isn't a Treasury backup.",
@@ -410,6 +496,8 @@ export const en = {
       transferWallets: (transferId: string) => `Both halves of transfer ${transferId} are in the same wallet.`,
       transferCurrency: (transferId: string) =>
         `Transfer ${transferId} is between wallets with different currencies.`,
+      unknownGoldLinkedEntry: (entryId: string) => `Linked entry ${entryId} isn't an active entry in the file.`,
+      goldLinkedEntryCurrency: (entryId: string) => `Linked entry ${entryId} must belong to an IDR wallet.`,
     },
   },
 }

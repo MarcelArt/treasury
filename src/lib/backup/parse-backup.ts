@@ -23,5 +23,9 @@ export function parseBackupFile(fileName: string, text: string, now: string): Pa
   const format = detectBackupFormat(fileName, text)
   if (format === 'csv') return { format, snapshot: parseLedgerCsv(text, now), savedAt: null }
   const doc = parseLedgerJson(text)
-  return { format, snapshot: { wallets: doc.wallets, entries: doc.entries }, savedAt: doc.savedAt }
+  return {
+    format,
+    snapshot: { wallets: doc.wallets, entries: doc.entries, goldHoldings: doc.goldHoldings },
+    savedAt: doc.savedAt,
+  }
 }

@@ -35,7 +35,7 @@ export function parseLedgerJson(text: string): LedgerDocument {
 
   const header = typeof json === 'object' && json !== null ? (json as Record<string, unknown>) : null
   if (header?.format !== 'treasury-ledger') throw new BackupFormatError([backupIssue('notTreasury')])
-  if (header.schemaVersion !== 1) {
+  if (header.schemaVersion !== 1 && header.schemaVersion !== 2) {
     throw new BackupFormatError([backupIssue('unsupportedVersion', [String(header.schemaVersion)])])
   }
 

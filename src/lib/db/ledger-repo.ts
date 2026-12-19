@@ -283,7 +283,7 @@ export class LedgerRepo {
   snapshot(): Promise<LedgerSnapshot> {
     return this.db.transaction('r', this.db.wallets, this.db.entries, async () => {
       const [wallets, entries] = await Promise.all([this.db.wallets.toArray(), this.db.entries.toArray()])
-      return { wallets: wallets.map(stripWallet), entries: entries.map(stripEntry) }
+      return { wallets: wallets.map(stripWallet), entries: entries.map(stripEntry), goldHoldings: [] }
     })
   }
 

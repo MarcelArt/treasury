@@ -33,7 +33,7 @@ function device(drive: FakeDrive) {
 /** Sorted by id, as the Drive copy is, so two snapshots compare equal. */
 function sorted(s: LedgerSnapshot): LedgerSnapshot {
   const doc = toLedgerDocument(s, T0)
-  return { wallets: doc.wallets, entries: doc.entries }
+  return { wallets: doc.wallets, entries: doc.entries, goldHoldings: doc.goldHoldings }
 }
 
 async function seed(repo: LedgerRepo) {
@@ -56,7 +56,9 @@ describe('runSync', () => {
     expect(folder).toMatchObject({ name: '.treasury', mimeType: 'application/vnd.google-apps.folder' })
     expect(file).toMatchObject({ name: 'treasury-data.json', parents: [folder.id], appProperties: { treasuryRole: 'ledger' } })
     const doc = ledgerDocumentSchema.parse(JSON.parse(file.content))
-    expect({ wallets: doc.wallets, entries: doc.entries }).toEqual(sorted(await a.repo.snapshot()))
+    expect({ wallets: doc.wallets, entries: doc.entries, goldHoldings: doc.goldHoldings }).toEqual(
+      sorted(await a.repo.snapshot()),
+    )
     expect(await a.repo.pendingCount()).toBe(0)
     expect(await a.db.meta.get('sync')).toEqual({
       key: 'sync',
@@ -189,7 +191,9 @@ describe('runSync', () => {
     expect(file.id).not.toBe(oldFile.id)
     expect(file.parents).toEqual([folder.id])
     const doc = drive.ledger()
-    expect({ wallets: doc.wallets, entries: doc.entries }).toEqual(sorted(await a.repo.snapshot()))
+    expect({ wallets: doc.wallets, entries: doc.entries, goldHoldings: doc.goldHoldings }).toEqual(
+      sorted(await a.repo.snapshot()),
+    )
     expect(await a.db.meta.get('sync')).toMatchObject({ driveFolderId: folder.id, driveFileId: file.id })
   })
 

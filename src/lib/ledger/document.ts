@@ -1,7 +1,8 @@
+import type { GoldHolding } from '#/lib/gold/types'
 import { compareStrings } from './compare'
 import type { Entry, LedgerDocument, LedgerSnapshot, Wallet } from './types'
 
-export const EMPTY_SNAPSHOT: LedgerSnapshot = { wallets: [], entries: [] }
+export const EMPTY_SNAPSHOT: LedgerSnapshot = { wallets: [], entries: [], goldHoldings: [] }
 
 /**
  * Rebuilds each record with a fixed key order and only its known fields, so
@@ -36,16 +37,32 @@ export function canonicalEntry(e: Entry): Entry {
   }
 }
 
+export function canonicalGoldHolding(h: GoldHolding): GoldHolding {
+  return {
+    id: h.id,
+    brand: h.brand,
+    weightGrams: h.weightGrams,
+    buyPrice: h.buyPrice,
+    purchasedAt: h.purchasedAt,
+    note: h.note,
+    linkedEntryId: h.linkedEntryId,
+    deleted: h.deleted,
+    createdAt: h.createdAt,
+    updatedAt: h.updatedAt,
+  }
+}
+
 /**
- * The Drive copy / JSON backup for a snapshot. Wallets and entries are sorted
- * by id, so the same data always produces the same JSON.
+ * The Drive copy / JSON backup for a snapshot. Wallets, entries, and gold
+ * holdings are sorted by id, so the same data always produces the same JSON.
  */
 export function toLedgerDocument(snapshot: LedgerSnapshot, savedAt: string): LedgerDocument {
   return {
     format: 'treasury-ledger',
-    schemaVersion: 1,
+    schemaVersion: 2,
     savedAt,
     wallets: snapshot.wallets.map(canonicalWallet).sort((a, b) => compareStrings(a.id, b.id)),
     entries: snapshot.entries.map(canonicalEntry).sort((a, b) => compareStrings(a.id, b.id)),
+    goldHoldings: snapshot.goldHoldings.map(canonicalGoldHolding).sort((a, b) => compareStrings(a.id, b.id)),
   }
 }

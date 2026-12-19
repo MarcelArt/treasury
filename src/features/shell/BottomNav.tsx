@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { BarChart3, History, Home, Settings, Wallet } from 'lucide-react'
+import { BarChart3, Coins, History, Home, Settings, Wallet } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { NAV_ITEMS } from './nav-items'
@@ -8,6 +8,7 @@ import type { NavKey } from './nav-items'
 const NAV_ICONS: Record<NavKey, LucideIcon> = {
   home: Home,
   wallets: Wallet,
+  gold: Coins,
   history: History,
   summary: BarChart3,
   settings: Settings,

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { goldHoldingSchema } from '#/lib/gold/schema'
 import { MAX_AMOUNT } from '#/lib/money/money'
 import { normalizeTag } from './tags'
 import type { Entry, LedgerDocument, Wallet } from './types'
@@ -42,13 +43,29 @@ export const entrySchema = z.object({
   updatedAt: timestamp,
 }) satisfies z.ZodType<Entry>
 
-export const ledgerDocumentSchema = z.object({
+const ledgerDocumentV1Schema = z.object({
   format: z.literal('treasury-ledger'),
   schemaVersion: z.literal(1),
   savedAt: timestamp,
   wallets: z.array(walletSchema),
   entries: z.array(entrySchema),
-}) satisfies z.ZodType<LedgerDocument>
+})
+
+const ledgerDocumentV2Schema = ledgerDocumentV1Schema.extend({
+  schemaVersion: z.literal(2),
+  goldHoldings: z.array(goldHoldingSchema),
+})
+
+export const ledgerDocumentSchema: z.ZodType<LedgerDocument> = z
+  .discriminatedUnion('schemaVersion', [ledgerDocumentV1Schema, ledgerDocumentV2Schema])
+  .transform((doc) => ({
+    format: doc.format,
+    schemaVersion: 2 as const,
+    savedAt: doc.savedAt,
+    wallets: doc.wallets,
+    entries: doc.entries,
+    goldHoldings: doc.schemaVersion === 2 ? doc.goldHoldings : [],
+  }))
 
 /**
  * What the wallet form submits. `archived` is a separate toggle, not form

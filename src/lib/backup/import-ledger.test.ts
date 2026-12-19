@@ -73,12 +73,16 @@ async function put(db: LedgerDb, s: LedgerSnapshot) {
 describe('importLedger', () => {
   it('(a) merge keeps a newer local edit and adds what is new, marked dirty', async () => {
     const { db, clock, at } = setup()
-    await put(db, { wallets: [wallet('w')], entries: [entry('x', { description: 'Local', updatedAt: T2 })] })
+    await put(db, { wallets: [wallet('w')], entries: [entry('x', { description: 'Local', updatedAt: T2 })], goldHoldings: [] })
     at(NOW)
 
     const report = await importLedger(
       db,
-      { wallets: [wallet('w')], entries: [entry('x', { description: 'File', updatedAt: T1 }), entry('y', { updatedAt: T1 })] },
+      {
+        wallets: [wallet('w')],
+        entries: [entry('x', { description: 'File', updatedAt: T1 }), entry('y', { updatedAt: T1 })],
+        goldHoldings: [],
+      },
       'merge',
       clock,
     )
@@ -96,13 +100,14 @@ describe('importLedger', () => {
 
   it('merge takes a newer edit or delete from the file and counts it', async () => {
     const { db, clock } = setup()
-    await put(db, { wallets: [wallet('w')], entries: [entry('x'), entry('z')] })
+    await put(db, { wallets: [wallet('w')], entries: [entry('x'), entry('z')], goldHoldings: [] })
 
     const report = await importLedger(
       db,
       {
         wallets: [wallet('w')],
         entries: [entry('x', { description: 'Newer', updatedAt: T1 }), entry('z', { deleted: true, updatedAt: T1 })],
+        goldHoldings: [],
       },
       'merge',
       clock,
@@ -116,7 +121,11 @@ describe('importLedger', () => {
 
   it('(b) replace makes the ledger the file here and, after the next sync, in Drive', async () => {
     const { db, clock, at } = setup()
-    const local = { wallets: [wallet('w')], entries: [entry('a'), entry('b', { description: 'Local B', updatedAt: T2 })] }
+    const local: LedgerSnapshot = {
+      wallets: [wallet('w')],
+      entries: [entry('a'), entry('b', { description: 'Local B', updatedAt: T2 })],
+      goldHoldings: [],
+    }
     await put(db, local)
     // Drive also has D, which another device added after this one last synced.
     const drive = new FakeDrive()
@@ -131,7 +140,7 @@ describe('importLedger', () => {
 
     const report = await importLedger(
       db,
-      { wallets: [wallet('w')], entries: [entry('b', { description: 'File B', updatedAt: T1 }), entry('c')] },
+      { wallets: [wallet('w')], entries: [entry('b', { description: 'File B', updatedAt: T1 }), entry('c')], goldHoldings: [] },
       'replace',
       clock,
     )
@@ -159,14 +168,14 @@ describe('importLedger', () => {
   it('a record changed after a replace, here or in Drive, survives the next sync', async () => {
     const { db, repo, clock, at } = setup()
     const drive = new FakeDrive()
-    await put(db, { wallets: [wallet('w')], entries: [entry('a')] })
+    await put(db, { wallets: [wallet('w')], entries: [entry('a')], goldHoldings: [] })
     await runSync({ db, drive, accountId: 'p1', clock })
     at(NOW)
-    await importLedger(db, { wallets: [wallet('w')], entries: [entry('b')] }, 'replace', clock)
+    await importLedger(db, { wallets: [wallet('w')], entries: [entry('b')], goldHoldings: [] }, 'replace', clock)
     // Afterwards: an edit on this device, a merge import and an entry another device added.
     at(LATER)
     await repo.addEntry({ walletId: 'w', kind: 'income', amount: 500, description: 'Typed later', tags: [] })
-    await importLedger(db, { wallets: [wallet('w')], entries: [entry('merged', { updatedAt: T1 })] }, 'merge', clock)
+    await importLedger(db, { wallets: [wallet('w')], entries: [entry('merged', { updatedAt: T1 })], goldHoldings: [] }, 'merge', clock)
     const doc = drive.ledger()
     drive.bumpVersion(
       drive.filesWithRole('ledger')[0].id,
@@ -251,12 +260,13 @@ describe('importLedger', () => {
 
 describe('planImport', () => {
   it('counts what Replace removes without writing anything', () => {
-    const local = {
+    const local: LedgerSnapshot = {
       wallets: [wallet('w'), wallet('old'), wallet('gone', { deleted: true })],
       entries: [entry('a'), entry('b'), entry('c', { deleted: true })],
+      goldHoldings: [],
     }
 
-    const { report, writes } = planImport(local, { wallets: [wallet('w')], entries: [entry('b')] }, 'replace', NOW)
+    const { report, writes } = planImport(local, { wallets: [wallet('w')], entries: [entry('b')], goldHoldings: [] }, 'replace', NOW)
 
     expect(report.wallets.removed).toBe(1)
     expect(report.entries.removed).toBe(1)

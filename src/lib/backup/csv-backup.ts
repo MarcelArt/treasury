@@ -277,7 +277,7 @@ export function parseLedgerCsv(text: string, now: string): LedgerSnapshot {
     entryRows.push(r.row)
   }
 
-  const snapshot = { wallets: [...wallets.values()], entries }
+  const snapshot: LedgerSnapshot = { wallets: [...wallets.values()], entries, goldHoldings: [] }
   issues.push(...validateLedgerIntegrity(snapshot, { entryRows }))
   if (issues.length > 0) throw new BackupFormatError(issues.sort((a, b) => (a.row ?? 0) - (b.row ?? 0)))
   return snapshot

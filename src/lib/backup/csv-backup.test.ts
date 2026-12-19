@@ -23,6 +23,7 @@ function ledger(): LedgerSnapshot {
       makeEntry({ id: 't-in', walletId: catering.id, kind: 'income', amount: 5_000, transferId: 't1', description: 'Modal' }),
       makeEntry({ id: 'e4', walletId: catering.id, description: '=SUM(A1:A3) jajan', tags: ['-diskon'] }),
     ],
+    goldHoldings: [],
   }
 }
 

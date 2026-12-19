@@ -141,7 +141,7 @@ function parseRemote(text: string): LedgerSnapshot {
   }
   const parsed = ledgerDocumentSchema.safeParse(json)
   if (!parsed.success) throw new SyncRemoteFormatError(`The Drive file is not a Treasury ledger: ${parsed.error.message}`)
-  return { wallets: parsed.data.wallets, entries: parsed.data.entries }
+  return { wallets: parsed.data.wallets, entries: parsed.data.entries, goldHoldings: parsed.data.goldHoldings }
 }
 
 async function fileInfoOrNull(drive: DriveClient, id: string) {
@@ -182,7 +182,7 @@ async function writeTombstones(
     await db.entries.bulkPut(entries.map((e) => ({ ...e, dirty: 1 as const })))
     for (const w of wallets) seen.wallets.set(w.id, w.updatedAt)
     for (const e of entries) seen.entries.set(e.id, e.updatedAt)
-    return { wallets, entries }
+    return { wallets, entries, goldHoldings: [] }
   })
 }
 
@@ -191,7 +191,11 @@ function withRecords(base: LedgerSnapshot, changed: LedgerSnapshot): LedgerSnaps
   const over = <T extends { id: string }>(rows: T[], next: T[]) => [
     ...new Map([...rows, ...next].map((r) => [r.id, r])).values(),
   ]
-  return { wallets: over(base.wallets, changed.wallets), entries: over(base.entries, changed.entries) }
+  return {
+    wallets: over(base.wallets, changed.wallets),
+    entries: over(base.entries, changed.entries),
+    goldHoldings: over(base.goldHoldings, changed.goldHoldings),
+  }
 }
 
 /** The records whose local row is still as the snapshot saw it, or still absent. */

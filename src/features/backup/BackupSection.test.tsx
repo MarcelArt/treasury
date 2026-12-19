@@ -30,6 +30,7 @@ function backupFile(name = 'treasury-backup-2026-12-01.json') {
         makeEntry({ id: 'fe2', walletId: 'f1' }),
         makeEntry({ id: 'fe3', walletId: 'f2' }),
       ],
+      goldHoldings: [],
     },
     '2026-12-01T05:00:00.000Z',
   )

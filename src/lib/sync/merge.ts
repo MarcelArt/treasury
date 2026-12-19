@@ -32,8 +32,8 @@ export function mergeLedgers(local: LedgerSnapshot, remote: LedgerSnapshot): Mer
   const wallets = mergeRecords(local.wallets, remote.wallets, (w) => JSON.stringify(canonicalWallet(w)))
   const entries = mergeRecords(local.entries, remote.entries, (e) => JSON.stringify(canonicalEntry(e)))
   return {
-    merged: { wallets: wallets.merged, entries: entries.merged },
-    applyLocally: { wallets: wallets.applyLocally, entries: entries.applyLocally },
+    merged: { wallets: wallets.merged, entries: entries.merged, goldHoldings: [] },
+    applyLocally: { wallets: wallets.applyLocally, entries: entries.applyLocally, goldHoldings: [] },
     needsUpload: wallets.needsUpload || entries.needsUpload,
   }
 }
@@ -54,6 +54,7 @@ export function expireBefore(local: LedgerSnapshot, remote: LedgerSnapshot, repl
   return {
     wallets: wallets.map((w) => ({ ...w, deleted: true, updatedAt: replacedAt })),
     entries: entries.filter(expires).map((e) => ({ ...e, deleted: true, updatedAt: replacedAt })),
+    goldHoldings: [],
   }
 }
 

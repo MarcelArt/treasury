@@ -1,8 +1,13 @@
 import type { Messages } from './messages.en'
 
-/** "3 dompet dan 52 entri", leaving out a zero. */
-const walletsAndEntries = (wallets: number, entries: number) =>
-  [wallets > 0 && `${wallets} dompet`, entries > 0 && `${entries} entri`].filter(Boolean).join(' dan ')
+const joinCounts = (parts: Array<string | false>) => {
+  const active = parts.filter((p): p is string => Boolean(p))
+  if (active.length <= 2) return active.join(' dan ')
+  return `${active.slice(0, -1).join(', ')}, dan ${active[active.length - 1]}`
+}
+/** "3 dompet dan 52 entri", atau "3 dompet, 52 entri, dan 2 kepemilikan emas", meninggalkan angka nol. */
+const walletsAndEntries = (wallets: number, entries: number, goldHoldings = 0) =>
+  joinCounts([wallets > 0 && `${wallets} dompet`, entries > 0 && `${entries} entri`, goldHoldings > 0 && `${goldHoldings} kepemilikan emas`])
 
 export const id: Messages = {
   appName: 'Treasury',
@@ -10,11 +15,85 @@ export const id: Messages = {
     label: 'Utama',
     home: 'Beranda',
     wallets: 'Dompet',
+    gold: 'Emas',
     history: 'Riwayat',
     summary: 'Ringkasan',
     settings: 'Pengaturan',
     add: 'Tambah entri',
     toggleSidebar: 'Alihkan bilah samping',
+  },
+  privacy: {
+    hideAmounts: 'Sembunyikan nominal',
+    showAmounts: 'Tampilkan nominal',
+    maskedLabel: 'Nominal disembunyikan',
+  },
+  gold: {
+    title: 'Emas',
+    portfolio: 'Portofolio emas',
+    viewPortfolio: 'Lihat portofolio emas',
+    brand: 'Merek',
+    antam: 'Antam',
+    ubs: 'UBS',
+    allBrands: 'Semua',
+    currentValue: 'Nilai saat ini',
+    invested: 'Modal',
+    profit: 'Untung',
+    loss: 'Rugi',
+    profitLoss: 'Untung / Rugi',
+    totalWeight: 'Total berat',
+    holdings: 'Kepemilikan',
+    holdingCount: (n: number) => `${n} kepemilikan`,
+    todaysPrices: 'Harga hari ini',
+    perGram: 'per gram',
+    buy: 'Beli',
+    buyback: 'Buyback',
+    spread: 'Spread',
+    weight: 'Berat',
+    priceList: 'Daftar harga',
+    brandPriceList: (brand: string) => `Daftar harga ${brand}`,
+    refreshPrices: 'Segarkan harga',
+    updatedAt: (time: string) => `Diperbarui ${time}`,
+    offlineUpdatedAt: (time: string) => `Luring — terakhir diperbarui ${time}`,
+    pricesUnavailable: 'Harga tidak tersedia',
+    pricesLoadFailed: 'Tidak bisa memuat harga emas.',
+    retry: 'Coba lagi',
+    estimatedFromOneGram: 'Estimasi dari buyback 1g',
+    estimatedShort: 'est.',
+    addGold: 'Tambah emas',
+    addTitle: 'Tambah kepemilikan emas',
+    editTitle: 'Ubah kepemilikan emas',
+    emptyTitle: 'Belum ada kepemilikan emas',
+    emptyBody: 'Catat emas Antam dan UBS Anda beserta estimasi nilai buyback dan untung ruginya.',
+    noMatch: 'Tidak ada emas yang cocok dengan filter ini.',
+    buyPrice: 'Harga beli',
+    purchasedAt: 'Tanggal beli',
+    weightGrams: 'Berat (g)',
+    customWeightPlaceholder: 'mis. 1,5',
+    note: 'Catatan',
+    notePlaceholder: 'Catatan toko atau sertifikat (opsional)',
+    noteCount: (n: number) => `${n}/200`,
+    walletLinkLabel: 'Catat juga sebagai pengeluaran dompet',
+    walletLinkHint: 'Hanya dompet IDR aktif',
+    standaloneOption: 'Mandiri (tanpa dompet)',
+    noIdrWallets: 'Belum ada dompet IDR aktif. Emas tetap bisa disimpan secara mandiri.',
+    linkedToWallet: (wallet: string) => `Terhubung ke ${wallet}`,
+    goldPurchaseDescription: (brand: string, weight = '', note = '') => {
+      const item = weight ? `${brand} ${weight}g` : `${brand}`
+      const trimmedNote = note.trim()
+      return trimmedNote ? `Pembelian emas: ${item} — ${trimmedNote}` : `Pembelian emas: ${item}`
+    },
+    edit: 'Ubah',
+    delete: 'Hapus',
+    savedToast: 'Kepemilikan emas disimpan',
+    deletedToast: 'Kepemilikan emas dihapus',
+    saveFailed: 'Kepemilikan emas tidak bisa disimpan. Coba lagi.',
+    deleteFailed: 'Kepemilikan emas tidak bisa dihapus. Coba lagi.',
+    undoFailed: 'Kepemilikan emas tidak bisa dikembalikan.',
+    weightRequired: 'Masukkan berat lebih dari 0',
+    weightDecimalsError: 'Gunakan maksimal 4 angka desimal',
+    priceRequired: 'Masukkan harga beli lebih dari 0',
+    futureTimeError: 'Waktu pembelian tidak boleh di masa depan',
+    idrWalletOnlyError: 'Hanya dompet IDR aktif yang bisa dihubungkan',
   },
   settings: {
     language: 'Bahasa',
@@ -356,7 +435,10 @@ export const id: Messages = {
     exportFailed: 'Tidak bisa mengekspor. Coba lagi.',
     importTitle: 'Impor cadangan',
     reading: 'Membaca berkas…',
-    fileSummary: (wallets: number, entries = 0) => `${wallets} dompet, ${entries} entri`,
+    fileSummary: (wallets: number, entries = 0, goldHoldings = 0) =>
+      goldHoldings > 0
+        ? `${wallets} dompet, ${entries} entri, ${goldHoldings} kepemilikan emas`
+        : `${wallets} dompet, ${entries} entri`,
     savedOn: (date: string) => `diekspor ${date}`,
     how: 'Bagaimana berkas ini diimpor?',
     merge: 'Gabungkan',
@@ -364,10 +446,10 @@ export const id: Messages = {
     replace: 'Ganti semuanya',
     replaceHint: 'Buku kas Anda menjadi persis isi berkas ini. Yang tidak ada di berkas dihapus, di sini dan di Drive.',
     replaceTitle: 'Ganti seluruh buku kas?',
-    replaceBody: (wallets: number, entries = 0) =>
-      wallets + entries === 0
+    replaceBody: (wallets: number, entries = 0, goldHoldings = 0) =>
+      wallets + entries + goldHoldings === 0
         ? 'Semua yang ada di perangkat ini juga ada di berkas. Drive akan sama dengan berkas setelah sinkronisasi berikutnya.'
-        : `Ini menghapus ${walletsAndEntries(wallets, entries)} yang tidak ada di berkas, di perangkat ini dan di Drive pada sinkronisasi berikutnya.`,
+        : `Ini menghapus ${walletsAndEntries(wallets, entries, goldHoldings)} yang tidak ada di berkas, di perangkat ini dan di Drive pada sinkronisasi berikutnya.`,
     importing: 'Mengimpor…',
     invalidTitle: 'Berkas ini tidak bisa diimpor',
     invalidBody: 'Tidak ada yang diubah.',
@@ -383,6 +465,9 @@ export const id: Messages = {
     entriesAdded: (n: number) => `${n} entri ditambahkan`,
     entriesUpdated: (n: number) => `${n} entri diperbarui`,
     entriesRemoved: (n: number) => `${n} entri dihapus`,
+    goldHoldingsAdded: (n: number) => `${n} kepemilikan emas ditambahkan`,
+    goldHoldingsUpdated: (n: number) => `${n} kepemilikan emas diperbarui`,
+    goldHoldingsRemoved: (n: number) => `${n} kepemilikan emas dihapus`,
     issue: {
       notJson: () => 'Bukan JSON yang valid.',
       notTreasury: () => 'Ini bukan cadangan Treasury.',
@@ -409,6 +494,8 @@ export const id: Messages = {
       transferWallets: (transferId: string) => `Kedua bagian transfer ${transferId} ada di dompet yang sama.`,
       transferCurrency: (transferId: string) =>
         `Transfer ${transferId} terjadi antara dompet dengan mata uang yang berbeda.`,
+      unknownGoldLinkedEntry: (entryId: string) => `Entri terhubung ${entryId} bukan entri aktif di berkas ini.`,
+      goldLinkedEntryCurrency: (entryId: string) => `Entri terhubung ${entryId} harus berasal dari dompet IDR.`,
     },
   },
 }

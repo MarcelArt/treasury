@@ -69,6 +69,7 @@ export function planImport(
         ...local.entries.filter((e) => !keepEntries.has(e.id)).map((e) => ({ ...e, deleted: true, updatedAt: now })),
         ...source.entries.map((e) => ({ ...e, updatedAt: now })),
       ],
+      goldHoldings: [],
     }
   }
   return {
@@ -144,7 +145,7 @@ function matchCsvWallets(local: LedgerSnapshot, imported: LedgerSnapshot, mode: 
     const walletId = remap.get(e.walletId)
     return walletId ? { ...e, walletId } : e
   })
-  return { wallets, entries }
+  return { wallets, entries, goldHoldings: [] }
 }
 
 /**
@@ -166,7 +167,11 @@ export async function importLedger(
 ): Promise<ImportReport> {
   return db.transaction('rw', db.wallets, db.entries, db.meta, async () => {
     const [wallets, entries, meta] = await Promise.all([db.wallets.toArray(), db.entries.toArray(), db.meta.get('sync')])
-    const local = { wallets: wallets.map(canonicalWallet), entries: entries.map(canonicalEntry) }
+    const local: LedgerSnapshot = {
+      wallets: wallets.map(canonicalWallet),
+      entries: entries.map(canonicalEntry),
+      goldHoldings: [],
+    }
     const now = clock()
     const { writes, report } = planImport(local, imported, mode, now, opts.format)
     const stamp = mode === 'merge' && meta?.replacedAt ? now : null

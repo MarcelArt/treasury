@@ -14,6 +14,7 @@ function ledger(): LedgerSnapshot {
       makeEntry({ id: 't-out', walletId: 'idr', kind: 'expense', amount: 5_000, transferId: 't1' }),
       makeEntry({ id: 't-in', walletId: 'idr2', kind: 'income', amount: 5_000, transferId: 't1' }),
     ],
+    goldHoldings: [],
   }
 }
 
