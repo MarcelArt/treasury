@@ -1,6 +1,6 @@
 # Deploy Treasury on the VPS
 
-Treasury runs at **`https://treasury.bangmarcel.art`** from one Docker container on the VPS. The container runs the Nitro Node server ([ADR-0005](../adr/0005-nitro-with-client-only-rendering.md)), which only sends the app's files: every ledger lives on people's devices and in their own Google Drive. Nothing on the VPS needs a backup.
+Treasury runs at **`https://treasury.bangmarcel.art`** from one Docker container on the VPS. The container runs the Nitro Node server ([ADR-0005](../adr/0005-nitro-with-client-only-rendering.md)) in a hybrid storage setup ([ADR-0006](../adr/0006-hybrid-storage-public-gold-prices-in-postgres.md), [ADR-0007](../adr/0007-in-process-nitro-gold-price-cronjob.md)): every person's ledger — wallets, entries and gold holdings — still lives only on their devices and in their own Google Drive, while the VPS uses the existing `postgres` container on the `internet` network strictly for public scraped gold price snapshots (`gold_prices`). Drizzle runs SQL migrations automatically on boot and re-seeds when the table is empty, so losing the table only requires re-seeding on next start — nothing on the VPS needs a backup.
 
 Releases are Docker images. Creating a version tag on GitHub builds the image and pushes it to Docker Hub; the VPS pulls it.
 
@@ -8,10 +8,10 @@ Releases are Docker images. Creating a version tag on GitHub builds the image an
 git tag v1.2.0 ──▶ GitHub Actions builds the image ──▶ Docker Hub: marcelaritonang/treasury:v1.2.0 and :latest ──▶ VPS pulls it
 ```
 
-The container publishes no ports. It joins the existing Docker network **`internet`**, where the `cloudflared` container reaches it by name as `treasury:3000`, and a Cloudflare Tunnel carries the traffic from the internet to it. Cloudflare provides HTTPS.
+The container publishes no ports. It joins the existing Docker network **`internet`**, where the `cloudflared` container reaches it by name as `treasury:3000` (with a Cloudflare Tunnel providing HTTPS) and where `treasury` reaches the existing `postgres` container as `postgres:5432`.
 
 ```
-phone ──HTTPS──▶ Cloudflare ──tunnel──▶ cloudflared ──internet network──▶ treasury:3000
+phone ──HTTPS──▶ Cloudflare ──tunnel──▶ cloudflared ──internet network──▶ treasury:3000 ──internet network──▶ postgres:5432
 ```
 
 > Dashboard labels below match GitHub, Docker Hub and Cloudflare as of December 2026. If a label has moved, look for the same field nearby.
@@ -27,7 +27,7 @@ On the VPS:
 - **Docker with Compose v2**: `docker compose version` prints a version.
 - **An x86-64 machine**: `uname -m` prints `x86_64`. GitHub's runner builds the image for `linux/amd64` only (see [Troubleshooting](#troubleshooting) for ARM).
 - **The `internet` network**: `docker network ls` lists `internet`.
-- **A `cloudflared` container on that network**, connected to a dashboard-managed tunnel: `docker network inspect internet --format '{{range .Containers}}{{.Name}} {{end}}'` lists it.
+- **Both `cloudflared` and `postgres` containers on that network**: `docker network inspect internet --format '{{range .Containers}}{{.Name}} {{end}}'` lists `cloudflared` (connected to a dashboard-managed tunnel) and `postgres` (reachable as `postgres:5432`).
 
 ## 1. Set up releases (once)
 
@@ -66,21 +66,33 @@ The first push creates the repository on Docker Hub. Check its visibility under 
 
 ### Try the image before tagging (optional)
 
-To check a build on your own machine first, with Docker installed:
+To check a build locally against PostgreSQL (the same local database used by `npm run dev` with `.env.local`), start `compose.dev.yaml` first:
+
+```bash
+docker compose -f compose.dev.yaml up -d
+```
+
+This runs PostgreSQL 17 on `127.0.0.1:5432` with `DATABASE_URL=postgres://treasury:treasury@127.0.0.1:5432/treasury`. Then build and run the image against it:
 
 ```bash
 docker build --build-arg VITE_GOOGLE_CLIENT_ID=<client ID> -t treasury:local .
 ```
 
 ```bash
-docker run --rm -p 8080:3000 treasury:local
+docker run --rm --network host -e DATABASE_URL=postgres://treasury:treasury@127.0.0.1:5432/treasury treasury:local
 ```
 
-Then open `http://localhost:8080`. Google sign-in won't work there unless that origin is in the client's **Authorized JavaScript origins**, but every screen without a session, such as `/signin` and `/privacy`, loads.
+Watch the startup logs for the automatic Drizzle migration, cold-start seed, and cron registration, then verify the gold price API:
+
+```bash
+curl -s http://127.0.0.1:3000/api/gold-prices/latest
+```
+
+Then open `http://localhost:3000` (screens without a session such as `/signin` and `/privacy` load immediately, and `/gold` renders live Antam and UBS prices once signed in). Without `DATABASE_URL`, static routes still load while `/api/gold-prices/latest` returns `503`.
 
 ## 3. First deploy on the VPS
 
-The VPS needs only `compose.yaml`, not the repository.
+The VPS needs `compose.yaml` and a `.env` file alongside it, not the repository.
 
 1. Make a folder for it:
 
@@ -94,13 +106,31 @@ The VPS needs only `compose.yaml`, not the repository.
    scp compose.yaml <user>@<vps>:~/treasury/
    ```
 
-3. Only if the Docker Hub repository is private: log in once, with a separate **Read-only** token from step 1.1:
+3. Create the `treasury` database in the existing `postgres` container (once):
+
+   ```bash
+   docker exec -it postgres psql -U postgres -c "CREATE DATABASE treasury;"
+   ```
+
+   If you prefer a dedicated Postgres role instead of `postgres`, create the role and grant it access to `treasury`.
+
+4. Create `~/treasury/.env` next to `compose.yaml` (never commit it; see [`.env.example`](../../.env.example) for all options):
+
+   ```dotenv
+   DATABASE_URL=postgres://<user>:<password>@postgres:5432/treasury
+   # Optional: set a strong random token to enable POST /api/gold-prices/refresh
+   # GOLD_REFRESH_SECRET=
+   ```
+
+   `compose.yaml` loads this file with `env_file: [.env]`. On startup, the Nitro server applies Drizzle SQL migrations bundled in `/app/drizzle`, seeds one gold price snapshot if `gold_prices` is empty, and schedules scrapes at `09:00`, `12:00` and `17:00` `Asia/Jakarta` (WIB).
+
+5. Only if the Docker Hub repository is private: log in once, with a separate **Read-only** token from step 1.1:
 
    ```bash
    docker login -u marcelaritonang
    ```
 
-4. Pull the image and start the container:
+6. Pull the image and start the container:
 
    ```bash
    docker compose pull && docker compose up -d
@@ -126,13 +156,27 @@ The VPS needs only `compose.yaml`, not the repository.
 
    It prints the tag, for example `v1.0.0`.
 
-3. The tunnel's side of the network can reach it. This runs curl in a throwaway container on the same network:
+3. Startup migrations, cold-start seeding and the cronjob succeeded:
+
+   ```bash
+   docker compose logs treasury
+   ```
+
+   Look for `[gold-prices] Running database migrations...`, `[gold-prices] Cold-start seeded snapshot #…` (on first boot, or `Existing gold price snapshot found; skipping cold-start seed` on restarts), and `[gold-prices] Scheduled cronjob "0 9,12,17 * * *" (Asia/Jakarta)`.
+
+4. The tunnel's side of the network can reach both the app and the gold price API. These run curl in a throwaway container on the same network:
 
    ```bash
    docker run --rm --network internet curlimages/curl -sI http://treasury:3000/
    ```
 
    The first line is `HTTP/1.1 200`.
+
+   ```bash
+   docker run --rm --network internet curlimages/curl -s http://treasury:3000/api/gold-prices/latest
+   ```
+
+   It returns JSON containing `retrievedAt`, `buy.antam`, `buy.ubs`, `buyBack.antam` and `buyBack.ubs`.
 
 ## 5. Add the hostname in Cloudflare
 
@@ -179,7 +223,23 @@ ingress:
 
    It prints `cache-control: no-cache`.
 
-3. Open `https://treasury.bangmarcel.art/privacy` in a browser. It loads without signing in.
+3. The public gold price endpoint returns the latest snapshot:
+
+   ```bash
+   curl -s https://treasury.bangmarcel.art/api/gold-prices/latest
+   ```
+
+   It returns `HTTP 200` JSON with `retrievedAt`, `buy.antam`, `buy.ubs`, `buyBack.antam` and `buyBack.ubs` (cached with `cache-control: public, max-age=300`).
+
+4. *(Optional)* If `GOLD_REFRESH_SECRET` is configured in `~/treasury/.env`, verify manual refresh:
+
+   ```bash
+   curl -s -X POST -H "Authorization: Bearer <secret>" https://treasury.bangmarcel.art/api/gold-prices/refresh
+   ```
+
+   It returns `200` with the newly scraped snapshot JSON and appends a fresh row to `gold_prices`.
+
+5. Open `https://treasury.bangmarcel.art/privacy` in a browser. It loads without signing in.
 
 Then publish the Google project, so that people other than the test users can sign in: [google-cloud.md › Going to production](google-cloud.md#going-to-production).
 
@@ -204,7 +264,7 @@ docker image prune -f
 
 ## Roll back
 
-Pin the last release that worked. In `~/treasury`, create or edit `.env` next to `compose.yaml`:
+Pin the last release that worked. In `~/treasury`, add a `TREASURY_TAG` line to `.env` next to `compose.yaml` (keeping `DATABASE_URL` and any other runtime settings):
 
 ```
 TREASURY_TAG=v1.0.0
@@ -224,7 +284,7 @@ The tags are listed on Docker Hub under **Repositories** → **treasury** → **
 docker compose logs -f treasury
 ```
 
-The server logs only that it is listening and any errors. Ledger data never reaches it.
+The server logs that it is listening, `[gold-prices]` startup migrations, cold-start seeding and scheduled scrapes, and any errors. Personal ledger data and Google tokens never reach it.
 
 ## Troubleshooting
 
@@ -241,3 +301,7 @@ The server logs only that it is listening and any errors. Ledger data never reac
 | Cloudflare shows **Error 1033** or **502 Bad Gateway** | The tunnel can't reach `treasury:3000`. Check that `docker compose ps` shows the container running, that the curl check in step 4 works, and that the route's Service URL is exactly `http://treasury:3000`. |
 | `Error 400: origin_mismatch` in the Google popup | `https://treasury.bangmarcel.art` is missing from the client's **Authorized JavaScript origins** ([google-cloud.md](google-cloud.md), step 6). |
 | A blank Google popup that closes without signing in | The COOP header is missing. Run the first check in step 6; if it prints nothing, a Cloudflare rule is stripping response headers. |
+| `503 Gold prices are not available yet` from `/api/gold-prices/latest` | `DATABASE_URL` is missing in `.env`, the `postgres` container is not on the `internet` network, or `harga-emas.org` was unreachable/blocked during cold-start seeding. Check `docker compose logs treasury` for `[gold-prices]` errors. |
+| `ECONNREFUSED` or `password authentication failed` on startup | Check `DATABASE_URL` in `~/treasury/.env` (host, username, password and database name), confirm the `postgres` container is running on the `internet` network (`docker network inspect internet`), and ensure the `treasury` database exists. |
+| `404` on `POST /api/gold-prices/refresh` | `GOLD_REFRESH_SECRET` is not set in `~/treasury/.env`. The endpoint stays disabled until a secret is configured and the container is recreated with `docker compose up -d`. |
+| `502 Failed to refresh gold prices` on `POST /api/gold-prices/refresh` | Upstream `harga-emas.org` timed out, returned a non-2xx status, or changed its HTML table markup. Check `docker compose logs treasury` for the underlying scrape error; `/api/gold-prices/latest` continues serving the previous snapshot. |
