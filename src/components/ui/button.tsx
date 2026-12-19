@@ -21,7 +21,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-8 rounded-md px-3 text-[13px] has-[>svg]:px-2.5",
+        // pt-px: Blink sets 13px Geist about 0.7px above centre in a 32px box, so one
+        // pixel of top padding (half a pixel of shift) centres the label at 100% zoom.
+        default: "h-8 rounded-md px-3 pt-px text-[13px] has-[>svg]:px-2.5",
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1.5 rounded-md px-2.5 text-xs has-[>svg]:px-2",
         lg: "h-10 rounded-md px-4 text-sm has-[>svg]:px-3.5",

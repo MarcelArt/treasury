@@ -22,5 +22,6 @@
         "reason": "Claude: the prototype uses the approved Rechner warm grey (oklch 0.925 0.006 85, chroma 0.006), the Braun calculator body from direction A, recorded in docs/design/direction-approved.md; deliberate palette, not a reflex cream"
       }
     ]
-  }
+  },
+  "buildPath": "code"
 }
