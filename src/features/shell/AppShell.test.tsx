@@ -10,43 +10,69 @@ import { id } from '#/lib/i18n/messages.id'
 import { AppShell } from './AppShell'
 import { ScreenHeader } from './ScreenHeader'
 
-const LABELS = ['home', 'wallets', 'history', 'summary', 'settings'] as const
+const BOTTOM_LABELS = ['home', 'wallets', 'gold', 'history', 'summary'] as const
+const SIDE_LABELS = ['home', 'wallets', 'gold', 'history', 'summary', 'settings'] as const
 const plain = (text: string | null) => text?.replace(/\u00a0/g, ' ')
 
-function renderShell() {
+function renderShell(path = '/history', title = en.nav.history) {
   return renderWithRouter(
     <AppShell>
-      <ScreenHeader title={en.nav.history} />
+      <ScreenHeader title={title} />
       <p>content</p>
     </AppShell>,
-    { path: '/history', extraPaths: ['/wallets', '/summary', '/settings'], wrapper: DeviceProviders },
+    { path, extraPaths: ['/wallets', '/gold', '/history', '/summary', '/settings'], wrapper: DeviceProviders },
   )
 }
 
 describe('AppShell', () => {
-  it('renders every destination as a link in both navigations, with History current', async () => {
+  it('renders 5 tabs in BottomNav (without Settings), mobile Settings link in ScreenHeader, and 6 items in SideNav', async () => {
     await renderShell()
 
     const navs = await screen.findAllByRole('navigation')
-    expect(navs).toHaveLength(2) // bottom (phone) and side (tablet/desktop); CSS shows one
-    for (const nav of navs) {
-      for (const key of LABELS) {
-        const link = within(nav).getByRole('link', { name: en.nav[key] })
-        if (key === 'history') expect(link).toHaveAttribute('aria-current', 'page')
-        else expect(link).not.toHaveAttribute('aria-current')
-      }
+    expect(navs).toHaveLength(2) // side (tablet/desktop) and bottom (phone); CSS shows one
+    const sideNav = within(screen.getByRole('complementary')).getByRole('navigation')
+    const bottomNav = navs.find((n) => n !== sideNav)!
+
+    for (const key of SIDE_LABELS) {
+      const link = within(sideNav).getByRole('link', { name: en.nav[key] })
+      if (key === 'history') expect(link).toHaveAttribute('aria-current', 'page')
+      else expect(link).not.toHaveAttribute('aria-current')
     }
+
+    for (const key of BOTTOM_LABELS) {
+      const link = within(bottomNav).getByRole('link', { name: en.nav[key] })
+      if (key === 'history') expect(link).toHaveAttribute('aria-current', 'page')
+      else expect(link).not.toHaveAttribute('aria-current')
+    }
+    expect(within(bottomNav).queryByRole('link', { name: en.nav.settings })).toBeNull()
+
+    const header = screen.getByRole('banner')
+    const mobileSettings = within(header).getByRole('link', { name: en.nav.settings })
+    expect(mobileSettings).toHaveAttribute('href', '/settings')
     expect(screen.getByText('content')).toBeInTheDocument()
+  })
+
+  it('hides the mobile Settings gear button in ScreenHeader when already on /settings', async () => {
+    await renderShell('/settings', en.nav.settings)
+
+    const header = await screen.findByRole('banner')
+    expect(within(header).queryByRole('link', { name: en.nav.settings })).toBeNull()
   })
 
   it('shows the labels in Indonesian', async () => {
     deviceSettings.update({ language: 'id' })
     await renderShell()
 
-    const [nav] = await screen.findAllByRole('navigation')
-    for (const key of LABELS) {
-      expect(within(nav).getByRole('link', { name: id.nav[key] })).toBeInTheDocument()
+    const sideNav = within(await screen.findByRole('complementary')).getByRole('navigation')
+    const navs = screen.getAllByRole('navigation')
+    const bottomNav = navs.find((n) => n !== sideNav)!
+    for (const key of SIDE_LABELS) {
+      expect(within(sideNav).getByRole('link', { name: id.nav[key] })).toBeInTheDocument()
     }
+    for (const key of BOTTOM_LABELS) {
+      expect(within(bottomNav).getByRole('link', { name: id.nav[key] })).toBeInTheDocument()
+    }
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: id.nav.settings })).toBeInTheDocument()
   })
 
   it('retires the global Add entry FAB and sidebar button', async () => {
@@ -56,14 +82,22 @@ describe('AppShell', () => {
     expect(screen.queryByRole('link', { name: en.nav.add })).toBeNull()
   })
 
-  it('navigates to another destination', async () => {
+  it('navigates to Gold and Settings from shell links', async () => {
     const user = userEvent.setup()
     await renderShell()
 
     const [nav] = await screen.findAllByRole('navigation')
-    await user.click(within(nav).getByRole('link', { name: en.nav.summary }))
+    await user.click(within(nav).getByRole('link', { name: en.nav.gold }))
+    expect(await screen.findByTestId('route:/gold')).toBeInTheDocument()
+  })
 
-    expect(await screen.findByTestId('route:/summary')).toBeInTheDocument()
+  it('navigates to Settings from the mobile ScreenHeader gear button', async () => {
+    const user = userEvent.setup()
+    await renderShell()
+
+    const header = await screen.findByRole('banner')
+    await user.click(within(header).getByRole('link', { name: en.nav.settings }))
+    expect(await screen.findByTestId('route:/settings')).toBeInTheDocument()
   })
 
   it('lists active wallets with live balances in the desktop sidebar and navigates on click', async () => {
@@ -76,7 +110,7 @@ describe('AppShell', () => {
       </AppShell>,
       {
         path: '/',
-        extraPaths: ['/wallets', '/wallets/$walletId', '/history', '/summary', '/settings'],
+        extraPaths: ['/wallets', '/wallets/$walletId', '/gold', '/history', '/summary', '/settings'],
         seed: async (repo) => {
           const pribadi = await repo.createWallet({ name: 'Pribadi', currency: 'IDR' })
           pribadiId = pribadi.id
@@ -145,7 +179,7 @@ describe('AppShell', () => {
       </AppShell>,
       {
         path: '/',
-        extraPaths: ['/wallets', '/wallets/$walletId', '/history', '/summary', '/settings'],
+        extraPaths: ['/wallets', '/wallets/$walletId', '/gold', '/history', '/summary', '/settings'],
         seed: async (repo) => {
           const sewa = await repo.createWallet({ name: 'Sewa rumah', currency: 'IDR' })
           await repo.addEntry({

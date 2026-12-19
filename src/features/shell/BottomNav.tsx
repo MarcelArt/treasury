@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { BarChart3, Coins, History, Home, Settings, Wallet } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
-import { NAV_ITEMS } from './nav-items'
+import { BOTTOM_NAV_ITEMS } from './nav-items'
 import type { NavKey } from './nav-items'
 
 const NAV_ICONS: Record<NavKey, LucideIcon> = {
@@ -22,7 +22,7 @@ export function BottomNav() {
       aria-label={m.nav.label}
       className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card pb-[var(--sa-bottom)] md:hidden"
     >
-      {NAV_ITEMS.map((item) => {
+      {BOTTOM_NAV_ITEMS.map((item) => {
         const NavIcon = NAV_ICONS[item.key]
         return (
           <Link

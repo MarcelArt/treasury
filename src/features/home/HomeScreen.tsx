@@ -2,7 +2,8 @@ import { useId, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { PlusIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
-import { useAllEntries, useWallets } from '#/lib/db/hooks'
+import { useAllEntries, useGoldHoldings, useWallets } from '#/lib/db/hooks'
+import { useLatestGoldPrice } from '#/lib/gold/use-gold-prices'
 import { totalsByCurrency, walletBalances } from '#/lib/ledger/balance'
 import { CrossWalletEntryView } from '#/features/entries/CrossWalletEntryTable'
 import { EditEntryOverlay } from '#/features/entries/EntryOverlay'
@@ -10,6 +11,7 @@ import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { WalletForm } from '#/features/wallets/WalletForm'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
+import { GoldHomeCard } from './GoldHomeCard'
 import { TotalsStrip } from './TotalsStrip'
 import { WalletCard } from './WalletCard'
 
@@ -25,6 +27,8 @@ export function HomeScreen() {
   const { m } = useI18n()
   const allWallets = useWallets({ includeArchived: true })
   const entries = useAllEntries()
+  const goldHoldings = useGoldHoldings()
+  const { snapshot: goldSnapshot } = useLatestGoldPrice()
   const activeWallets = useMemo(() => (allWallets ?? []).filter((w) => !w.archived), [allWallets])
   const recent = useMemo(() => {
     const activeIds = new Set(activeWallets.map((w) => w.id))
@@ -45,6 +49,10 @@ export function HomeScreen() {
       {allWallets && entries && (
         <div className="flex min-w-0 flex-col gap-4 p-3 md:p-4">
           <TotalsStrip totals={totals} />
+
+          {goldHoldings && goldHoldings.length > 0 && (
+            <GoldHomeCard holdings={goldHoldings} snapshot={goldSnapshot} />
+          )}
 
           {activeWallets.length === 0 ? (
             <Card className="items-center gap-2.5 p-6 text-center">

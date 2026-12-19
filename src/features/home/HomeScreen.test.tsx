@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { makeGoldPriceSnapshot } from '#/test/factories'
+import { FakeGoldPriceClient } from '#/test/fakes/fake-gold-price'
 import { renderApp } from '#/test/render-app'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
 import { deviceSettings } from '#/lib/settings/device-settings'
@@ -170,5 +172,48 @@ describe('HomeScreen', () => {
     const recent = screen.getByRole('region', { name: 'Recent entries' })
     expect(within(recent).getByText('Deposit bulan depan')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/500,000|500\.000/)
+  })
+
+  it('omits the Gold summary card when there are no active gold holdings', async () => {
+    await renderApp(<HomeScreen />, { seed: seedWallets })
+
+    await walletLink(/^Personal/)
+    expect(screen.queryByRole('region', { name: 'Gold portfolio' })).toBeNull()
+  })
+
+  it('renders a compact Gold summary card below Totals linking to /gold when active holdings exist, and respects Privacy mode', async () => {
+    const snapshot = makeGoldPriceSnapshot()
+    await renderApp(<HomeScreen />, {
+      extraPaths: ['/gold'],
+      services: { goldPrices: new FakeGoldPriceClient(snapshot) },
+      seed: async (repo) => {
+        await seedWallets(repo)
+        // 5g Antam: buy 7,500,000, buyback 7,900,000 -> +5.33%
+        await repo.addGoldHolding({
+          brand: 'antam',
+          weightGrams: 5,
+          buyPrice: 750_000_000,
+          purchasedAt: '2026-01-10T08:00:00.000Z',
+        })
+      },
+    })
+
+    const goldRegion = await screen.findByRole('region', { name: 'Gold portfolio' })
+    const totalsRegion = screen.getByRole('region', { name: 'Totals' })
+    // Gold card sits directly after Totals in DOM order
+    expect(totalsRegion.compareDocumentPosition(goldRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    const goldLink = within(goldRegion).getByRole('link')
+    expect(goldLink).toHaveAttribute('href', '/gold')
+    await waitFor(() => expect(plain(goldRegion.textContent)).toContain('IDR 7,900,000'))
+    expect(within(goldRegion).getByText('5 g')).toBeInTheDocument()
+    expect(within(goldRegion).getByText('+5.33%')).toBeInTheDocument()
+
+    // Enabling privacy mode masks value & weight and hides P/L badge
+    deviceSettings.update({ privacyMode: true })
+    await waitFor(() => expect(goldRegion.querySelectorAll('[data-pl-badge="true"]')).toHaveLength(0))
+    expect(goldRegion.textContent).not.toContain('7,900,000')
+    expect(goldRegion.textContent).not.toContain('5 g')
+    expect(goldRegion.querySelectorAll('[data-masked="true"]')).toHaveLength(2)
   })
 })

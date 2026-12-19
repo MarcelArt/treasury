@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SigninRouteImport } from './routes/signin'
+import { Route as AppGoldRouteImport } from './routes/_app/gold'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSummaryRouteImport } from './routes/_app/summary'
@@ -41,6 +42,11 @@ const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppGoldRoute = AppGoldRouteImport.update({
+  id: '/gold',
+  path: '/gold',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppHistoryRoute = AppHistoryRouteImport.update({
   id: '/history',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
+  '/gold': typeof AppGoldRoute
   '/history': typeof AppHistoryRoute
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
+  '/gold': typeof AppGoldRoute
   '/history': typeof AppHistoryRoute
   '/settings': typeof AppSettingsRoute
   '/summary': typeof AppSummaryRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
+  '/_app/gold': typeof AppGoldRoute
   '/_app/history': typeof AppHistoryRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/summary': typeof AppSummaryRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/privacy'
     | '/signin'
+    | '/gold'
     | '/history'
     | '/settings'
     | '/summary'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/'
     | '/privacy'
     | '/signin'
+    | '/gold'
     | '/history'
     | '/settings'
     | '/summary'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/privacy'
     | '/signin'
+    | '/_app/gold'
     | '/_app/history'
     | '/_app/settings'
     | '/_app/summary'
@@ -212,6 +224,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/gold': {
+      id: '/_app/gold'
+      path: '/gold'
+      fullPath: '/gold'
+      preLoaderRoute: typeof AppGoldRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/history': {
       id: '/_app/history'
@@ -294,6 +313,7 @@ const AppWalletsRouteWithChildren = AppWalletsRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppGoldRoute: typeof AppGoldRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSummaryRoute: typeof AppSummaryRoute
@@ -304,6 +324,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppGoldRoute: AppGoldRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSummaryRoute: AppSummaryRoute,

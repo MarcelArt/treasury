@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { onTestFinished } from 'vitest'
 import type { RenderResult } from '@testing-library/react'
 import type { AnyRouter } from '@tanstack/react-router'
@@ -56,17 +57,26 @@ export async function renderApp(
   await seed?.(repo)
 
   const ledger = { db, repo, accountId: TEST_SESSION.accountId }
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retryDelay: 0,
+      },
+    },
+  })
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <ServicesProvider services={services}>
-        <DeviceProviders>
-          <SessionProvider>
-            <LedgerProvider value={ledger}>
-              {children}
-              <Toaster />
-            </LedgerProvider>
-          </SessionProvider>
-        </DeviceProviders>
+        <QueryClientProvider client={queryClient}>
+          <DeviceProviders>
+            <SessionProvider>
+              <LedgerProvider value={ledger}>
+                {children}
+                <Toaster />
+              </LedgerProvider>
+            </SessionProvider>
+          </DeviceProviders>
+        </QueryClientProvider>
       </ServicesProvider>
     )
   }

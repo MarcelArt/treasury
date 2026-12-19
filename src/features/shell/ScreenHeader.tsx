@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Eye, EyeOff, PanelLeft } from 'lucide-react'
+import { Link, useLocation } from '@tanstack/react-router'
+import { Eye, EyeOff, PanelLeft, Settings } from 'lucide-react'
 import { AppMark } from '#/components/AppMark'
 import { Button } from '#/components/ui/button'
 import { SyncIndicator } from '#/features/sync/SyncIndicator'
@@ -31,6 +32,7 @@ export interface ScreenHeaderProps {
 export function ScreenHeader({ title, titleId, brand = false, leading, meta, actions, children }: ScreenHeaderProps) {
   const { m } = useI18n()
   const { sidebarCollapsed, privacyMode } = useDeviceSettings()
+  const onSettings = useLocation({ select: (location) => location.pathname === '/settings' })
   const rightSlot = actions ?? children
 
   return (
@@ -67,6 +69,18 @@ export function ScreenHeader({ title, titleId, brand = false, leading, meta, act
         >
           {privacyMode ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
         </Button>
+        {!onSettings && (
+          <Button
+            asChild
+            variant="ghost"
+            size="icon-sm"
+            className="size-7 text-muted-foreground hover:text-foreground md:hidden"
+          >
+            <Link to="/settings" aria-label={m.nav.settings}>
+              <Settings className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
         {rightSlot ? (
           rightSlot
         ) : (

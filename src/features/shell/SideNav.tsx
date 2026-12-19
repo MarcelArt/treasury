@@ -14,7 +14,7 @@ import { useI18n } from '#/lib/i18n/i18n'
 import { walletBalances } from '#/lib/ledger/balance'
 import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
-import { NAV_ITEMS } from './nav-items'
+import { SIDE_NAV_ITEMS } from './nav-items'
 import type { NavKey } from './nav-items'
 
 const NAV_ICONS: Record<NavKey, LucideIcon> = {
@@ -69,7 +69,7 @@ export function SideNav() {
       </div>
 
       <nav aria-label={m.nav.label} className="flex flex-col gap-0.5 p-2">
-        {NAV_ITEMS.map((item) => {
+        {SIDE_NAV_ITEMS.map((item) => {
           const NavIcon = NAV_ICONS[item.key]
           return (
             <Tooltip key={item.key}>
