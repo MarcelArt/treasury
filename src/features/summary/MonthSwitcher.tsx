@@ -25,7 +25,7 @@ export function MonthSwitcher({
       <div
         role="group"
         aria-label={m.summary.month}
-        className="inline-flex h-9 items-center gap-1 rounded-md border border-border bg-card px-1 md:h-8"
+        className="inline-flex h-10 items-center gap-1 rounded-md border border-border bg-card px-1 md:h-9"
       >
         <Button
           type="button"
@@ -54,7 +54,7 @@ export function MonthSwitcher({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-8 text-xs text-muted-foreground hover:text-foreground"
+          className="h-9 text-xs text-muted-foreground hover:text-foreground"
           onClick={() => onChange(currentMonth)}
         >
           {m.summary.backToThisMonth}

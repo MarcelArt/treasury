@@ -57,7 +57,7 @@ export function GoldHoldingsList({
     <section aria-labelledby={titleId} className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2">
-          <h2 id={titleId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h2 id={titleId} className="text-[15px] font-semibold text-foreground">
             {m.gold.holdings}
           </h2>
           {holdings.length > 0 && (
@@ -160,7 +160,7 @@ export function GoldHoldingsList({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        className="size-7 text-muted-foreground hover:text-foreground"
+                        className="size-8 text-muted-foreground hover:text-foreground"
                         aria-label={m.gold.edit}
                         disabled={!onEdit}
                         onClick={() => onEdit?.(holding)}
@@ -171,7 +171,7 @@ export function GoldHoldingsList({
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        className="size-7 text-muted-foreground hover:text-destructive"
+                        className="size-8 text-muted-foreground hover:text-destructive"
                         aria-label={m.gold.delete}
                         disabled={!onDelete}
                         onClick={() => onDelete?.(holding)}
@@ -210,7 +210,7 @@ export function GoldHoldingsList({
                             {valuation.method === 'extrapolated' && !privacyMode && (
                               <span
                                 title={m.gold.estimatedFromOneGram}
-                                className="text-[11px] font-normal text-muted-foreground"
+                                className="text-xs font-normal text-muted-foreground"
                               >
                                 {m.gold.estimatedShort}
                               </span>
@@ -233,7 +233,7 @@ export function GoldHoldingsList({
                                 variant="outline"
                                 data-pl-badge="true"
                                 className={cn(
-                                  'px-1.5 py-0 text-[11px] tabular-nums',
+                                  'px-1.5 py-0 text-xs tabular-nums',
                                   isGain
                                     ? 'border-income/30 bg-income-muted text-income'
                                     : 'border-expense/40 bg-expense-muted text-expense',

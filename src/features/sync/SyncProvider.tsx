@@ -19,7 +19,7 @@ export interface SyncApi {
   pending: number
   /**
    * Sync now, from a click handler only: when the token has run out it first
-   * opens the Google popup (Reconnect Drive). Failures show a toast.
+   * opens the Google popup to reconnect, then syncs. Failures show a toast.
    */
   syncNow(): Promise<void>
   /** Syncs if the rules allow it; never opens a popup. Step 14 calls it after an import. */
@@ -64,7 +64,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [controller])
   const state = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState)
 
-  // When the token runs out, show Reconnect Drive now rather than at the next tick.
+  // When the token runs out, show the mustard Sync now button now rather than at the next tick.
   const hadToken = useRef(hasValidToken)
   useEffect(() => {
     if (hadToken.current && !hasValidToken) void controller.trigger('interval')

@@ -34,9 +34,9 @@ function walletMonogram(name: string): string {
 
 /**
  * Tablet & Desktop sidebar navigation:
- * - Tablet (768–1023px): 56px icon rail with tooltips and wallet monograms.
- * - Desktop (>= 1024px): 212px expanded sidebar with Active wallets + live balances,
- *   or 52px collapsed icon rail (persisted per device via `sidebarCollapsed`).
+ * - Tablet (768–1023px): 64px icon rail with tooltips and wallet monograms.
+ * - Desktop (>= 1024px): 232px expanded sidebar with Active wallets + live balances,
+ *   or 60px collapsed icon rail (persisted per device via `sidebarCollapsed`).
  */
 export function SideNav() {
   const { m } = useI18n()
@@ -47,20 +47,20 @@ export function SideNav() {
     <aside
       data-collapsed={sidebarCollapsed ? 'true' : 'false'}
       className={cn(
-        'sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex md:w-[56px]',
-        sidebarCollapsed ? 'lg:w-[52px]' : 'lg:w-[212px]',
+        'sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex md:w-[64px]',
+        sidebarCollapsed ? 'lg:w-[60px]' : 'lg:w-[232px]',
       )}
     >
       <div
         className={cn(
-          'flex h-[calc(2.75rem+var(--sa-top))] flex-none items-center gap-2 border-b border-sidebar-border pt-[var(--sa-top)]',
+          'flex h-[calc(3.25rem+var(--sa-top))] flex-none items-center gap-2.5 border-b border-sidebar-border pt-[var(--sa-top)]',
           sidebarCollapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
         )}
       >
-        <AppMark size={24} className="rounded-md" />
+        <AppMark size={28} className="rounded-md" />
         <span
           className={cn(
-            'truncate text-sm font-semibold tracking-[-0.01em] text-sidebar-foreground',
+            'truncate text-[17px] font-semibold tracking-[-0.01em] text-sidebar-foreground',
             sidebarCollapsed ? 'hidden' : 'hidden lg:inline',
           )}
         >
@@ -78,10 +78,10 @@ export function SideNav() {
                   to={item.to}
                   activeOptions={{ exact: item.exact }}
                   className={cn(
-                    'flex items-center rounded-md border text-[13px] no-underline transition-colors',
+                    'flex items-center rounded-md border text-[14px] no-underline transition-colors',
                     sidebarCollapsed
-                      ? 'h-[34px] justify-center px-0'
-                      : 'h-[34px] justify-center px-0 lg:h-[30px] lg:justify-start lg:gap-2 lg:px-2',
+                      ? 'h-10 justify-center px-0'
+                      : 'h-10 justify-center px-0 lg:h-9 lg:justify-start lg:gap-2.5 lg:px-2.5',
                   )}
                   activeProps={{
                     className:
@@ -92,7 +92,7 @@ export function SideNav() {
                       'border-transparent font-medium text-muted-foreground hover:bg-muted hover:text-sidebar-foreground',
                   }}
                 >
-                  <NavIcon className="size-4 flex-none" aria-hidden="true" />
+                  <NavIcon className="size-[18px] flex-none" aria-hidden="true" />
                   <span className={sidebarCollapsed ? 'sr-only' : 'sr-only lg:not-sr-only lg:truncate'}>
                     {m.nav[item.key]}
                   </span>
@@ -140,11 +140,11 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
               type="button"
               variant="ghost"
               size="icon"
-              className="size-6 text-muted-foreground hover:text-sidebar-foreground"
+              className="size-7 text-muted-foreground hover:text-sidebar-foreground"
               aria-label={m.wallets.newWallet}
               onClick={() => setCreatingWallet(true)}
             >
-              <Plus className="size-3.5" />
+              <Plus className="size-4" />
             </Button>
           </div>
         )}
@@ -157,10 +157,10 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
                   to="/wallets/$walletId"
                   params={{ walletId: wallet.id }}
                   className={cn(
-                    'flex items-center rounded-md border text-[13px] no-underline transition-colors',
+                    'flex items-center rounded-md border text-[14px] no-underline transition-colors',
                     collapsed
-                      ? 'h-[34px] justify-center px-0'
-                      : 'h-[34px] justify-center px-0 lg:h-8 lg:justify-between lg:gap-2 lg:px-2',
+                      ? 'h-10 justify-center px-0'
+                      : 'h-10 justify-center px-0 lg:h-9 lg:justify-between lg:gap-2 lg:px-2.5',
                   )}
                   activeProps={{
                     className:

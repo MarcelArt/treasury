@@ -193,7 +193,7 @@ export function FilterSheet({
                   value={filters.from ?? ''}
                   max={filters.to}
                   onChange={(e) => update({ from: e.target.value || undefined })}
-                  className="h-8 text-xs"
+                  className="h-9 text-xs"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -204,7 +204,7 @@ export function FilterSheet({
                   value={filters.to ?? ''}
                   min={filters.from}
                   onChange={(e) => update({ to: e.target.value || undefined })}
-                  className="h-8 text-xs"
+                  className="h-9 text-xs"
                 />
               </label>
             </div>

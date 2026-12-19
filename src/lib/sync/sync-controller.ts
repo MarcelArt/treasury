@@ -48,7 +48,7 @@ const ALWAYS: ReadonlySet<SyncTrigger> = new Set(['open', 'online', 'manual'])
 /**
  * Decides when to sync (step 13, "Controller"). It never asks for a token:
  * without a valid one it reports `needs-reconnect` and waits for the person
- * to tap Reconnect Drive.
+ * to tap Sync now, which reconnects first.
  */
 export function createSyncController(deps: SyncControllerDeps): SyncController {
   const intervalMs = deps.intervalMs ?? SYNC_INTERVAL_MS

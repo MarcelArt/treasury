@@ -63,7 +63,7 @@ export function TagsScreen() {
 
         {tags && tags.length > 0 && (
           <>
-            <InputGroup className="h-9 max-w-sm md:h-8">
+            <InputGroup className="h-10 max-w-sm md:h-9">
               <InputGroupAddon align="inline-start">
                 <SearchIcon className="size-3.5" aria-hidden="true" />
               </InputGroupAddon>

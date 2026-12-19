@@ -144,7 +144,7 @@ My Drive › .treasury › treasury-data.json
 
 **What Treasury can see.** The `drive.file` permission lets Treasury see only the folder and file it created itself. It can't list, open or change anything else in your Drive.
 
-**Reconnect Drive.** Google's access token for a browser app lasts about an hour, with no way to renew it silently. When it runs out, the sync indicator turns into **Reconnect Drive**. Tap it: Google's popup opens with your account already chosen, and the sync carries on. Until you do, changes stay safe on the device. Treasury never opens the popup by itself.
+**Sync now.** Google's access token for a browser app lasts about an hour, with no way to renew it silently. When it runs out, the sync indicator turns into a mustard **Sync now** button (on Home, in the side nav, and in Settings). Tap it: Google's popup opens with your account already chosen, and the sync runs in the same tap. Until you do, changes stay safe on the device. Treasury never opens the popup by itself.
 
 **Removing Treasury's access.** Open [myaccount.google.com/connections](https://myaccount.google.com/connections) (your Google Account's list of third-party apps with access), choose **Treasury**, and remove its access. Your Drive file stays where it is; delete it yourself if you no longer want it.
 

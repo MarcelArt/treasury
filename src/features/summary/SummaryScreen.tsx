@@ -122,7 +122,7 @@ export function SummaryScreen({
                   <section aria-labelledby={`${chartCurrencyId}-title`} className="min-w-0">
                     <Card className="gap-3 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 id={`${chartCurrencyId}-title`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                        <h2 id={`${chartCurrencyId}-title`} className="text-[15px] font-semibold text-foreground">
                           {m.summary.lastSixMonths}
                         </h2>
                         {data.currencies.length > 1 && (

@@ -153,7 +153,7 @@ export function WalletDetail({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="size-7 flex-none text-muted-foreground hover:text-foreground lg:hidden"
+          className="touch-hit size-8 flex-none text-muted-foreground hover:text-foreground lg:hidden"
           aria-label={m.wallets.switchWallet}
         >
           <ChevronsUpDownIcon className="size-4" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function WalletDetail({
         amount={ledger.walletBalance}
         currency={wallet.currency}
         tone="balance"
-        className="text-[15px] font-semibold"
+        className="text-[17px] font-semibold"
       />
       {ledger.walletBalance < 0 && !privacyMode && (
         <Badge variant="outline" className="border-expense/40 bg-expense-muted text-expense">

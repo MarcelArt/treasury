@@ -4,24 +4,37 @@ import { Button } from '#/components/ui/button'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { useAllEntries, useGoldHoldings, useWallets } from '#/lib/db/hooks'
 import { useLedger } from '#/lib/db/ledger-context'
-import type { GoldBrand, GoldHolding } from '#/lib/gold/types'
+import type { GoldHolding } from '#/lib/gold/types'
 import { useLatestGoldPrice } from '#/lib/gold/use-gold-prices'
 import { summarizeGoldPortfolio } from '#/lib/gold/valuation'
 import { useI18n } from '#/lib/i18n/i18n'
 import { AddGoldHoldingOverlay, EditGoldHoldingOverlay, deleteGoldHoldingWithUndo } from './GoldHoldingOverlay'
+import { GoldHistorySection } from './GoldHistorySection'
 import { GoldHoldingsList } from './GoldHoldingsList'
 import type { GoldBrandFilter } from './GoldHoldingsList'
 import { GoldPriceCards } from './GoldPriceCards'
 import { GoldPriceTableOverlay } from './GoldPriceTableOverlay'
 import { GoldSummaryCard } from './GoldSummaryCard'
+import type { GoldSearch } from './gold-search'
 
 /**
  * `/gold` portfolio screen:
  * - Portfolio KPI summary (Current value, Invested, Profit/Loss, Weight, Count)
- * - Today's 1g Antam & UBS Buy/Buyback price cards with full denomination Price Table overlay
+ * - History chart: the person's gold value against what it cost, or a brand's price per gram (URL-backed)
+ * - Today's 1g Antam & UBS Buy/Buyback price cards with full denomination Price Table overlay (`?prices=`)
  * - Filterable holdings list with per-holding P/L, linked wallet indicators, and Add/Edit/Delete overlays
  */
-export function GoldScreen() {
+export function GoldScreen({
+  search: searchProp,
+  onSearchChange: onSearchChangeProp,
+}: {
+  search?: GoldSearch
+  onSearchChange?: (next: GoldSearch, opts?: { replace?: boolean }) => void
+} = {}) {
+  // The route passes URL state; without it (tests, previews) the screen keeps its own.
+  const [localSearch, setLocalSearch] = useState<GoldSearch>({})
+  const search = onSearchChangeProp ? (searchProp ?? {}) : localSearch
+  const onSearchChange = onSearchChangeProp ?? ((next: GoldSearch) => setLocalSearch(next))
   const { m } = useI18n()
   const { repo } = useLedger()
   const holdings = useGoldHoldings()
@@ -30,7 +43,6 @@ export function GoldScreen() {
   const { snapshot, isOfflineFallback, isLoading, isFetching, error, refetch } = useLatestGoldPrice()
 
   const [brandFilter, setBrandFilter] = useState<GoldBrandFilter>('all')
-  const [priceTableBrand, setPriceTableBrand] = useState<GoldBrand | null>(null)
   const [addingGold, setAddingGold] = useState(false)
   const [editingHoldingId, setEditingHoldingId] = useState<string | null>(null)
   const deletingIds = useRef(new Set<string>())
@@ -64,6 +76,16 @@ export function GoldScreen() {
       <div className="flex min-w-0 flex-col gap-4 p-3 md:p-4">
         {holdings && <GoldSummaryCard summary={summary} hasPrices={snapshot !== null} />}
 
+        {holdings && (
+          <GoldHistorySection
+            holdings={holdings}
+            view={search.chart ?? 'value'}
+            range={search.range ?? '3m'}
+            brand={search.brand ?? 'antam'}
+            onChange={(next) => onSearchChange({ ...search, ...next }, { replace: true })}
+          />
+        )}
+
         <GoldPriceCards
           snapshot={snapshot}
           isOfflineFallback={isOfflineFallback}
@@ -71,7 +93,7 @@ export function GoldScreen() {
           isFetching={isFetching}
           error={error}
           onRefresh={() => void refetch()}
-          onSelectBrand={setPriceTableBrand}
+          onSelectBrand={(brand) => onSearchChange({ ...search, prices: brand })}
         />
 
         {holdings && (
@@ -90,12 +112,12 @@ export function GoldScreen() {
       </div>
 
       <GoldPriceTableOverlay
-        brand={priceTableBrand}
+        brand={search.prices ?? null}
         snapshot={snapshot}
         isOfflineFallback={isOfflineFallback}
-        open={priceTableBrand !== null}
+        open={search.prices !== undefined}
         onOpenChange={(open) => {
-          if (!open) setPriceTableBrand(null)
+          if (!open) onSearchChange({ ...search, prices: undefined }, { replace: true })
         }}
       />
 

@@ -69,6 +69,18 @@ export function formatGoldDateTime(iso: string, intlLocale: string): string {
   return getDateTimeFormatter(intlLocale).format(new Date(iso))
 }
 
+const dateFormatters = new Map<string, Intl.DateTimeFormat>()
+
+/** Formats an ISO timestamp as a date only, e.g. `Sep 20, 2026` (en-US) or `20 Sep 2026` (id-ID). */
+export function formatGoldDate(iso: string, intlLocale: string): string {
+  let formatter = dateFormatters.get(intlLocale)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short', year: 'numeric' })
+    dateFormatters.set(intlLocale, formatter)
+  }
+  return formatter.format(new Date(iso))
+}
+
 /** Localized display label for a gold brand. */
 export function goldBrandLabel(brand: GoldBrand, m: Messages): string {
   return brand === 'antam' ? m.gold.antam : m.gold.ubs

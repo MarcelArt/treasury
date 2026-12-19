@@ -81,7 +81,7 @@ export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTot
                   )}
                 >
                   <dt className="text-xs font-medium text-muted-foreground">{m.entries.income}</dt>
-                  <dd className="truncate text-[15px] font-semibold tabular-nums">
+                  <dd className="truncate text-[17px] font-semibold tabular-nums">
                     <AmountText
                       amount={card.income}
                       currency={card.currency}
@@ -91,7 +91,7 @@ export function CurrencyCards({ cards, monthName }: { cards: readonly MonthlyTot
                 </div>
                 <div className="flex flex-col gap-0.5 px-3.5 py-2.5">
                   <dt className="text-xs font-medium text-muted-foreground">{m.entries.expense}</dt>
-                  <dd className="truncate text-[15px] font-semibold tabular-nums">
+                  <dd className="truncate text-[17px] font-semibold tabular-nums">
                     <AmountText
                       amount={card.expense}
                       currency={card.currency}

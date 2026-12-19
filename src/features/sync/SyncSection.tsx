@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { CloudIcon, RefreshCwIcon } from 'lucide-react'
+import { CloudSyncIcon, RefreshCwIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { SettingsSection } from '#/features/settings/SettingsSection'
 import { Button } from '#/components/ui/button'
@@ -39,8 +39,8 @@ export function SyncSection() {
   if (view === 'reconnect') {
     action = (
       <Button type="button" size="sm" className="self-start sm:self-center" onClick={syncNow}>
-        <CloudIcon data-icon="inline-start" aria-hidden="true" />
-        {m.sync.reconnect}
+        <CloudSyncIcon data-icon="inline-start" aria-hidden="true" />
+        {m.sync.syncNow}
       </Button>
     )
   } else if (view === 'rate-limited' || view === 'remote-format' || view === 'failed') {
@@ -53,7 +53,7 @@ export function SyncSection() {
   } else if (view !== 'offline' && view !== 'syncing') {
     action = (
       <Button type="button" variant="outline" size="sm" className="self-start sm:self-center" onClick={syncNow}>
-        <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
+        <CloudSyncIcon data-icon="inline-start" aria-hidden="true" />
         {m.sync.syncNow}
       </Button>
     )

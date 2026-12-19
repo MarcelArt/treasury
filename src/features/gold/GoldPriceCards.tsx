@@ -48,7 +48,7 @@ export function GoldPriceCards({
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div className="flex items-baseline gap-1.5">
-          <h2 id={titleId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h2 id={titleId} className="text-[15px] font-semibold text-foreground">
             {m.gold.todaysPrices}
           </h2>
           <span className="text-xs text-muted-foreground">· {m.gold.perGram}</span>
@@ -70,7 +70,7 @@ export function GoldPriceCards({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="size-7 text-muted-foreground hover:text-foreground"
+            className="size-8 text-muted-foreground hover:text-foreground"
             aria-label={m.gold.refreshPrices}
             disabled={isFetching}
             onClick={onRefresh}

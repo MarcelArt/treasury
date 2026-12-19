@@ -1,4 +1,4 @@
-import { desc } from 'drizzle-orm'
+import { asc, desc } from 'drizzle-orm'
 import { getDb, type Database } from '../db/client'
 import { goldPrices } from '../db/schema'
 import { parseGoldPriceSnapshot } from './scraper'
@@ -6,6 +6,8 @@ import type { GoldPriceSnapshot } from './types'
 
 export interface GoldPriceStore {
   getLatest(): Promise<GoldPriceSnapshot | null>
+  /** Every stored snapshot, oldest first. */
+  listAll(): Promise<GoldPriceSnapshot[]>
   insert(input: Omit<GoldPriceSnapshot, 'id'>): Promise<GoldPriceSnapshot>
 }
 
@@ -35,6 +37,21 @@ export class DrizzleGoldPriceStore implements GoldPriceStore {
       .limit(1)
 
     return row ? { ...row, retrievedAt: toIsoTimestamp(row.retrievedAt) } : null
+  }
+
+  async listAll(): Promise<GoldPriceSnapshot[]> {
+    const rows = await this.resolveDb()
+      .select({
+        id: goldPrices.id,
+        retrievedAt: goldPrices.retrievedAt,
+        sources: goldPrices.sources,
+        buy: goldPrices.buy,
+        buyBack: goldPrices.buyBack,
+      })
+      .from(goldPrices)
+      .orderBy(asc(goldPrices.retrievedAt), asc(goldPrices.id))
+
+    return rows.map((row) => ({ ...row, retrievedAt: toIsoTimestamp(row.retrievedAt) }))
   }
 
   async insert(input: Omit<GoldPriceSnapshot, 'id'>): Promise<GoldPriceSnapshot> {

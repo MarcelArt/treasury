@@ -50,7 +50,7 @@ export function TagBreakdown({
           <section key={currency} aria-labelledby={headingId}>
             <Card className="gap-0 overflow-hidden py-0">
               <div className="border-b border-border bg-muted/40 px-3.5 py-2">
-                <h2 id={headingId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <h2 id={headingId} className="text-[15px] font-semibold text-foreground">
                   {m.summary.byTag(currency)}
                 </h2>
               </div>

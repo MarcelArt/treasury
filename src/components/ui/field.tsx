@@ -31,7 +31,7 @@ function FieldLegend({
       className={cn(
         "mb-2 font-medium",
         "data-[variant=legend]:text-sm",
-        "data-[variant=label]:text-[13px]",
+        "data-[variant=label]:text-[14px]",
         className
       )}
       {...props}
@@ -128,7 +128,7 @@ function FieldTitle({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="field-label"
       className={cn(
-        "flex w-fit items-center gap-2 text-[13px] leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
+        "flex w-fit items-center gap-2 text-[14px] leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
         className
       )}
       {...props}

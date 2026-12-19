@@ -14,7 +14,7 @@ const NAV_ICONS: Record<NavKey, LucideIcon> = {
   settings: Settings,
 }
 
-/** Phone navigation (below 768px): compact 52px five-tab bar above the home indicator. */
+/** Phone navigation (below 768px): 60px five-tab bar above the home indicator. */
 export function BottomNav() {
   const { m } = useI18n()
   return (
@@ -29,14 +29,14 @@ export function BottomNav() {
             key={item.key}
             to={item.to}
             activeOptions={{ exact: item.exact }}
-            className="relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs leading-[1.15] no-underline"
+            className="relative flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-[1.15] no-underline"
             activeProps={{
               className:
-                'font-semibold text-foreground before:absolute before:top-0 before:inset-x-3 before:h-0.5 before:bg-primary',
+                'font-semibold text-foreground before:absolute before:top-0 before:inset-x-4 before:h-0.5 before:rounded-b-sm before:bg-primary',
             }}
             inactiveProps={{ className: 'font-medium text-muted-foreground' }}
           >
-            <NavIcon className="size-[18px] flex-none" strokeWidth={1.9} aria-hidden="true" />
+            <NavIcon className="size-[22px] flex-none" strokeWidth={1.8} aria-hidden="true" />
             <span className="max-w-full truncate">{m.nav[item.key]}</span>
           </Link>
         )

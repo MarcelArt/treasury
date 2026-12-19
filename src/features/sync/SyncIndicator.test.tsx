@@ -25,7 +25,7 @@ interface Row {
   name: string
   state: Omit<SyncState, 'lastSyncedAt'>
   pending: number
-  /** The compact text, or the Reconnect Drive key. */
+  /** The compact status text, or the Sync now key while Drive is not connected. */
   en: string
   id: string
   /** Text the Settings section adds, and its one action (null: none). */
@@ -84,13 +84,13 @@ const ROWS: Row[] = [
     name: 'needs reconnect',
     state: { phase: 'needs-reconnect', error: null },
     pending: 1,
-    en: 'Reconnect Drive',
-    id: 'Hubungkan ulang Drive',
+    en: 'Sync now',
+    id: 'Sinkronkan',
     enBody:
-      'Google asks Treasury to reconnect to Drive about once an hour. Your changes stay safe on this device until you do.',
+      'Google asks Treasury to connect to Drive again about once an hour. Tap Sync now to connect and sync. Your changes stay safe on this device until then.',
     idBody: id.sync.reconnectBody,
-    enAction: 'Reconnect Drive',
-    idAction: id.sync.reconnect,
+    enAction: 'Sync now',
+    idAction: id.sync.syncNow,
   },
   {
     name: 'rate limited',
@@ -148,10 +148,14 @@ describe('SyncIndicator and SyncSection', () => {
       const action = language === 'en' ? row.enAction : row.idAction
 
       const indicator = screen.getByTestId('indicator')
+      const syncNowName = language === 'en' ? 'Sync now' : id.sync.syncNow
       if (row.state.phase === 'needs-reconnect') {
         expect(within(indicator).getByRole('button', { name: compact })).toBeInTheDocument()
       } else {
         expect(within(indicator).getByRole('status')).toHaveTextContent(compact)
+        // Sync now stays one tap away on the indicator, except while syncing or offline.
+        const canSync = row.state.phase !== 'syncing' && row.state.phase !== 'offline'
+        expect(within(indicator).queryAllByRole('button', { name: syncNowName })).toHaveLength(canSync ? 1 : 0)
       }
 
       const section = screen.getByRole('region', { name: language === 'en' ? 'Sync' : id.sync.title })
@@ -204,7 +208,7 @@ describe('SyncIndicator and SyncSection', () => {
   })
 })
 
-describe('Reconnect Drive', () => {
+describe('Sync now without a valid token', () => {
   /** Signed in, but the token has run out: the state after an hour. */
   async function renderExpired() {
     sessionStore.setSession(TEST_SESSION)
@@ -230,7 +234,7 @@ describe('Reconnect Drive', () => {
     const user = userEvent.setup()
     const { auth, drive, repo } = await renderExpired()
 
-    const key = await screen.findByRole('button', { name: 'Reconnect Drive' })
+    const key = await screen.findByRole('button', { name: 'Sync now' })
     expect(auth.calls).toEqual([])
     expect(drive.calls).toEqual([])
 
@@ -249,13 +253,13 @@ describe('Reconnect Drive', () => {
     const { drive } = await renderExpired()
     drive.user = { ...drive.user, permissionId: 'someone-else' }
 
-    await user.click(await screen.findByRole('button', { name: 'Reconnect Drive' }))
+    await user.click(await screen.findByRole('button', { name: 'Sync now' }))
 
     await waitFor(() =>
       expect(toast.get()?.message).toBe("That's a different Google account. Choose ani@example.com to reconnect."),
     )
     expect(drive.calls).toEqual(['getAbout'])
-    expect(screen.getByRole('button', { name: 'Reconnect Drive' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sync now' })).toBeInTheDocument()
   })
 
   it('stays quiet when the person closes the popup', async () => {
@@ -263,7 +267,7 @@ describe('Reconnect Drive', () => {
     const { auth, drive } = await renderExpired()
     auth.nextResult = new AuthError('popup_closed')
 
-    await user.click(await screen.findByRole('button', { name: 'Reconnect Drive' }))
+    await user.click(await screen.findByRole('button', { name: 'Sync now' }))
 
     await waitFor(() => expect(auth.calls).toHaveLength(1))
     expect(toast.get()).toBeNull()

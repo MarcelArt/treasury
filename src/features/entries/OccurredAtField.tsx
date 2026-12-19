@@ -54,7 +54,7 @@ export function OccurredAtField({
 
   if (!open) {
     return (
-      <div className="flex h-9 items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 md:h-8">
+      <div className="flex h-10 items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 md:h-9">
         <span className="text-sm font-medium text-foreground">{m.entries.now}</span>
         <Button
           ref={changeKey}
@@ -66,7 +66,7 @@ export function OccurredAtField({
             focusNext.current = 'input'
             setOpen(true)
           }}
-          className="-mr-1.5 h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+          className="-mr-1.5 h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
         >
           <ClockIcon data-icon="inline-start" />
           {m.entries.changeTime}
@@ -105,7 +105,7 @@ export function OccurredAtField({
             focusNext.current = 'change'
             setOpen(false)
           }}
-          className="h-9 shrink-0 md:h-8"
+          className="h-10 shrink-0 md:h-9"
         >
           {m.entries.useNow}
         </Button>

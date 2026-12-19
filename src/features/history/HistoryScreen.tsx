@@ -177,7 +177,7 @@ export function HistoryScreen({
       <div className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
         {isTablet ? (
           <div className="flex flex-wrap items-center gap-2">
-            <InputGroup className="h-8 w-48 lg:w-60">
+            <InputGroup className="h-9 w-48 lg:w-60">
               <InputGroupAddon align="inline-start">
                 <SearchIcon className="size-3.5" aria-hidden="true" />
               </InputGroupAddon>
@@ -189,7 +189,7 @@ export function HistoryScreen({
                 aria-label={m.history.searchPlaceholder}
                 autoComplete="off"
                 spellCheck={false}
-                className="text-[13px]"
+                className="text-[14px]"
               />
               {query !== '' && (
                 <InputGroupAddon align="inline-end">
@@ -206,7 +206,7 @@ export function HistoryScreen({
                 applyFilters({ ...filters, wallet: value === ALL_WALLETS_VALUE ? undefined : value })
               }
             >
-              <SelectTrigger aria-label={m.entries.wallet} className="h-8 min-w-[150px]">
+              <SelectTrigger aria-label={m.entries.wallet} className="h-9 min-w-[150px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -240,7 +240,7 @@ export function HistoryScreen({
 
             <Popover>
               <PopoverTrigger asChild>
-                <Button type="button" variant={hasDateFilter ? 'secondary' : 'outline'} size="sm" className="h-8">
+                <Button type="button" variant={hasDateFilter ? 'secondary' : 'outline'} size="sm" className="h-9">
                   <CalendarIcon className="size-3.5" aria-hidden="true" />
                   <span>{dateLabel}</span>
                 </Button>
@@ -270,7 +270,7 @@ export function HistoryScreen({
                         value={filters.from ?? ''}
                         max={filters.to}
                         onChange={(e) => applyFilters({ ...filters, from: e.target.value || undefined })}
-                        className="h-8 text-xs"
+                        className="h-9 text-xs"
                       />
                     </label>
                     <label className="flex flex-col gap-1">
@@ -281,7 +281,7 @@ export function HistoryScreen({
                         value={filters.to ?? ''}
                         min={filters.from}
                         onChange={(e) => applyFilters({ ...filters, to: e.target.value || undefined })}
-                        className="h-8 text-xs"
+                        className="h-9 text-xs"
                       />
                     </label>
                   </div>
@@ -308,7 +308,7 @@ export function HistoryScreen({
                   type="button"
                   variant={selectedTags.length > 0 ? 'secondary' : 'outline'}
                   size="sm"
-                  className="h-8"
+                  className="h-9"
                 >
                   <TagIcon className="size-3.5" aria-hidden="true" />
                   <span>{m.entries.tags}</span>
@@ -345,7 +345,7 @@ export function HistoryScreen({
             </Popover>
 
             {filteredEmpty && (
-              <Button type="button" variant="ghost" size="sm" className="h-8 text-muted-foreground" onClick={clearAll}>
+              <Button type="button" variant="ghost" size="sm" className="h-9 text-muted-foreground" onClick={clearAll}>
                 <RotateCcwIcon className="size-3.5" aria-hidden="true" />
                 <span>{m.history.clearAll}</span>
               </Button>

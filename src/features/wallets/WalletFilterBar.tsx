@@ -180,7 +180,7 @@ export function WalletFilterBar({
             value={search.from ?? ''}
             max={search.to}
             onChange={(e) => update({ from: e.target.value || undefined })}
-            className="h-8 text-xs"
+            className="h-9 text-xs"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -191,7 +191,7 @@ export function WalletFilterBar({
             value={search.to ?? ''}
             min={search.from}
             onChange={(e) => update({ to: e.target.value || undefined })}
-            className="h-8 text-xs"
+            className="h-9 text-xs"
           />
         </label>
       </div>
@@ -214,7 +214,7 @@ export function WalletFilterBar({
   if (isTablet) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <InputGroup className="h-8 w-48 lg:w-60">
+        <InputGroup className="h-9 w-48 lg:w-60">
           <InputGroupAddon align="inline-start">
             <SearchIcon className="size-3.5" aria-hidden="true" />
           </InputGroupAddon>
@@ -226,7 +226,7 @@ export function WalletFilterBar({
             aria-label={m.history.searchPlaceholder}
             autoComplete="off"
             spellCheck={false}
-            className="text-[13px]"
+            className="text-[14px]"
           />
           {query !== '' && (
             <InputGroupAddon align="inline-end">
@@ -239,7 +239,7 @@ export function WalletFilterBar({
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant={hasDateFilter ? 'secondary' : 'outline'} size="sm" className="h-8">
+            <Button type="button" variant={hasDateFilter ? 'secondary' : 'outline'} size="sm" className="h-9">
               <CalendarIcon className="size-3.5" aria-hidden="true" />
               <span>{dateLabel}</span>
             </Button>
@@ -272,7 +272,7 @@ export function WalletFilterBar({
               type="button"
               variant={selectedTags.length > 0 ? 'secondary' : 'outline'}
               size="sm"
-              className="h-8"
+              className="h-9"
             >
               <TagIcon className="size-3.5" aria-hidden="true" />
               <span>{m.entries.tags}</span>
@@ -312,7 +312,7 @@ export function WalletFilterBar({
           type="button"
           variant="outline"
           size="sm"
-          className="h-8"
+          className="h-9"
           onClick={() => update({ sort: sort === 'asc' ? 'desc' : 'asc' })}
         >
           {sort === 'asc' ? (
@@ -324,7 +324,7 @@ export function WalletFilterBar({
         </Button>
 
         {hasAnyFilter && (
-          <Button type="button" variant="ghost" size="sm" className="h-8 text-muted-foreground" onClick={resetAll}>
+          <Button type="button" variant="ghost" size="sm" className="h-9 text-muted-foreground" onClick={resetAll}>
             <RotateCcwIcon className="size-3.5" aria-hidden="true" />
             <span>{m.wallets.ledger.reset}</span>
           </Button>

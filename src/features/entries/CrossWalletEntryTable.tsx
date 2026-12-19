@@ -7,7 +7,7 @@ import type { Entry, Wallet } from '#/lib/ledger/types'
 import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { AmountText } from '#/features/money/AmountText'
-import { useIsTablet } from '#/features/shell/use-is-tablet'
+import { useIsDesktop, useIsTablet } from '#/features/shell/use-is-tablet'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
@@ -325,6 +325,23 @@ export function CrossWalletEntryMobileList({
       }),
     [intlLocale],
   )
+  // This year's entries leave the year out, so date, wallet and a tag fit on one line.
+  const thisYearFmt = useMemo(
+    () =>
+      new Intl.DateTimeFormat(intlLocale, {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }),
+    [intlLocale],
+  )
+  const currentYear = new Date().getFullYear()
+  const formatWhen = (iso: string) => {
+    const date = new Date(iso)
+    return (date.getFullYear() === currentYear ? thisYearFmt : dateTimeFmt).format(date)
+  }
 
   const total = totalCount ?? entries.length
 
@@ -360,7 +377,7 @@ export function CrossWalletEntryMobileList({
                     <span className="block truncate text-sm font-medium text-foreground">{entry.description}</span>
                     <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                       <time dateTime={entry.occurredAt} className="tabular-nums">
-                        {dateTimeFmt.format(new Date(entry.occurredAt))}
+                        {formatWhen(entry.occurredAt)}
                       </time>
                       {wallet && (
                         <Badge variant="outline" className="px-1.5 py-0 text-xs">
@@ -405,8 +422,16 @@ export function CrossWalletEntryMobileList({
   )
 }
 
-/** Responsive cross-wallet entry view: 5-column `Table` on Tablet/Desktop, stacked rows on Phone. */
-export function CrossWalletEntryView(props: CrossWalletEntryTableProps) {
+/**
+ * Responsive cross-wallet entry view: 5-column `Table` on Tablet/Desktop, stacked rows on Phone.
+ * `tableFrom="desktop"` keeps stacked rows on tablets too, for narrow sections such as Home's.
+ */
+export function CrossWalletEntryView({
+  tableFrom = 'tablet',
+  ...props
+}: CrossWalletEntryTableProps & { tableFrom?: 'tablet' | 'desktop' }) {
   const isTablet = useIsTablet()
-  return isTablet ? <CrossWalletEntryTable {...props} /> : <CrossWalletEntryMobileList {...props} />
+  const isDesktop = useIsDesktop()
+  const table = tableFrom === 'desktop' ? isDesktop : isTablet
+  return table ? <CrossWalletEntryTable {...props} /> : <CrossWalletEntryMobileList {...props} />
 }

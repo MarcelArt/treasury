@@ -26,7 +26,7 @@ Other capabilities (the accounting-book ledger, gold tracking) are real features
 - Phones below 768px use a bottom nav. Tablets (768–1023px) use an icon rail. Desktops (1024px and up) use a collapsible sidebar listing active wallets.
 - English and Bahasa Indonesia. Indonesian labels run about 30% longer. Number and currency formats follow the UI language (`Rp 1.250.000` in Indonesian, `IDR 1,250,000` in English).
 - Light and dark themes chosen by a System / Light / Dark setting. Settings are per device: they are not synced and not included in backups.
-- Google sign-in runs in the browser only, with an hourly Reconnect Drive prompt. The app never opens a popup by itself.
+- Google sign-in runs in the browser only, so Drive access lapses about hourly. One Sync now button, always in reach (Home header, side nav footer, Settings), reconnects when needed and then syncs. The app never opens a popup by itself.
 - Privacy mode is a per-device toggle that masks personal amounts while public gold market prices stay visible.
 
 ## Capabilities and Constraints

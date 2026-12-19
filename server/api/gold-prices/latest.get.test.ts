@@ -23,6 +23,9 @@ function makeStore(latest: GoldPriceSnapshot | null): GoldPriceStore {
     async getLatest() {
       return latest
     },
+    async listAll() {
+      return latest ? [latest] : []
+    },
     async insert() {
       throw new Error('insert should not be called by GET /latest')
     },

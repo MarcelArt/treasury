@@ -1,10 +1,20 @@
 import type { ReactNode } from 'react'
 
-/** One Settings section: a compact muted heading over its card/controls. */
-export function SettingsSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** One Settings section: a heading over its card/controls. `anchor` gives it a stable `#hash` to link to. */
+export function SettingsSection({
+  id,
+  title,
+  anchor,
+  children,
+}: {
+  id: string
+  title: string
+  anchor?: string
+  children: ReactNode
+}) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    <section id={anchor} aria-labelledby={id} className="flex scroll-mt-16 flex-col gap-2">
+      <h2 id={id} className="text-[15px] font-semibold text-foreground">
         {title}
       </h2>
       {children}

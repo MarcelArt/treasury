@@ -294,3 +294,88 @@ describe('GoldScreen', () => {
     expect(snapshot.entries.filter((e) => !e.deleted)).toHaveLength(1)
   })
 })
+
+describe('GoldScreen history', () => {
+  /** Three days of snapshots; the 5g Antam holding is worth 7,900,000 → 8,100,000 → 8,000,000. */
+  function history() {
+    const at = (day: number) => `2026-01-${String(day).padStart(2, '0')}T10:00:00.000Z`
+    const snap = (id: number, day: number, buyback5g: number, buyback1g: number) =>
+      makeGoldPriceSnapshot({
+        id,
+        retrievedAt: at(day),
+        buy: { antam: { '1': buyback1g + 100_000, '5': buyback5g + 400_000 }, ubs: { '1': 1_680_000 } },
+        buyBack: { antam: { '1': buyback1g, '5': buyback5g }, ubs: { '1': 1_570_000 } },
+      })
+    return [snap(1, 12, 7_900_000, 1_600_000), snap(2, 13, 8_100_000, 1_640_000), snap(3, 14, 8_000_000, 1_620_000)]
+  }
+
+  async function renderHistory(snapshots = history(), now = '2026-01-15T00:00:00.000Z') {
+    const client = new FakeGoldPriceClient(SNAPSHOT)
+    client.nextHistory = snapshots
+    const rendered = await renderApp(<GoldScreen />, {
+      path: '/gold',
+      services: { goldPrices: client, now: () => Date.parse(now) },
+      seed: async (repo) => {
+        await repo.addGoldHolding({ brand: 'antam', weightGrams: 5, buyPrice: 750_000_000, purchasedAt: '2026-01-10T08:00:00.000Z' })
+      },
+    })
+    return { ...rendered, client }
+  }
+
+  it("charts the person's gold value against what it cost, with a data table", async () => {
+    await renderHistory()
+
+    const section = await screen.findByRole('region', { name: 'History' })
+    const chart = await within(section).findByRole('img', { name: 'Your gold value over time' })
+    expect(chart).toBeInTheDocument()
+    // The readout leads with the latest value and its profit against the cost.
+    expect(plain(section.textContent)).toContain('IDR 8,000,000')
+    expect(plain(section.textContent)).toContain('+IDR 500,000')
+    expect(within(section).getByText('(+6.67%)')).toBeInTheDocument()
+
+    const table = within(section).getByRole('table', { name: 'Chart data' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows.map((row) => plain(within(row).getAllByRole('cell')[0].textContent))).toEqual([
+      'IDR 7,900,000',
+      'IDR 8,100,000',
+      'IDR 8,000,000',
+    ])
+  })
+
+  it('switches to the public price per gram, which stays visible in privacy mode', async () => {
+    const user = userEvent.setup()
+    deviceSettings.update({ privacyMode: true })
+    await renderHistory()
+
+    const section = await screen.findByRole('region', { name: 'History' })
+    await within(section).findByRole('img', { name: 'Your gold value over time' })
+    // Personal value is masked, the line's shape stays.
+    expect(section.textContent).not.toContain('8,000,000')
+
+    await user.click(within(section).getByRole('radio', { name: 'Price per gram' }))
+    await within(section).findByRole('img', { name: 'Antam price per gram over time' })
+    expect(plain(section.textContent)).toContain('IDR 1,620,000')
+    expect(plain(section.textContent)).toContain('+IDR 20,000')
+    expect(section.textContent).toContain('since Jan 12, 2026')
+  })
+
+  it('says when price history begins while there is only one snapshot', async () => {
+    await renderHistory(history().slice(0, 1))
+
+    const section = await screen.findByRole('region', { name: 'History' })
+    await waitFor(() => expect(section.textContent).toContain('Price history starts Jan 12, 2026'))
+    expect(within(section).queryByRole('img')).toBeNull()
+    // Ranges mean nothing yet, so they stay hidden.
+    expect(within(section).queryByRole('radiogroup', { name: 'Range' })).toBeNull()
+  })
+
+  it('tells a range without prices apart from history that has not started', async () => {
+    // Every snapshot is older than the default 3-month range.
+    await renderHistory(history(), '2026-06-01T00:00:00.000Z')
+
+    const section = await screen.findByRole('region', { name: 'History' })
+    await waitFor(() => expect(section.textContent).toContain('Fewer than two prices fall in this range'))
+    expect(section.textContent).not.toContain('Price history starts')
+    expect(within(section).getByRole('radiogroup', { name: 'Range' })).toBeInTheDocument()
+  })
+})

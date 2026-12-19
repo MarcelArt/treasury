@@ -250,25 +250,28 @@ export function MonthlyBarChart({
         </div>
       </div>
 
-      <table className="sr-only">
-        <caption>{m.summary.chartLabel(currency)}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{m.summary.month}</th>
-            <th scope="col">{m.entries.income}</th>
-            <th scope="col">{m.entries.expense}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {series.map((p) => (
-            <tr key={p.month}>
-              <th scope="row">{formatMonth(p.month, intlLocale)}</th>
-              <td>{money(p.income)}</td>
-              <td>{money(p.expense)}</td>
+      {/* sr-only on the wrapper: a table ignores the 1px box and would stretch the page. */}
+      <div className="sr-only">
+        <table>
+          <caption>{m.summary.chartLabel(currency)}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{m.summary.month}</th>
+              <th scope="col">{m.entries.income}</th>
+              <th scope="col">{m.entries.expense}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {series.map((p) => (
+              <tr key={p.month}>
+                <th scope="row">{formatMonth(p.month, intlLocale)}</th>
+                <td>{money(p.income)}</td>
+                <td>{money(p.expense)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

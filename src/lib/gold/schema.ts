@@ -66,6 +66,11 @@ export const goldPriceSnapshotSchema = z.object({
   buyBack: brandPriceMapsSchema,
 }) satisfies z.ZodType<GoldPriceSnapshot>
 
+/** `GET /api/gold-prices/history` and the device cache of it. */
+export const goldPriceHistorySchema = z.object({
+  snapshots: z.array(goldPriceSnapshotSchema),
+})
+
 /**
  * Returns `true` when `iso` is more than 60 seconds ahead of `nowMs`.
  * The 60-second tolerance accommodates `datetime-local` minute rounding.

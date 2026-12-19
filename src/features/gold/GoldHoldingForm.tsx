@@ -215,10 +215,10 @@ export function GoldHoldingForm({
             aria-labelledby={brandLabelId}
             className="w-full"
           >
-            <ToggleGroupItem value="antam" className="h-9 flex-1 md:h-8">
+            <ToggleGroupItem value="antam" className="h-10 flex-1 md:h-9">
               {m.gold.antam}
             </ToggleGroupItem>
-            <ToggleGroupItem value="ubs" className="h-9 flex-1 md:h-8">
+            <ToggleGroupItem value="ubs" className="h-10 flex-1 md:h-9">
               {m.gold.ubs}
             </ToggleGroupItem>
           </ToggleGroup>

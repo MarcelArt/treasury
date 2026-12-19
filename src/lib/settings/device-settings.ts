@@ -12,7 +12,7 @@ export interface DeviceSettings {
   theme: ThemePreference
   /** The wallet the last entry went into; step 08 preselects it. */
   lastWalletId: string | null
-  /** Desktop (>= 1024px) sidebar collapsed to a 52px icon rail. */
+  /** Desktop (>= 1024px) sidebar collapsed to a 60px icon rail. */
   sidebarCollapsed: boolean
   /** Hides personal monetary amounts and sign cues across screens. */
   privacyMode: boolean

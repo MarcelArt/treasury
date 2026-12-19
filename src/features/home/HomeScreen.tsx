@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { PlusIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
@@ -6,22 +7,22 @@ import { useAllEntries, useGoldHoldings, useWallets } from '#/lib/db/hooks'
 import { useLatestGoldPrice } from '#/lib/gold/use-gold-prices'
 import { totalsByCurrency, walletBalances } from '#/lib/ledger/balance'
 import { CrossWalletEntryView } from '#/features/entries/CrossWalletEntryTable'
+import { AddGoldHoldingOverlay } from '#/features/gold/GoldHoldingOverlay'
 import { EditEntryOverlay } from '#/features/entries/EntryOverlay'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { WalletForm } from '#/features/wallets/WalletForm'
 import { Button } from '#/components/ui/button'
 import { Card } from '#/components/ui/card'
-import { GoldHomeCard } from './GoldHomeCard'
-import { TotalsStrip } from './TotalsStrip'
+import { HomeMenu } from './HomeMenu'
+import { PortfolioSummary } from './PortfolioSummary'
 import { WalletCard } from './WalletCard'
 
-const RECENT_COUNT = 10
+const RECENT_COUNT = 5
 
 /**
- * Multi-column desktop Home dashboard:
- * - Compact currency totals strip across active wallets (never converted)
- * - Responsive 1/2/3/4-column `WalletCard` grid with per-card quick `+`
- * - Recent entries (up to 10 across active wallets) opening `EditEntryOverlay` in place
+ * Home, the first screen: a summary of both portfolios (cash per currency and
+ * gold at buyback), shortcuts to what has no tab of its own, active wallets
+ * with a quick `+` each, and the latest entries across active wallets.
  */
 export function HomeScreen() {
   const { m } = useI18n()
@@ -38,6 +39,7 @@ export function HomeScreen() {
   const totals = useMemo(() => totalsByCurrency(activeWallets, balances), [activeWallets, balances])
 
   const [creating, setCreating] = useState(false)
+  const [addingGold, setAddingGold] = useState(false)
   const [editingEntryId, setEditingEntryId] = useState<string | undefined>(undefined)
   const walletsId = useId()
   const recentId = useId()
@@ -47,48 +49,47 @@ export function HomeScreen() {
       <ScreenHeader title={m.nav.home} brand />
 
       {allWallets && entries && (
-        <div className="flex min-w-0 flex-col gap-4 p-3 md:p-4">
-          <TotalsStrip totals={totals} />
+        <div className="flex min-w-0 flex-col gap-4 p-3 md:gap-5 md:p-4">
+          <PortfolioSummary
+            totals={totals}
+            walletCount={activeWallets.length}
+            goldHoldings={goldHoldings ?? []}
+            goldSnapshot={goldSnapshot}
+          />
 
-          {goldHoldings && goldHoldings.length > 0 && (
-            <GoldHomeCard holdings={goldHoldings} snapshot={goldSnapshot} />
-          )}
+          <HomeMenu onNewWallet={() => setCreating(true)} onAddGold={() => setAddingGold(true)} />
 
           {activeWallets.length === 0 ? (
             <Card className="items-center gap-2.5 p-6 text-center">
               <h2 className="text-base font-semibold text-foreground">{m.home.emptyTitle}</h2>
               <p className="max-w-[40ch] text-sm text-muted-foreground">{m.home.emptyBody}</p>
-              <Button type="button" size="sm" className="mt-1" onClick={() => setCreating(true)}>
+              <Button type="button" className="mt-1" onClick={() => setCreating(true)}>
                 <PlusIcon data-icon="inline-start" />
                 {m.home.createFirst}
               </Button>
             </Card>
           ) : (
             <section aria-labelledby={walletsId} className="flex flex-col gap-2">
-              <h2 id={walletsId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {m.nav.wallets}
-              </h2>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <SectionHeading id={walletsId} title={m.nav.wallets} />
+              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card md:grid md:grid-cols-2 md:gap-2.5 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent lg:grid-cols-3 xl:grid-cols-4">
                 {activeWallets.map((w) => (
                   <WalletCard key={w.id} wallet={w} balance={balances.get(w.id) ?? 0} />
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
           {recent.length > 0 && (
             <section aria-labelledby={recentId} className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3">
-                <h2 id={recentId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  {m.home.recent}
-                </h2>
-                <Button asChild variant="ghost" size="xs">
+              <SectionHeading id={recentId} title={m.home.recent}>
+                <Button asChild variant="ghost" size="sm" className="-mr-2">
                   <Link to="/history" className="no-underline">
                     {m.home.seeAll}
                   </Link>
                 </Button>
-              </div>
+              </SectionHeading>
               <CrossWalletEntryView
+                tableFrom="desktop"
                 entries={recent}
                 wallets={allWallets}
                 selectedId={editingEntryId}
@@ -101,6 +102,8 @@ export function HomeScreen() {
 
       {creating && <WalletForm onClose={() => setCreating(false)} />}
 
+      <AddGoldHoldingOverlay open={addingGold} onOpenChange={setAddingGold} />
+
       <EditEntryOverlay
         entryId={editingEntryId}
         open={Boolean(editingEntryId)}
@@ -108,6 +111,17 @@ export function HomeScreen() {
           if (!open) setEditingEntryId(undefined)
         }}
       />
+    </div>
+  )
+}
+
+function SectionHeading({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
+  return (
+    <div className="flex min-h-8 items-center justify-between gap-3">
+      <h2 id={id} className="text-[15px] font-semibold text-foreground">
+        {title}
+      </h2>
+      {children}
     </div>
   )
 }

@@ -28,10 +28,10 @@ export function KindSwitch(
         aria-label={m.entries.kind}
         className="w-full"
       >
-        <ToggleGroupItem value="expense" className="h-9 flex-1 md:h-8">
+        <ToggleGroupItem value="expense" className="h-10 flex-1 md:h-9">
           {m.entries.expense}
         </ToggleGroupItem>
-        <ToggleGroupItem value="income" className="h-9 flex-1 md:h-8">
+        <ToggleGroupItem value="income" className="h-10 flex-1 md:h-9">
           {m.entries.income}
         </ToggleGroupItem>
       </ToggleGroup>
@@ -50,13 +50,13 @@ export function KindSwitch(
       aria-label={m.entries.kind}
       className="w-full"
     >
-      <ToggleGroupItem value="expense" className="h-9 flex-1 md:h-8">
+      <ToggleGroupItem value="expense" className="h-10 flex-1 md:h-9">
         {m.entries.expense}
       </ToggleGroupItem>
-      <ToggleGroupItem value="income" className="h-9 flex-1 md:h-8">
+      <ToggleGroupItem value="income" className="h-10 flex-1 md:h-9">
         {m.entries.income}
       </ToggleGroupItem>
-      <ToggleGroupItem value="transfer" className="h-9 flex-1 md:h-8">
+      <ToggleGroupItem value="transfer" className="h-10 flex-1 md:h-9">
         {m.entries.transfer}
       </ToggleGroupItem>
     </ToggleGroup>

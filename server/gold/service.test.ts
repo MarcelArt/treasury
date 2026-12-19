@@ -31,6 +31,9 @@ function createMemoryStore(initial: GoldPriceSnapshot[] = []): GoldPriceStore & 
     async getLatest() {
       return rows.at(-1) ?? null
     },
+    async listAll() {
+      return [...rows]
+    },
     async insert(input) {
       const inserted: GoldPriceSnapshot = { id: nextId++, ...input }
       rows.push(inserted)

@@ -73,13 +73,13 @@ export function CurrencyPicker({
   if (locked) {
     return (
       <Field aria-labelledby={labelId}>
-        <span id={labelId} data-slot="field-label" className="text-[13px] font-medium text-foreground">
+        <span id={labelId} data-slot="field-label" className="text-[14px] font-medium text-foreground">
           {m.wallets.currency}
         </span>
         <div className="flex items-start gap-2.5 rounded-md border border-dashed border-border bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
           <AlertCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0">
-            <b className="block text-[13px] font-semibold text-foreground">
+            <b className="block text-[14px] font-semibold text-foreground">
               {value} {currentName}
             </b>
             <span className="mt-0.5 block">{`${m.wallets.currencyLocked}. ${m.wallets.currencyLockedWhy}`}</span>
@@ -142,7 +142,7 @@ export function CurrencyPicker({
               tabIndex={o.code === tabStop ? 0 : -1}
               onClick={() => pick(o.code)}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground',
+                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground',
                 o.code === value && 'bg-accent/60 font-medium',
               )}
             >
@@ -157,7 +157,7 @@ export function CurrencyPicker({
 
   return (
     <Field>
-      <span id={labelId} data-slot="field-label" className="text-[13px] font-medium text-foreground">
+      <span id={labelId} data-slot="field-label" className="text-[14px] font-medium text-foreground">
         {m.wallets.currency}
       </span>
       <Popover
@@ -172,7 +172,7 @@ export function CurrencyPicker({
             type="button"
             variant="outline"
             aria-labelledby={`${labelId} ${valueId}`}
-            className="h-9 w-full justify-between px-2.5 font-normal md:h-8"
+            className="h-10 w-full justify-between px-2.5 font-normal md:h-9"
           >
             <span id={valueId} className="flex min-w-0 flex-1 items-center gap-2">
               <span className="font-semibold tracking-[0.02em]">{value}</span>
@@ -190,7 +190,7 @@ export function CurrencyPicker({
           }}
           className="pointer-events-auto w-[var(--radix-popover-trigger-width)] min-w-64 p-2"
         >
-          <InputGroup className="h-8">
+          <InputGroup className="h-9">
             <InputGroupAddon align="inline-start">
               <SearchIcon className="size-3.5" aria-hidden="true" />
             </InputGroupAddon>
@@ -204,7 +204,7 @@ export function CurrencyPicker({
               aria-label={m.wallets.searchCurrencies}
               autoComplete="off"
               spellCheck={false}
-              className="text-[13px]"
+              className="text-[14px]"
             />
           </InputGroup>
           <div ref={listRef} onKeyDown={onListKeyDown} className="mt-2 max-h-60 overflow-y-auto pr-0.5">

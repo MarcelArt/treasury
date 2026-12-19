@@ -47,7 +47,7 @@ export function BackupSection() {
   }
 
   return (
-    <SettingsSection id={id} title={m.backup.title}>
+    <SettingsSection id={id} anchor="backup" title={m.backup.title}>
       <Card className="gap-0 overflow-hidden py-0">
         <Item
           icon={DownloadIcon}

@@ -134,7 +134,7 @@ export function TagInput({
   return (
     <Popover open={expanded}>
       <PopoverAnchor asChild>
-        <div className="flex min-h-9 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1 transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 md:min-h-8">
+        <div className="flex min-h-10 w-full min-w-0 flex-wrap md:min-h-9 items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1 transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 md:min-h-8">
           {value.map((tag) => (
             <Badge key={tag} variant="secondary" asChild>
               <button
@@ -208,7 +208,7 @@ export function TagInput({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => add(s.tag)}
               className={cn(
-                'flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[13px] font-medium hover:bg-accent hover:text-accent-foreground',
+                'flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[14px] font-medium hover:bg-accent hover:text-accent-foreground',
                 i === activeIndex && 'bg-accent text-accent-foreground',
               )}
             >

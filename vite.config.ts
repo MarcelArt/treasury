@@ -27,6 +27,11 @@ const config = defineConfig({
           handler: './server/api/gold-prices/latest.get.ts',
         },
         {
+          route: '/api/gold-prices/history',
+          method: 'GET',
+          handler: './server/api/gold-prices/history.get.ts',
+        },
+        {
           route: '/api/gold-prices/refresh',
           method: 'POST',
           handler: './server/api/gold-prices/refresh.post.ts',

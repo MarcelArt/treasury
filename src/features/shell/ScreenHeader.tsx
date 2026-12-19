@@ -25,7 +25,7 @@ export interface ScreenHeaderProps {
 }
 
 /**
- * Compact 44px single-line top bar shared by every screen.
+ * 52px single-line top bar shared by every screen.
  * Includes the desktop sidebar collapse toggle (`lg:`) and falls back to the
  * compact sync indicator on phones when no right-side actions are provided.
  */
@@ -36,23 +36,23 @@ export function ScreenHeader({ title, titleId, brand = false, leading, meta, act
   const rightSlot = actions ?? children
 
   return (
-    <header className="sticky top-0 z-20 flex h-[calc(2.75rem+var(--sa-top))] items-center justify-between gap-3 border-b border-border bg-card px-3 pt-[var(--sa-top)] md:px-4">
+    <header className="sticky top-0 z-20 flex h-[calc(3.25rem+var(--sa-top))] items-center justify-between gap-3 border-b border-border bg-card px-3 pt-[var(--sa-top)] md:px-4">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="hidden size-7 text-muted-foreground hover:text-foreground lg:inline-flex"
+          className="hidden size-8 text-muted-foreground hover:text-foreground lg:inline-flex"
           aria-label={m.nav.toggleSidebar}
           aria-pressed={sidebarCollapsed}
           onClick={() => deviceSettings.update({ sidebarCollapsed: !sidebarCollapsed })}
         >
-          <PanelLeft className="size-4" />
+          <PanelLeft className="size-[18px]" />
         </Button>
         <span aria-hidden="true" className="hidden h-4 w-px flex-none bg-border lg:block" />
         {leading}
-        {brand && <AppMark size={22} className="rounded-md md:hidden" />}
-        <h1 id={titleId} className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">
+        {brand && <AppMark size={26} className="rounded-md md:hidden" />}
+        <h1 id={titleId} className="truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground">
           {title}
         </h1>
         {meta}
@@ -62,27 +62,38 @@ export function ScreenHeader({ title, titleId, brand = false, leading, meta, act
           type="button"
           variant="ghost"
           size="icon-sm"
-          className={cn('size-7', privacyMode ? 'text-primary' : 'text-muted-foreground hover:text-foreground')}
+          className={cn('touch-hit size-8', privacyMode ? 'text-primary' : 'text-muted-foreground hover:text-foreground')}
           aria-label={privacyMode ? m.privacy.showAmounts : m.privacy.hideAmounts}
           aria-pressed={privacyMode}
           onClick={() => deviceSettings.update({ privacyMode: !privacyMode })}
         >
-          {privacyMode ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          {privacyMode ? (
+            <EyeOff className="size-[18px]" aria-hidden="true" />
+          ) : (
+            <Eye className="size-[18px]" aria-hidden="true" />
+          )}
         </Button>
-        {!onSettings && (
+        {/* Crowded phone headers (with actions) drop the gear: Settings is in Home's menu. */}
+        {!onSettings && !rightSlot && (
           <Button
             asChild
             variant="ghost"
             size="icon-sm"
-            className="size-7 text-muted-foreground hover:text-foreground md:hidden"
+            className="touch-hit size-8 text-muted-foreground hover:text-foreground md:hidden"
           >
             <Link to="/settings" aria-label={m.nav.settings}>
-              <Settings className="size-4" aria-hidden="true" />
+              <Settings className="size-[18px]" aria-hidden="true" />
             </Link>
           </Button>
         )}
         {rightSlot ? (
-          rightSlot
+          <>
+            {/* Crowded phone headers still offer Sync now while Drive is not connected. */}
+            <span className="flex md:hidden">
+              <SyncIndicator compact onlyWhenNeeded />
+            </span>
+            {rightSlot}
+          </>
         ) : (
           <span className="md:hidden">
             <SyncIndicator compact />

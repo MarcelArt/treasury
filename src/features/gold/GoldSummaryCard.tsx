@@ -41,7 +41,7 @@ export function GoldSummaryCard({ summary, hasPrices }: GoldSummaryCardProps) {
     <section aria-labelledby={titleId}>
       <Card className="gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 id={titleId} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h2 id={titleId} className="text-[15px] font-semibold text-foreground">
             {m.gold.portfolio}
           </h2>
           {showProfitBadge && summary.profitPercent !== null && (

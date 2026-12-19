@@ -1,5 +1,5 @@
 import { useContext } from 'react'
-import { AlertTriangle, Cloud, RefreshCw } from 'lucide-react'
+import { AlertTriangle, CloudOff, CloudSync, RefreshCw } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/ui/tooltip'
 import { useI18n } from '#/lib/i18n/i18n'
 import { cn } from '#/lib/utils'
@@ -77,11 +77,11 @@ export function SyncStatus({
       text = m.sync.waiting(pending)
       break
     case 'offline':
-      glyph = <Cloud className="size-3.5 flex-none" aria-hidden="true" />
+      glyph = <CloudOff className="size-3.5 flex-none" aria-hidden="true" />
       text = pending > 0 ? m.sync.offlineWaiting(pending) : m.sync.offline
       break
     case 'reconnect':
-      glyph = <Cloud className="size-3.5 flex-none" aria-hidden="true" />
+      glyph = <Dot hollow />
       text = m.sync.reconnectNeeded
       break
     case 'rate-limited':
@@ -110,7 +110,7 @@ export function SyncStatus({
       role="status"
       className={cn(
         'inline-flex min-w-0 items-center whitespace-nowrap',
-        compact ? 'min-h-7 gap-1.5 text-xs' : 'min-h-8 gap-[7px] text-[13px]',
+        compact ? 'min-h-8 gap-1.5 text-xs' : 'min-h-8 gap-[7px] text-[14px]',
         IS_ERROR.has(view) ? 'font-semibold text-expense' : 'font-medium text-muted-foreground',
       )}
     >
@@ -145,61 +145,100 @@ function Dot({ hollow = false }: { hollow?: boolean }) {
 
 /**
  * The compact indicator: in the header on phones, in the side-nav footer on
- * tablets/desktops. Without a valid token it is a small Reconnect Drive button,
- * the only way the app opens the Google popup after sign-in. Renders nothing
- * outside a `SyncProvider`.
+ * tablets/desktops. It always offers Sync now. Without a valid token that is
+ * the mustard button, which first reconnects to Drive (the only way the app
+ * opens the Google popup after sign-in) and then syncs; otherwise it is the
+ * status line plus a small Sync now icon button. `onlyWhenNeeded` renders the
+ * button only while Drive is not connected, for crowded headers. Renders
+ * nothing outside a `SyncProvider`.
  */
 export function SyncIndicator({
   compact = false,
   collapseLabel = 'never',
+  onlyWhenNeeded = false,
 }: {
   compact?: boolean
   collapseLabel?: SyncLabelCollapse
+  onlyWhenNeeded?: boolean
 }) {
   const { m } = useI18n()
   const sync = useContext(SyncContext)
   if (!sync) return null
   const view = syncView(sync)
+  const syncNow = () => void sync.syncNow()
 
   if (view === 'reconnect') {
-    const labelClass =
-      collapseLabel === 'always'
-        ? 'sr-only'
-        : collapseLabel === 'below-lg'
-          ? 'sr-only lg:not-sr-only'
-          : undefined
+    const iconOnly = onlyWhenNeeded || collapseLabel === 'always'
+    const labelClass = iconOnly ? 'sr-only' : collapseLabel === 'below-lg' ? 'sr-only lg:not-sr-only' : undefined
 
-    const button = (
+    // Beside a screen's own mustard action (Add entry, Add gold) it stays outlined, so the
+    // commit action keeps the only mustard fill; the dot says Drive needs this tap.
+    const button = onlyWhenNeeded ? (
       <button
         type="button"
-        onClick={() => void sync.syncNow()}
+        onClick={syncNow}
+        className="touch-hit inline-flex size-8 flex-none items-center justify-center rounded-md border border-input bg-card text-foreground transition-colors hover:bg-accent"
+      >
+        <CloudSync className="size-[18px]" aria-hidden="true" />
+        <span aria-hidden="true" className="absolute top-1 right-1 size-2 rounded-full bg-primary ring-2 ring-card" />
+        <span className="sr-only">{m.sync.syncNow}</span>
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={syncNow}
         className={cn(
-          'inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-primary font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90',
-          collapseLabel === 'always'
-            ? 'size-8 p-0'
+          'touch-hit inline-flex flex-none items-center justify-center gap-1.5 rounded-md bg-primary font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90',
+          iconOnly
+            ? 'size-9 p-0'
             : collapseLabel === 'below-lg'
-              ? 'size-8 p-0 lg:h-7 lg:w-auto lg:px-2.5 lg:text-xs'
+              ? 'size-9 p-0 lg:h-8 lg:w-auto lg:px-3 lg:text-xs'
               : compact
-                ? 'h-7 px-2.5 text-xs'
-                : 'min-h-8 px-3 text-[13px]',
+                ? 'h-8 px-3 text-xs'
+                : 'h-9 px-3.5 text-[14px]',
         )}
       >
-        <Cloud className="size-3.5 flex-none" aria-hidden="true" />
-        <span className={labelClass}>{m.sync.reconnect}</span>
+        <CloudSync className="size-4 flex-none" aria-hidden="true" />
+        <span className={labelClass}>{m.sync.syncNow}</span>
       </button>
     )
 
-    if (collapseLabel === 'never') return button
+    if (collapseLabel === 'never' && !onlyWhenNeeded) return button
 
     return (
       <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
-        <TooltipContent side="right" className={collapseLabel === 'below-lg' ? 'lg:hidden' : undefined}>
-          {m.sync.reconnect}
+        <TooltipContent
+          side={onlyWhenNeeded ? 'bottom' : 'right'}
+          className={collapseLabel === 'below-lg' ? 'lg:hidden' : undefined}
+        >
+          {m.sync.syncNow}
         </TooltipContent>
       </Tooltip>
     )
   }
 
-  return <SyncStatus sync={sync} view={view} compact={compact} collapseLabel={collapseLabel} />
+  if (onlyWhenNeeded) return null
+  const canSync = view !== 'offline' && view !== 'syncing'
+
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1">
+      <SyncStatus sync={sync} view={view} compact={compact} collapseLabel={collapseLabel} />
+      {canSync && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={syncNow}
+              aria-label={m.sync.syncNow}
+              className="touch-hit inline-flex size-8 flex-none items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <CloudSync className="size-[18px]" aria-hidden="true" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side={collapseLabel === 'never' ? 'bottom' : 'right'}>{m.sync.syncNow}</TooltipContent>
+        </Tooltip>
+      )}
+    </span>
+  )
 }
