@@ -7,6 +7,8 @@ export const summarySearchSchema = z.object({
   wallet: z.string().optional().catch(undefined),
   /** The chart's series; unset or not in the scope → the first currency with activity. */
   currency: z.string().regex(/^[A-Z]{3}$/).optional().catch(undefined),
+  /** True → archived wallets count and can be picked. Unset → they are left out. */
+  archived: z.boolean().optional().catch(undefined),
 })
 
 export type SummarySearch = z.infer<typeof summarySearchSchema>
@@ -17,6 +19,7 @@ export function cleanSummarySearch(search: SummarySearch): SummarySearch {
   if (search.month) next.month = search.month
   if (search.wallet) next.wallet = search.wallet
   if (search.currency) next.currency = search.currency
+  if (search.archived) next.archived = true
   return next
 }
 

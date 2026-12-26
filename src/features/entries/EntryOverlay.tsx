@@ -22,6 +22,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '#/components/ui/drawer'
+import { AdjustmentForm } from './AdjustmentForm'
 import { EMPTY_ENTRY_DRAFT, EntryForm } from './EntryForm'
 import type { EntryDraft } from './EntryForm'
 import type { EntryFormKind } from './KindSwitch'
@@ -77,7 +78,7 @@ function ResponsiveEntryShell({
 /**
  * Wallet-scoped Add Entry / Transfer overlay. Refuses to mount for archived
  * wallets so new entries can only be recorded inside active wallets. Switching
- * `kind` across Expense / Income / Transfer preserves the in-progress draft.
+ * `kind` across Expense / Income / Transfer / Adjust preserves the in-progress draft.
  */
 export function AddEntryOverlay({
   wallet,
@@ -140,6 +141,15 @@ function AddEntryOverlayContent({
           mode="add"
           wallets={wallets}
           fromWalletId={wallet.id}
+          onKindChange={onKindChange}
+          draft={draft}
+          onDraftChange={setDraft}
+          onCancel={close}
+          onDone={close}
+        />
+      ) : kind === 'adjustment' ? (
+        <AdjustmentForm
+          wallet={wallet}
           onKindChange={onKindChange}
           draft={draft}
           onDraftChange={setDraft}

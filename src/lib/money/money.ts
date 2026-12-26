@@ -62,6 +62,23 @@ export function parseAmount(input: string, intlLocale: string): number | null {
   return Number(hundredths)
 }
 
+/**
+ * A balance as typed. Unlike an amount it may be zero or negative:
+ * "0" → 0, "-1.250,5" (id-ID) → -125050. Otherwise read like `parseAmount`;
+ * null when it is not a number.
+ */
+export function parseBalance(input: string, intlLocale: string): number | null {
+  let text = input.trim()
+  let sign = 1
+  if (/^[-−]/.test(text)) {
+    sign = -1
+    text = text.slice(1).trimStart()
+  }
+  if (/^[0.,\s]+$/.test(text) && text.includes('0')) return 0
+  const amount = parseAmount(text, intlLocale)
+  return amount === null ? null : sign * amount
+}
+
 const formatterCache = new Map<string, Intl.NumberFormat>()
 
 function currencyFormatter(hundredths: number, currency: string, intlLocale: string): Intl.NumberFormat {

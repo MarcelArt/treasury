@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { useAllEntries } from '#/lib/db/hooks'
 import type { LedgerRepo } from '#/lib/db/ledger-repo'
 import type { Entry, Wallet } from '#/lib/ledger/types'
+import { deviceSettings } from '#/lib/settings/device-settings'
 import { TABLET_QUERY } from '#/features/shell/use-is-tablet'
 import { renderApp } from '#/test/render-app'
 import { AddEntryOverlay, EditEntryOverlay } from './EntryOverlay'
@@ -219,5 +220,119 @@ describe('AddEntryOverlay & EditEntryOverlay', () => {
     await user.click(within(toast).getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2))
     expect(within(list).getByText('Belanja pasar')).toBeInTheDocument()
+  })
+})
+
+describe('AddEntryOverlay balance adjustment', () => {
+  const NOW = '2026-02-01T08:00:00.000Z'
+
+  function AdjustHarness({ onOpenChange = vi.fn() }: { onOpenChange?: (open: boolean) => void }) {
+    const [kind, setKind] = useState<EntryFormKind>('expense')
+    return (
+      <AddEntryOverlay
+        wallet={state.personal}
+        wallets={state.all}
+        kind={kind}
+        open
+        onKindChange={setKind}
+        onOpenChange={onOpenChange}
+      />
+    )
+  }
+
+  async function openAdjust() {
+    mockViewport(true)
+    const user = userEvent.setup()
+    const onOpenChange = vi.fn()
+    const rendered = await renderApp(<AdjustHarness onOpenChange={onOpenChange} />, {
+      seed,
+      services: { now: () => Date.parse(NOW) },
+    })
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry to Personal' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Adjust' }))
+    const readout = () => within(dialog).getByText('Recorded balance').closest('dl')!
+    await waitFor(() => expect(readout()).toHaveTextContent(/Recorded balance\s*−IDR\s50,000/))
+    return { ...rendered, user, dialog, readout, onOpenChange }
+  }
+
+  it('records a higher actual balance as an income (debit) for the difference', async () => {
+    const { user, dialog, readout, repo, onOpenChange } = await openAdjust()
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Actual balance' }), '20000')
+    expect(readout()).toHaveTextContent(/Difference\s*\+IDR\s70,000/)
+    expect(readout()).toHaveTextContent('Recorded as income (debit)')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    const added = (await repo.snapshot()).entries.filter((e) => e.walletId === state.personal.id && e.kind === 'income')
+    expect(added).toEqual([
+      expect.objectContaining({
+        kind: 'income',
+        amount: 7_000_000,
+        description: 'Balance adjustment',
+        tags: [],
+        occurredAt: NOW,
+        transferId: null,
+      }),
+    ])
+    expect(screen.getByRole('status')).toHaveTextContent('Balance adjusted')
+  })
+
+  it('records a lower actual balance as an expense (credit), keeping a typed description', async () => {
+    const { user, dialog, readout, repo, onOpenChange } = await openAdjust()
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Actual balance' }), '-60000')
+    expect(readout()).toHaveTextContent(/Difference\s*−IDR\s10,000/)
+    expect(readout()).toHaveTextContent('Recorded as expense (credit)')
+    await user.type(within(dialog).getByRole('textbox', { name: 'Description' }), 'Cash count')
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    const latest = (await repo.snapshot()).entries.find((e) => e.description === 'Cash count')
+    expect(latest).toMatchObject({ walletId: state.personal.id, kind: 'expense', amount: 1_000_000 })
+  })
+
+  it('masks the readout in privacy mode until the eye button reveals it in this form only', async () => {
+    deviceSettings.update({ privacyMode: true })
+    mockViewport(true)
+    const user = userEvent.setup()
+    await renderApp(<AdjustHarness />, { seed, services: { now: () => Date.parse(NOW) } })
+    const dialog = await screen.findByRole('dialog', { name: 'Add entry to Personal' })
+    await user.click(within(dialog).getByRole('radio', { name: 'Adjust' }))
+    const readout = within(dialog).getByText('Recorded balance').closest('dl')!
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Actual balance' }), '20000')
+    await waitFor(() => expect(within(readout).getAllByLabelText('Amount hidden')).toHaveLength(2))
+    expect(readout).not.toHaveTextContent('50,000')
+
+    const show = within(readout).getByRole('button', { name: 'Show amounts' })
+    expect(show).toHaveAttribute('aria-pressed', 'false')
+    await user.click(show)
+    expect(readout).toHaveTextContent(/Recorded balance\s*−IDR\s50,000/)
+    expect(readout).toHaveTextContent(/Difference\s*\+IDR\s70,000/)
+    expect(within(readout).getByRole('button', { name: 'Hide amounts' })).toHaveAttribute('aria-pressed', 'true')
+    expect(deviceSettings.get().privacyMode).toBe(true)
+
+    await user.click(within(readout).getByRole('button', { name: 'Hide amounts' }))
+    expect(within(readout).getAllByLabelText('Amount hidden')).toHaveLength(2)
+  })
+
+  it('shows no eye button outside privacy mode', async () => {
+    const { readout } = await openAdjust()
+    expect(within(readout()).queryByRole('button', { name: /amounts/ })).not.toBeInTheDocument()
+  })
+
+  it('disables Save when the balance already matches and asks for a balance when empty', async () => {
+    const { user, dialog, readout } = await openAdjust()
+    const save = within(dialog).getByRole('button', { name: 'Save' })
+
+    await user.click(save)
+    expect(within(dialog).getByText('Enter the balance the wallet actually holds')).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: 'Actual balance' })).toHaveFocus()
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Actual balance' }), '-50000')
+    expect(readout()).toHaveTextContent('Already matches. Nothing to record.')
+    expect(save).toBeDisabled()
   })
 })

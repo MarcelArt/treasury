@@ -17,12 +17,14 @@ interface Seeded {
   walletA: string
   walletB: string
   walletC: string
+  archived: string
 }
 
 /**
- * IDR wallets A and B, USD wallet C. December 2026: A expense 100.000
- * (`food`), B income 1.000.000, transfer A→B 50.000, C expense 10 USD
- * (`food`, `travel`).
+ * IDR wallets A and B, USD wallet C, archived IDR wallet "Old jar".
+ * December 2026: A expense 100.000 (`food`), B income 1.000.000, transfer
+ * A→B 50.000, C expense 10 USD (`food`, `travel`), Old jar income 500.000 and
+ * expense 20.000 (`food`).
  */
 async function seed(repo: LedgerRepo): Promise<Seeded> {
   const a = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
@@ -60,7 +62,25 @@ async function seed(repo: LedgerRepo): Promise<Seeded> {
     tags: ['food', 'travel'],
     occurredAt: DEC,
   })
-  return { walletA: a.id, walletB: b.id, walletC: c.id }
+  const old = await repo.createWallet({ name: 'Old jar', currency: 'IDR' })
+  await repo.addEntry({
+    walletId: old.id,
+    kind: 'income',
+    amount: 50_000_000,
+    description: 'Leftover',
+    tags: [],
+    occurredAt: DEC,
+  })
+  await repo.addEntry({
+    walletId: old.id,
+    kind: 'expense',
+    amount: 2_000_000,
+    description: 'Snacks',
+    tags: ['food'],
+    occurredAt: DEC,
+  })
+  await repo.updateWallet(old.id, { archived: true })
+  return { walletA: a.id, walletB: b.id, walletC: c.id, archived: old.id }
 }
 
 /**
@@ -72,7 +92,7 @@ async function renderSummary(
   { language }: { language?: Language } = {},
 ) {
   const onSearchChange = vi.fn<(next: SummarySearch, opts?: { replace?: boolean }) => void>()
-  let ids: Seeded = { walletA: '', walletB: '', walletC: '' }
+  let ids: Seeded = { walletA: '', walletB: '', walletC: '', archived: '' }
   function Harness() {
     const [search, setSearch] = useState<SummarySearch>(() => initial(ids))
     return (
@@ -206,6 +226,35 @@ describe('SummaryScreen', () => {
     expect(onSearchChange).toHaveBeenLastCalledWith({ month: '2026-12', wallet: ids.walletB }, undefined)
     await waitFor(() => expect(screen.queryByRole('region', { name: 'USD' })).not.toBeInTheDocument())
     expect(screen.queryByRole('group', { name: 'Chart currency' })).not.toBeInTheDocument()
+  })
+
+  it('leaves archived wallets out by default and brings them back with the checkbox', async () => {
+    const user = userEvent.setup()
+    const { onSearchChange, ids } = await renderSummary(() => ({ month: '2026-12' }))
+    expect(await card('IDR')).toEqual({ Income: 'IDR 1,000,000', Expense: 'IDR 100,000', Net: '+IDR 900,000' })
+
+    await user.click(screen.getByRole('combobox', { name: 'Wallet' }))
+    expect(screen.queryByRole('option', { name: /Old jar/ })).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    const include = screen.getByRole('checkbox', { name: 'Include archived wallets' })
+    expect(include).not.toBeChecked()
+    await user.click(include)
+    expect(onSearchChange).toHaveBeenLastCalledWith({ month: '2026-12', archived: true }, undefined)
+    await waitFor(async () =>
+      expect(await card('IDR')).toEqual({ Income: 'IDR 1,500,000', Expense: 'IDR 120,000', Net: '+IDR 1,380,000' }),
+    )
+
+    await user.click(screen.getByRole('combobox', { name: 'Wallet' }))
+    await user.click(await screen.findByRole('option', { name: 'Old jar · IDR (archived)' }))
+    expect(onSearchChange).toHaveBeenLastCalledWith({ month: '2026-12', archived: true, wallet: ids.archived }, undefined)
+
+    // Hiding archived wallets again drops the archived wallet from the scope.
+    await user.click(screen.getByRole('checkbox', { name: 'Include archived wallets' }))
+    expect(onSearchChange).toHaveBeenLastCalledWith({ month: '2026-12' }, undefined)
+    await waitFor(async () =>
+      expect(await card('IDR')).toEqual({ Income: 'IDR 1,000,000', Expense: 'IDR 100,000', Net: '+IDR 900,000' }),
+    )
   })
 
   it('selecting a month in the chart moves the whole screen, and Back to this month returns', async () => {

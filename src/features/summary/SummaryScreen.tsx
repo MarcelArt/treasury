@@ -7,6 +7,7 @@ import type { Wallet } from '#/lib/ledger/types'
 import { useServices } from '#/lib/services'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { Card } from '#/components/ui/card'
+import { Checkbox } from '#/components/ui/checkbox'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '#/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { CurrencyCards } from './CurrencyCards'
@@ -21,7 +22,8 @@ const ALL_WALLETS_VALUE = '__all__'
 
 /**
  * `/summary`: one month's income, expense and net per currency, its expenses
- * by tag, and a six-month income/expense chart for one currency.
+ * by tag, and a six-month income/expense chart for one currency. Archived
+ * wallets are left out unless `search.archived` brings them back.
  */
 export function SummaryScreen({
   search,
@@ -33,13 +35,23 @@ export function SummaryScreen({
   const { m, intlLocale } = useI18n()
   const { now } = useServices()
   const entries = useAllEntries()
-  const wallets = useWallets({ includeArchived: true })
+  const allWallets = useWallets({ includeArchived: true })
   const chartCurrencyId = useId()
+  const showArchivedId = useId()
+
+  const showArchived = search.archived === true
+  const hasArchived = allWallets?.some((w) => w.archived) ?? false
+  // Entries of wallets missing from this list are left out of every figure.
+  const wallets = useMemo(
+    () => (showArchived ? allWallets : allWallets?.filter((w) => !w.archived)),
+    [allWallets, showArchived],
+  )
 
   const currentMonth = monthKey(new Date(now()).toISOString())
   const month = search.month ?? currentMonth
-  // An unknown wallet in the URL falls back to all wallets.
+  // An unknown wallet in the URL, or an archived one while they are hidden, falls back to all wallets.
   const walletId = wallets?.some((w) => w.id === search.wallet) ? search.wallet : undefined
+  const selectedIsArchived = allWallets?.some((w) => w.id === walletId && w.archived) ?? false
 
   const data = useMemo(() => {
     if (!entries || !wallets) return null
@@ -84,6 +96,25 @@ export function SummaryScreen({
               value={walletId}
               onChange={(next) => update({ wallet: next, currency: undefined })}
             />
+            {(hasArchived || showArchived) && (
+              <label
+                htmlFor={showArchivedId}
+                className="flex h-9 cursor-pointer items-center gap-2 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <Checkbox
+                  id={showArchivedId}
+                  checked={showArchived}
+                  onCheckedChange={(checked) =>
+                    update(
+                      checked === true
+                        ? { archived: true }
+                        : { archived: undefined, wallet: selectedIsArchived ? undefined : walletId },
+                    )
+                  }
+                />
+                {m.summary.showArchived}
+              </label>
+            )}
           </div>
 
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

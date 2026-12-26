@@ -4,7 +4,7 @@ import { z } from 'zod'
 // Legacy route retired in step 20: redirects wallet-scoped add links into the
 // wallet ledger overlay, or back to /wallets when no walletId is supplied.
 const newEntrySearch = z.object({
-  kind: z.enum(['expense', 'income', 'transfer']).default('expense').catch('expense'),
+  kind: z.enum(['expense', 'income', 'transfer', 'adjustment']).default('expense').catch('expense'),
   walletId: z.string().optional().catch(undefined),
 })
 

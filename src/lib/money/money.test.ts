@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_AMOUNT, formatAmount, formatAmountForInput, formatAmountParts, parseAmount } from './money'
+import { MAX_AMOUNT, formatAmount, formatAmountForInput, formatAmountParts, parseAmount, parseBalance } from './money'
 
 /** Intl puts U+00A0 (no-break space) between the currency and the number. */
 const plain = (s: string) => s.replace(/ /g, ' ')
@@ -34,6 +34,23 @@ describe('parseAmount (en-US)', () => {
     ['1e5', null],
   ] as const)('%j → %j', (input, expected) => {
     expect(parseAmount(input, 'en-US')).toBe(expected)
+  })
+})
+
+describe('parseBalance', () => {
+  it.each([
+    ['0', 'id-ID', 0],
+    ['0,00', 'id-ID', 0],
+    ['-0', 'en-US', 0],
+    ['1.250.000,5', 'id-ID', 125_000_050],
+    ['-1.250.000,5', 'id-ID', -125_000_050],
+    ['− 12.50', 'en-US', -1250],
+    ['', 'en-US', null],
+    ['-', 'en-US', null],
+    ['--5', 'en-US', null],
+    ['abc', 'en-US', null],
+  ] as const)('%j (%s) → %j', (input, locale, expected) => {
+    expect(parseBalance(input, locale)).toBe(expected)
   })
 })
 

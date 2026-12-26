@@ -37,7 +37,7 @@ A named pot of money the person tracks on its own, such as Personal, Catering or
 _Avoid_: Account, pocket, fund
 
 **Archived wallet**:
-A wallet hidden from pickers and the home screen whose history is kept.
+A wallet hidden from pickers, the home screen and (unless the person includes it) the summary, whose history is kept.
 _Avoid_: Deleted wallet, closed wallet
 
 **Entry**:
@@ -63,6 +63,10 @@ _Avoid_: Income, bank-statement credit
 **Transfer**:
 An expense in a source wallet and an income in a destination wallet with the same amount, linked to each other. Both wallets have the same currency.
 _Avoid_: Move, exchange
+
+**Balance adjustment**:
+An income or expense that brings a wallet's balance to the amount the person says it actually holds. The person types the actual balance; the difference from the balance at that moment is recorded as a debit when the wallet holds more, or a credit when it holds less.
+_Avoid_: Correction, reconciliation, opening balance
 
 **Amount**:
 How much money an entry moves, always positive. Whether it adds or subtracts comes from the entry being an income or an expense.

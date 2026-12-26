@@ -122,7 +122,7 @@ The VPS needs `compose.yaml` and a `.env` file alongside it, not the repository.
    # GOLD_REFRESH_SECRET=
    ```
 
-   `compose.yaml` loads this file with `env_file: [.env]`. On startup, the Nitro server applies Drizzle SQL migrations bundled in `/app/drizzle`, seeds one gold price snapshot if `gold_prices` is empty, and schedules scrapes at `09:00`, `12:00` and `17:00` `Asia/Jakarta` (WIB).
+   `compose.yaml` loads this file with `env_file: [.env]`. On startup, the Nitro server applies Drizzle SQL migrations bundled in `/app/drizzle`, seeds one gold price snapshot if `gold_prices` is empty, and schedules one scrape a day at `17:00` `Asia/Jakarta` (WIB).
 
 5. Only if the Docker Hub repository is private: log in once, with a separate **Read-only** token from step 1.1:
 
@@ -162,7 +162,7 @@ The VPS needs `compose.yaml` and a `.env` file alongside it, not the repository.
    docker compose logs treasury
    ```
 
-   Look for `[gold-prices] Running database migrations...`, `[gold-prices] Cold-start seeded snapshot #…` (on first boot, or `Existing gold price snapshot found; skipping cold-start seed` on restarts), and `[gold-prices] Scheduled cronjob "0 9,12,17 * * *" (Asia/Jakarta)`.
+   Look for `[gold-prices] Running database migrations...`, `[gold-prices] Cold-start seeded snapshot #…` (on first boot, or `Existing gold price snapshot found; skipping cold-start seed` on restarts), and `[gold-prices] Scheduled cronjob "0 17 * * *" (Asia/Jakarta)`.
 
 4. The tunnel's side of the network can reach both the app and the gold price API. These run curl in a throwaway container on the same network:
 

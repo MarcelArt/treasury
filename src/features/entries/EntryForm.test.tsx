@@ -122,7 +122,7 @@ describe('EntryForm', () => {
       return (
         <EntryForm
           wallet={state.catering}
-          kind={kind === 'transfer' ? 'expense' : kind}
+          kind={kind === 'transfer' || kind === 'adjustment' ? 'expense' : kind}
           onKindChange={setKind}
           onCancel={vi.fn()}
           onDone={onDone}

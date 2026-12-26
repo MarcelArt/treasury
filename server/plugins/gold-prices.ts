@@ -9,7 +9,7 @@ import {
   seedGoldPricesIfEmpty,
 } from '../gold/service'
 
-const GOLD_PRICE_CRON_EXPRESSION = '0 9,12,17 * * *'
+const GOLD_PRICE_CRON_EXPRESSION = '0 17 * * *'
 const GOLD_PRICE_TIMEZONE = 'Asia/Jakarta'
 
 export default definePlugin((nitroApp) => {

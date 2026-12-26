@@ -1,6 +1,6 @@
 # In-process Nitro cronjob scraping `harga-emas.org` directly into Postgres
 
-Instead of running a separate scraper container (`aqua-regia`) posting over HTTP to a separate Go API (`aimas`), Treasury runs the `harga-emas.org` Cheerio scraper directly inside the Nitro Node server via a server plugin. On startup, the plugin runs Drizzle SQL migrations, seeds a snapshot immediately if `gold_prices` is empty, and schedules recurring scrapes at 09:00, 12:00 and 17:00 `Asia/Jakarta` (WIB), appending each snapshot as a new row in Postgres.
+Instead of running a separate scraper container (`aqua-regia`) posting over HTTP to a separate Go API (`aimas`), Treasury runs the `harga-emas.org` Cheerio scraper directly inside the Nitro Node server via a server plugin. On startup, the plugin runs Drizzle SQL migrations, seeds a snapshot immediately if `gold_prices` is empty, and schedules one scrape a day at 17:00 `Asia/Jakarta` (WIB), appending each snapshot as a new row in Postgres.
 
 ## Why
 
@@ -18,4 +18,4 @@ Instead of running a separate scraper container (`aqua-regia`) posting over HTTP
 ## Considered options
 
 - **Separate worker container alongside Nitro**: cleaner if scaling Nitro horizontally, but unnecessary operational overhead for a single-container VPS deployment.
-- **Overwriting a single "latest" row**: slightly smaller table, but discards historical snapshots (~1,100 rows/year) that enable future price history charts at negligible storage cost.
+- **Overwriting a single "latest" row**: slightly smaller table, but discards historical snapshots (~365 rows/year) that enable future price history charts at negligible storage cost.

@@ -10,7 +10,7 @@ export const walletLedgerSearchSchema = z.object({
   tags: z.array(z.string()).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   sort: z.enum(['desc', 'asc']).optional().catch(undefined),
-  add: z.enum(['expense', 'income', 'transfer']).optional().catch(undefined),
+  add: z.enum(['expense', 'income', 'transfer', 'adjustment']).optional().catch(undefined),
   entry: z.string().optional().catch(undefined),
 })
 

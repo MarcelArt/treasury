@@ -220,17 +220,25 @@ export function EntryForm(props: EntryFormProps) {
   )
 }
 
-/** Shared Description field with validation and character counter past 180 chars. */
+/**
+ * Shared Description field with validation and character counter past 180 chars.
+ * With `required={false}` an empty field is allowed and `placeholder` names the
+ * text saved in its place.
+ */
 export function DescriptionField({
   inputRef,
   value,
   onChange,
   error,
+  placeholder,
+  required = true,
 }: {
   inputRef: RefObject<HTMLInputElement | null>
   value: string
   onChange: (value: string) => void
   error: boolean
+  placeholder?: string
+  required?: boolean
 }) {
   const { m } = useI18n()
   const descriptionId = useId()
@@ -250,10 +258,10 @@ export function DescriptionField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         maxLength={DESCRIPTION_MAX}
-        placeholder={m.entries.descriptionPlaceholder}
+        placeholder={placeholder ?? m.entries.descriptionPlaceholder}
         enterKeyHint="done"
         autoComplete="off"
-        aria-required="true"
+        aria-required={required || undefined}
         aria-invalid={error || undefined}
         aria-describedby={error ? descriptionErrorId : undefined}
       />
