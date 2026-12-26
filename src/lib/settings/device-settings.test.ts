@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { builtInColors } from '#/lib/theme/palettes'
 import { SETTINGS_KEY, defaultSettings, deviceSettings } from './device-settings'
 
 describe('defaultSettings', () => {
@@ -9,10 +10,12 @@ describe('defaultSettings', () => {
     expect(defaultSettings('nl-NL').language).toBe('en')
   })
 
-  it('follows the system theme, has no last wallet, starts with an expanded sidebar, and has privacy mode off', () => {
+  it('follows the system theme with the Default palette, has no last wallet, starts with an expanded sidebar, and has privacy mode off', () => {
     expect(defaultSettings('en')).toEqual({
       language: 'en',
       theme: 'system',
+      palette: 'default',
+      customPalette: null,
       lastWalletId: null,
       sidebarCollapsed: false,
       privacyMode: false,
@@ -37,6 +40,8 @@ describe('deviceSettings', () => {
     )
     expect(deviceSettings.get()).toEqual({
       theme: 'system',
+      palette: 'default',
+      customPalette: null,
       language: 'id',
       lastWalletId: 'w1',
       sidebarCollapsed: false,
@@ -54,6 +59,29 @@ describe('deviceSettings', () => {
 
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ privacyMode: 1 }))
     expect(deviceSettings.get().privacyMode).toBe(false)
+  })
+
+  it('keeps a known palette and falls back to Default for an unknown one', () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ palette: 'gruvbox' }))
+    expect(deviceSettings.get().palette).toBe('gruvbox')
+
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ palette: 'neon' }))
+    expect(deviceSettings.get().palette).toBe('default')
+  })
+
+  it('keeps custom colours only when both modes have every colour as a hex', () => {
+    const colors = builtInColors('catppuccin')
+    const upper = { ...colors, light: { ...colors.light, primary: '#8839EF' } }
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ palette: 'custom', customPalette: upper }))
+    expect(deviceSettings.get().customPalette).toEqual(colors)
+
+    const missing = { light: colors.light, dark: { ...colors.dark, border: undefined } }
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ customPalette: missing }))
+    expect(deviceSettings.get().customPalette).toBeNull()
+
+    const notHex = { light: colors.light, dark: { ...colors.dark, primary: 'red;}body{display:none' } }
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ customPalette: notHex }))
+    expect(deviceSettings.get().customPalette).toBeNull()
   })
 
   it('persists sidebarCollapsed per device', () => {

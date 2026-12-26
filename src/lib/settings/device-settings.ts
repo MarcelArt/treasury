@@ -1,4 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import { isHex } from '#/lib/theme/color'
+import { COLOR_ROLES, isPaletteId } from '#/lib/theme/palettes'
+import type { PaletteColors, PaletteId, PalettePair } from '#/lib/theme/palettes'
 
 /**
  * Settings that belong to this device only. They live in localStorage, are
@@ -10,6 +13,10 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 export interface DeviceSettings {
   language: Language
   theme: ThemePreference
+  /** Colour palette; its light or dark colours follow `theme`. */
+  palette: PaletteId
+  /** The person's own colours for the Custom palette, once they pick it. */
+  customPalette: PalettePair | null
   /** The wallet the last entry went into; step 08 preselects it. */
   lastWalletId: string | null
   /** Desktop (>= 1024px) sidebar collapsed to a 60px icon rail. */
@@ -29,10 +36,30 @@ export function defaultSettings(
   return {
     language: navigatorLanguage.toLowerCase().startsWith('id') ? 'id' : 'en',
     theme: 'system',
+    palette: 'default',
+    customPalette: null,
     lastWalletId: null,
     sidebarCollapsed: false,
     privacyMode: false,
   }
+}
+
+function parseColors(value: unknown): PaletteColors | null {
+  if (typeof value !== 'object' || value === null) return null
+  const v = value as Record<string, unknown>
+  if (!COLOR_ROLES.every((role) => isHex(v[role]))) return null
+  const colors = {} as PaletteColors
+  for (const role of COLOR_ROLES) colors[role] = (v[role] as string).toLowerCase()
+  return colors
+}
+
+/** Both modes with every colour a `#rrggbb` hex, or null. */
+function parsePalettePair(value: unknown): PalettePair | null {
+  if (typeof value !== 'object' || value === null) return null
+  const v = value as Record<string, unknown>
+  const light = parseColors(v.light)
+  const dark = parseColors(v.dark)
+  return light && dark ? { light, dark } : null
 }
 
 /** Keeps each known field that holds a valid value; anything else falls back to the default. */
@@ -49,6 +76,8 @@ function parse(raw: string | null): DeviceSettings {
   return {
     language: LANGUAGES.includes(s.language as Language) ? (s.language as Language) : defaults.language,
     theme: THEMES.includes(s.theme as ThemePreference) ? (s.theme as ThemePreference) : defaults.theme,
+    palette: isPaletteId(s.palette) ? s.palette : defaults.palette,
+    customPalette: parsePalettePair(s.customPalette),
     lastWalletId: typeof s.lastWalletId === 'string' ? s.lastWalletId : defaults.lastWalletId,
     sidebarCollapsed: typeof s.sidebarCollapsed === 'boolean' ? s.sidebarCollapsed : defaults.sidebarCollapsed,
     privacyMode: typeof s.privacyMode === 'boolean' ? s.privacyMode : defaults.privacyMode,

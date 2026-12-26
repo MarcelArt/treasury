@@ -12,6 +12,7 @@ import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { Card } from '#/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { InstallSection } from './InstallSection'
+import { PaletteSection } from './PaletteSection'
 import { SettingsSection } from './SettingsSection'
 
 const LANGUAGES: readonly Language[] = ['en', 'id']
@@ -23,6 +24,7 @@ export function SettingsScreen() {
   const tags = useTags()
   const languageId = useId()
   const themeId = useId()
+  const paletteId = useId()
   const tagsId = useId()
   const aboutId = useId()
 
@@ -81,6 +83,9 @@ export function SettingsScreen() {
                   </ToggleGroup>
                 </Card>
               </SettingsSection>
+            </div>
+            <div className="mt-2">
+              <PaletteSection id={paletteId} />
             </div>
             <p className="text-xs text-muted-foreground">{m.settings.deviceOnly}</p>
           </div>

@@ -45,5 +45,7 @@ afterEach(() => {
   localStorage.clear()
   sessionStorage.clear()
   delete document.documentElement.dataset.theme
+  delete document.documentElement.dataset.palette
+  document.getElementById('treasury-palette')?.remove()
   document.documentElement.removeAttribute('lang')
 })

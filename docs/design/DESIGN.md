@@ -20,6 +20,8 @@ Theme state lives on `<html data-theme="light|dark">`, set before first paint by
 
 All text/surface pairings below are audited at **`6.40:1` to `17.43:1`** WCAG 2.1 contrast in both themes.
 
+**Palettes.** The values below are the **Default** palette. Settings › Palette also offers 24 preset palettes (Catppuccin, Rosé Pine, Tokyo Night, Gruvbox, Everforest, Kanagawa, Solarized, Dracula, One, GitHub, Ayu, Night Owl, Nightfox, Duskfox, Monokai Pro, Material, Flexoki, Iceberg, Vitesse, Tomorrow, Selenized, Melange, PaperColor, Modus), each with a light and a dark variant that follows the System / Light / Dark setting, and a **Custom** palette the person edits. A palette is eight base colours per mode (`src/lib/theme/palettes.ts`): background, surface, text, secondary text, border, accent (`--primary`), income and expense. `deriveTokens()` (`src/lib/theme/tokens.ts`) builds every variable in this table from them, nudging text colours (hue kept) until each reaches 4.5:1 on the fills it sits on; the folio always comes from the palette's dark colours. A non-default palette is a `<style id="treasury-palette">` scoped to `<html data-palette="<id>">`, cached in localStorage so the boot script applies it before first paint. Presets keep a non-green, non-red accent so commit actions never read as income or expense.
+
 | Semantic role | CSS variable (`shadcn/ui`) | Light (`:root`) | Dark (`[data-theme=dark]`) |
 |---|---|---|---|
 | Workspace background | `--background` | `oklch(0.955 0.005 85)` | `oklch(0.185 0.006 70)` |
@@ -54,6 +56,7 @@ All text/surface pairings below are audited at **`6.40:1` to `17.43:1`** WCAG 2.
 **Browser theme-color meta (`src/lib/settings/theme.ts` & `public/manifest.webmanifest`):**
 - Light: `#efede9` (`oklch(0.955 0.005 85)`)
 - Dark: `#131210` (`oklch(0.185 0.006 70)`)
+- Other palettes use their own light or dark background (the manifest keeps Default's).
 
 ---
 

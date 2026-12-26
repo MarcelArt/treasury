@@ -1,6 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { SETTINGS_KEY } from './device-settings'
-import { THEME_BOOT_SCRIPT, THEME_COLOR, applyTheme, resolveTheme } from './theme'
+import { builtInColors } from '#/lib/theme/palettes'
+import {
+  PALETTE_CACHE_KEY,
+  PALETTE_STYLE_ID,
+  THEME_BOOT_SCRIPT,
+  THEME_COLOR,
+  applyTheme,
+  paletteColors,
+  resolvePalette,
+  resolveTheme,
+} from './theme'
 
 const originalMatchMedia = window.matchMedia
 
@@ -69,6 +79,54 @@ describe('applyTheme', () => {
   })
 })
 
+describe('resolvePalette', () => {
+  it('keeps Default in styles.css, with DESIGN.md’s toolbar colours', () => {
+    expect(resolvePalette('default', null)).toEqual({ id: 'default', css: null, themeColor: THEME_COLOR })
+  })
+
+  it('builds a preset’s stylesheet, with its backgrounds as toolbar colours', () => {
+    const palette = resolvePalette('catppuccin', null)
+    expect(palette.css).toContain(':root[data-palette="catppuccin"]{')
+    expect(palette.themeColor).toEqual({ light: '#e6e9ef', dark: '#181825' })
+  })
+
+  it('uses the custom colours for Custom, and Default’s until there are any', () => {
+    const gruvbox = builtInColors('gruvbox')
+    expect(resolvePalette('custom', gruvbox).themeColor).toEqual({ light: '#f2e5bc', dark: '#1d2021' })
+    expect(paletteColors('custom', null)).toEqual(builtInColors('default'))
+  })
+})
+
+describe('applyTheme with a palette', () => {
+  it('adds the palette stylesheet, marks <html>, remembers it for the next load, and colours the toolbar', () => {
+    osPrefersDark(false)
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.append(meta)
+
+    const palette = resolvePalette('gruvbox', null)
+    applyTheme('dark', palette)()
+
+    expect(document.documentElement.dataset.palette).toBe('gruvbox')
+    expect(document.getElementById(PALETTE_STYLE_ID)?.textContent).toBe(palette.css)
+    expect(JSON.parse(localStorage.getItem(PALETTE_CACHE_KEY)!)).toEqual({ id: 'gruvbox', css: palette.css })
+    expect(meta.content).toBe('#1d2021')
+  })
+
+  it('reuses one stylesheet and removes everything again for Default', () => {
+    osPrefersDark(false)
+    applyTheme('light', resolvePalette('gruvbox', null))()
+    applyTheme('light', resolvePalette('modus', null))()
+    expect(document.querySelectorAll(`#${PALETTE_STYLE_ID}`)).toHaveLength(1)
+    expect(document.documentElement.dataset.palette).toBe('modus')
+
+    applyTheme('light', resolvePalette('default', null))()
+    expect(document.getElementById(PALETTE_STYLE_ID)).toBeNull()
+    expect(document.documentElement.dataset.palette).toBeUndefined()
+    expect(localStorage.getItem(PALETTE_CACHE_KEY)).toBeNull()
+  })
+})
+
 describe('THEME_BOOT_SCRIPT', () => {
   const boot = () => new Function(THEME_BOOT_SCRIPT)()
 
@@ -87,6 +145,30 @@ describe('THEME_BOOT_SCRIPT', () => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: 'purple' }))
     boot()
     expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('applies the remembered palette stylesheet while it matches the stored palette', () => {
+    const palette = resolvePalette('nightfox', null)
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: 'dark', palette: 'nightfox' }))
+    localStorage.setItem(PALETTE_CACHE_KEY, JSON.stringify({ id: 'nightfox', css: palette.css }))
+    boot()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(document.documentElement.dataset.palette).toBe('nightfox')
+    expect(document.getElementById(PALETTE_STYLE_ID)?.textContent).toBe(palette.css)
+  })
+
+  it('ignores a remembered palette that is not the stored one, or is broken', () => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ palette: 'default' }))
+    localStorage.setItem(PALETTE_CACHE_KEY, JSON.stringify({ id: 'nightfox', css: 'x' }))
+    boot()
+    expect(document.documentElement.dataset.palette).toBeUndefined()
+    expect(document.getElementById(PALETTE_STYLE_ID)).toBeNull()
+
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme: 'dark', palette: 'nightfox' }))
+    localStorage.setItem(PALETTE_CACHE_KEY, '{oops')
+    boot()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(document.getElementById(PALETTE_STYLE_ID)).toBeNull()
   })
 
   it('falls back to light when the stored value is not JSON', () => {

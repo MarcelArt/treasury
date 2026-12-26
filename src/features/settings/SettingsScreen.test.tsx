@@ -65,6 +65,62 @@ describe('SettingsScreen', () => {
     expect(document.documentElement.dataset.theme).toBe('light')
   })
 
+  it('switches the palette to a preset and keeps the light/dark setting', async () => {
+    const user = userEvent.setup()
+    await renderSettings()
+
+    const palette = await screen.findByRole('region', { name: 'Palette' })
+    expect(within(palette).getAllByRole('radio')).toHaveLength(26)
+    expect(within(palette).getByRole('radio', { name: 'Default (Treasury)' })).toBeChecked()
+
+    await user.click(within(palette).getByRole('radio', { name: 'Catppuccin (Latte · Mocha)' }))
+
+    expect(document.documentElement.dataset.palette).toBe('catppuccin')
+    expect(document.getElementById('treasury-palette')).not.toBeNull()
+    expect(within(palette).getByRole('radio', { name: 'Catppuccin (Latte · Mocha)' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked()
+    expect(localStorage.getItem(SETTINGS_KEY)).toContain('"palette":"catppuccin"')
+    expect(screen.queryByRole('group', { name: 'Custom colours' })).not.toBeInTheDocument()
+  })
+
+  it('starts Custom from the palette in use and applies an edited colour', async () => {
+    const user = userEvent.setup()
+    await renderSettings()
+
+    await user.click(await screen.findByRole('radio', { name: 'Gruvbox (Light · Dark)' }))
+    await user.click(screen.getByRole('radio', { name: 'Custom (Your colours)' }))
+
+    const editor = screen.getByRole('group', { name: 'Custom colours' })
+    expect(within(editor).getByRole('radio', { name: 'Light colours' })).toBeChecked()
+    const accent = within(editor).getByRole('textbox', { name: 'Accent, hex code' })
+    expect(accent).toHaveValue('#b57614')
+
+    await user.clear(accent)
+    await user.type(accent, '#123456')
+
+    expect(document.documentElement.dataset.palette).toBe('custom')
+    expect(document.getElementById('treasury-palette')?.textContent).toContain('--primary:#123456')
+    expect(JSON.parse(localStorage.getItem(SETTINGS_KEY)!).customPalette.light.primary).toBe('#123456')
+
+    await user.click(within(editor).getByRole('radio', { name: 'Dark colours' }))
+    expect(within(editor).getByText(/Set the theme to Dark to see these/)).toBeInTheDocument()
+    expect(within(editor).getByRole('textbox', { name: 'Accent, hex code' })).toHaveValue('#fabd2f')
+  })
+
+  it('reverts a hex field that does not hold a colour', async () => {
+    const user = userEvent.setup()
+    await renderSettings()
+
+    await user.click(await screen.findByRole('radio', { name: 'Custom (Your colours)' }))
+    const text = within(screen.getByRole('group', { name: 'Custom colours' })).getByRole('textbox', { name: 'Text, hex code' })
+    const before = (text as HTMLInputElement).value
+
+    await user.clear(text)
+    await user.type(text, 'nope{Enter}')
+
+    expect(text).toHaveValue(before)
+  })
+
   it('links to Manage tags', async () => {
     await renderSettings()
 
