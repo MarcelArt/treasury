@@ -10,9 +10,10 @@ import { PrivacyToggle } from './PrivacyToggle'
 
 /**
  * The 52px charcoal bar at the top of every signed-in screen, continuous with
- * the side rail from tablets up. The shell renders it once, so it never changes
- * between screens: the app's name, the privacy toggle and Sign out. A screen's
- * own title and actions go in its `ScreenHeader` below.
+ * the side rail from tablets up: the app's name, the privacy toggle and Sign out.
+ * The shell renders it once. A screen's own title and actions go in its
+ * `ScreenHeader`: over the app's name on phones (keep its `right-22` as wide as
+ * the two buttons here), and in a row below from tablets up.
  */
 export function TopBar() {
   const { m } = useI18n()

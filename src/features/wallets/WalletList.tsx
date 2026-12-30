@@ -32,7 +32,7 @@ export function WalletsScreen() {
         actions={
           <Button type="button" size="sm" className="touch-hit" onClick={() => setCreating(true)}>
             <PlusIcon data-icon="inline-start" />
-            {m.wallets.newWallet}
+            <span className="max-[350px]:sr-only">{m.wallets.newWallet}</span>
           </Button>
         }
       />

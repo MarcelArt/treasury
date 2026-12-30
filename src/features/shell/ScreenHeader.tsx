@@ -18,13 +18,16 @@ export interface ScreenHeaderProps {
   leading?: ReactNode
   /** Optional inline metadata after the title (e.g. currency badge, live balance). */
   meta?: ReactNode
-  /** Right-aligned actions. With them the row stays in view under the top bar. */
+  /** Right-aligned actions. From tablets up, a row with them stays in view under the top bar. */
   actions?: ReactNode
 }
 
 /**
- * A screen's title row, on the same charcoal band as the `TopBar` above it. It
- * scrolls away with the page unless it carries actions.
+ * A screen's title and actions, on the same charcoal band as the `TopBar`.
+ * - Phone: inside the top bar itself, over the app's name, so a title costs no
+ *   row of its own. `right-22` leaves the bar's privacy toggle and Sign out clear.
+ * - Tablet and desktop: a title row below the bar, which scrolls away with the
+ *   page unless it carries actions.
  */
 export function ScreenHeader({ title, titleId, back, leading, meta, actions }: ScreenHeaderProps) {
   const { m } = useI18n()
@@ -34,11 +37,12 @@ export function ScreenHeader({ title, titleId, back, leading, meta, actions }: S
     <div
       data-surface="band"
       className={cn(
-        'flex min-h-12 items-center justify-between gap-3 bg-background px-4 pt-1 pb-3',
-        actions && 'sticky top-[calc(3.25rem+var(--sa-top))] z-10',
+        'flex items-center justify-between gap-3 bg-background md:min-h-12 md:px-4 md:pt-1 md:pb-3',
+        'max-md:fixed max-md:top-0 max-md:right-22 max-md:left-0 max-md:z-30 max-md:h-[calc(3.25rem+var(--sa-top))] max-md:pt-[var(--sa-top)] max-md:pr-2 max-md:pl-4',
+        actions && 'md:sticky md:top-[calc(3.25rem+var(--sa-top))] md:z-10',
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
         {back && (
           <Button
             asChild
@@ -52,7 +56,10 @@ export function ScreenHeader({ title, titleId, back, leading, meta, actions }: S
           </Button>
         )}
         {leading}
-        <h1 id={titleId} className="truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground">
+        <h1
+          id={titleId}
+          className="truncate text-[19px] font-semibold tracking-[-0.02em] text-foreground md:text-[17px] md:tracking-[-0.01em]"
+        >
           {title}
         </h1>
         {meta}

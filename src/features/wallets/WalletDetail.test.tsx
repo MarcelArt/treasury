@@ -325,11 +325,30 @@ describe('WalletDetail', () => {
     await user.click(within(filterDrawer).getByRole('button', { name: 'Show 4 entries' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument())
 
-    // Click "+ Add entry" -> opens AddEntryOverlay Drawer locked to Main
-    await user.click(within(article).getByRole('button', { name: 'Add entry' }))
+    // Click the floating Add entry button -> opens AddEntryOverlay Drawer locked to Main
+    const addEntry = within(article).getByRole('button', { name: 'Add entry' })
+    expect(addEntry).toHaveAttribute('data-fab')
+    await user.click(addEntry)
     const addTitle = await screen.findByText('Add entry to Main')
     expect(addTitle).toHaveAttribute('data-slot', 'drawer-title')
     expect(document.querySelector('[data-slot="drawer-content"]')).toBeInTheDocument()
+  })
+
+  it('Phone: an archived wallet has no floating Add entry button', async () => {
+    mockViewport('phone')
+    await renderApp(<ControlledWalletDetail name="Old Jar" />, { seed: seedLedger })
+
+    const article = await screen.findByRole('article', { name: 'Old Jar' })
+    expect(within(article).getByText('Archived')).toBeInTheDocument()
+    expect(within(article).queryByRole('button', { name: 'Add entry' })).not.toBeInTheDocument()
+  })
+
+  it('Tablet: Add entry sits in the title row, not floating', async () => {
+    mockViewport('tablet')
+    await renderApp(<ControlledWalletDetail name="Main" />, { seed: seedLedger })
+
+    const article = await screen.findByRole('article', { name: 'Main' })
+    expect(within(article).getByRole('button', { name: 'Add entry' })).not.toHaveAttribute('data-fab')
   })
 
   it('(f) Archived wallet hides + Add entry, shows Archived badge and Unarchive, and clicking a row opens EditEntryOverlay', async () => {

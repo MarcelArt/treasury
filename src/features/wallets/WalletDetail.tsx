@@ -58,9 +58,10 @@ const EMPTY_LINKED_GOLD: ReadonlyMap<string, GoldHolding> = new Map()
 
 /**
  * Full-width wallet accounting-book screen (`/wallets/$walletId`):
- * - A title row under the top bar with mobile/tablet wallet switcher, currency and
- *   archived badges, inline live balance, Edit / Archive / Delete actions, and
- *   wallet-scoped `+ Add entry` (hidden when archived).
+ * - A `ScreenHeader` with the phone/tablet wallet switcher and, from tablets up, currency and
+ *   archived badges, inline live balance, Edit / Archive / Delete and `+ Add entry`.
+ *   Phones put the balance, archived badge and those actions on a strip below it.
+ * - Wallet-scoped `+ Add entry` (hidden when archived), a floating button on phones.
  * - URL-backed date-range and search/type/tag filters (`WalletFilterBar`).
  * - 7-column accounting `Table` on Tablet/Desktop (`>= 768px`) or compact
  *   stacked running-balance list on Phone (`< 768px`), paginated by 100 rows.
@@ -199,6 +200,8 @@ export function WalletDetail({
     </div>
   )
 
+  const archivedBadge = wallet.archived && <Badge variant="secondary">{m.wallets.archivedTag}</Badge>
+
   const deleteButton = hasEntries ? (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -231,7 +234,7 @@ export function WalletDetail({
   )
 
   const manageActions = (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5 md:flex-nowrap">
       <Button type="button" variant="outline" size="sm" className="touch-hit" onClick={() => setEditing(true)}>
         <PencilIcon className="size-3.5" aria-hidden="true" />
         <span>{m.wallets.edit}</span>
@@ -259,17 +262,8 @@ export function WalletDetail({
     </div>
   )
 
-  const addEntryButton = !wallet.archived ? (
-    <Button
-      type="button"
-      size="sm"
-      className="touch-hit"
-      onClick={() => updateSearch({ ...currentSearch, add: 'expense' })}
-    >
-      <PlusIcon data-icon="inline-start" />
-      {m.nav.add}
-    </Button>
-  ) : null
+  const openAddEntry = () => updateSearch({ ...currentSearch, add: 'expense' })
+  const floatingAdd = !isTablet && !wallet.archived
 
   return (
     <article aria-labelledby={titleId} className="flex min-w-0 flex-col">
@@ -279,40 +273,59 @@ export function WalletDetail({
         back="/wallets"
         leading={walletSwitcher}
         meta={
-          (isTablet || wallet.archived) && (
+          isTablet && (
             <div className="flex min-w-0 items-center gap-1.5">
-              {isTablet && <Badge variant="outline">{wallet.currency}</Badge>}
-              {wallet.archived && <Badge variant="secondary">{m.wallets.archivedTag}</Badge>}
-              {isTablet && (
-                <>
-                  <span aria-hidden="true" className="mx-1 h-4 w-px flex-none bg-border" />
-                  {balanceBlock}
-                </>
-              )}
+              <Badge variant="outline">{wallet.currency}</Badge>
+              {archivedBadge}
+              <span aria-hidden="true" className="mx-1 h-4 w-px flex-none bg-border" />
+              {balanceBlock}
             </div>
           )
         }
         actions={
-          (isTablet || addEntryButton) && (
+          isTablet && (
             <>
-              {isTablet && manageActions}
-              {addEntryButton}
+              {manageActions}
+              {!wallet.archived && (
+                <Button type="button" size="sm" onClick={openAddEntry}>
+                  <PlusIcon data-icon="inline-start" />
+                  {m.nav.add}
+                </Button>
+              )}
             </>
           )
         }
       />
+
+      {/* `data-fab` lifts toasts clear of the button (Toaster). */}
+      {floatingAdd && (
+        <Button
+          type="button"
+          size="icon"
+          data-fab=""
+          aria-label={m.nav.add}
+          className="fixed right-4 bottom-[calc(76px+var(--sa-bottom))] z-30 size-14 rounded-lg shadow-[0_8px_20px_-6px_rgb(0_0_0/0.45),0_2px_5px_rgb(0_0_0/0.2)] transition-[background-color,scale] duration-150 hover:bg-[color-mix(in_oklab,var(--primary),var(--primary-foreground)_10%)] active:scale-95"
+          onClick={openAddEntry}
+        >
+          <PlusIcon className="size-[26px]" aria-hidden="true" />
+        </Button>
+      )}
 
       {!isTablet && (
         <div
           data-surface="band"
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-background px-4 pb-4"
         >
-          {balanceBlock}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {balanceBlock}
+            {archivedBadge}
+          </div>
           {manageActions}
         </div>
       )}
 
-      <div className="flex min-w-0 flex-col gap-3 p-4">
+      {/* With the floating button, the last row can scroll clear above it. */}
+      <div className={cn('flex min-w-0 flex-col gap-3 p-4', floatingAdd && 'pb-13')}>
         {wallet.archived && (
           <p className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             {m.wallets.archivedReadOnly}

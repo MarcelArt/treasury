@@ -69,7 +69,7 @@ export function GoldScreen({
         actions={
           <Button type="button" size="sm" className="touch-hit" onClick={() => setAddingGold(true)}>
             <PlusIcon data-icon="inline-start" />
-            {m.gold.addGold}
+            <span className="max-[350px]:sr-only">{m.gold.addGold}</span>
           </Button>
         }
       />

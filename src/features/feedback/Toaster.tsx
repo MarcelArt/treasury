@@ -27,7 +27,9 @@ export function Toaster({ raised = false }: { raised?: boolean }) {
       aria-live="polite"
       className={cn(
         'pointer-events-none fixed inset-x-3 z-[90] md:inset-x-auto md:right-4 md:bottom-4 md:w-[340px]',
-        raised ? 'bottom-[calc(96px+var(--sa-bottom))]' : 'bottom-[calc(16px+var(--sa-bottom))]',
+        raised
+          ? 'bottom-[calc(96px+var(--sa-bottom))] max-md:group-has-[[data-fab]]/shell:bottom-[calc(144px+var(--sa-bottom))]'
+          : 'bottom-[calc(16px+var(--sa-bottom))]',
       )}
     >
       {current && (

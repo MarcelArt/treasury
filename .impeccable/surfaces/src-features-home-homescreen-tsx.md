@@ -9,7 +9,7 @@ related_targets: ["src/features/shell/AppShell.tsx"]
 
 Mode: Operate. Audience: a phone user, one-handed, checking money between errands; the same person at a desk later. Job: see what I have, get to a wallet, see where the month went, check gold prices. Constraints: PRODUCT.md vocabulary, two languages, one total per currency (never converted), cash and gold never added together, privacy mode, 24 palettes plus Custom in light and dark. The person pinned the layout (a mobile-banking home in the myBCA arrangement) and chose charcoal + mustard over bank blue on 2026-12-30.
 
-Section order is pinned: top bar (app name, privacy toggle, sign out; the same on every screen, changed from settings by the person on 2026-12-30), balance cards (cash, then gold to the right), Main menu (add, remove, reorder; Wallets and Gold by default), Wallets (horizontal strip), Financial notes (cashflow diagram over all active wallets), Gold prices (table). Bottom bar: Home, Summary, Sync, History, Settings.
+Section order is pinned: top bar (app name, privacy toggle, sign out; changed from settings by the person on 2026-12-30; on phones other screens show their title in place of the app name, also the person's choice), balance cards (cash, then gold to the right), Main menu (add, remove, reorder; Wallets and Gold by default), Wallets (horizontal strip), Financial notes (cashflow diagram over all active wallets), Gold prices (table). Bottom bar: Home, Summary, Sync, History, Settings.
 
 ## Direction contract
 
