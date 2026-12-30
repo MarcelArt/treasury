@@ -129,7 +129,7 @@ The colour is the band, so the browser's toolbar continues the app's header.
 - **Archived wallet guardrail:** When `wallet.archived` is `true`, `+ Add entry` is hidden/disabled and an `Archived` badge + `Unarchive` button is shown; existing entries remain viewable and editable.
 - **Form anatomy (`FieldGroup` + `Field`):**
   1. Header: `DialogTitle` / `DrawerTitle` ("Add entry to Pribadi" / "Edit entry") + locked wallet `Badge` (`Pribadi · IDR`).
-  2. Kind switch: `ToggleGroup` (`Expense` | `Income` | `Transfer` when adding; `Expense` | `Income` when editing a non-transfer entry; hidden when editing a transfer pair).
+  2. Kind switch: `ToggleGroup` (`Expense` | `Income` | `Transfer` | `Adjust` when adding; `Expense` | `Income` when editing a non-transfer entry; hidden when editing a transfer pair). Each segment is `56px` high with a `20px` lucide icon (stroke `1.9`) above a `13px` label (`12px` below `350px`, like the bottom bar): `ArrowUpRight` for money out, `ArrowDownLeft` for money in, `ArrowLeftRight` for a transfer (as everywhere else), `Scale` for an adjustment. Icons take the label's ink, not the income or expense colours.
   3. Transfer wallets (shown only when `Transfer`): `From` locked to current wallet (or editable pair in transfer edit), `To` `Select` offering active same-currency wallets (empty state links to create another wallet in that currency).
   4. Amount: `InputGroup` with `InputGroupAddon` currency code/symbol (`IDR` / `USD`) + `InputGroupInput` (`inputMode="decimal"`, `tabular-nums`, no in-app keypad).
   5. Description: `Input` (required, `maxLength={200}`, counter past `180`).
