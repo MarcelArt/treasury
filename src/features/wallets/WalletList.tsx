@@ -15,7 +15,7 @@ import { Card } from '#/components/ui/card'
 import { WalletForm } from './WalletForm'
 
 /**
- * Full-width `/wallets` overview: 44px `ScreenHeader` with `+ New wallet`,
+ * Full-width `/wallets` overview: `ScreenHeader` with `+ New wallet`,
  * bordered `Card` list of active wallets with currency badge, negative warning
  * badge, and quick `+` add-entry shortcut, plus a collapsible `Archived (n)`
  * section.
@@ -28,14 +28,15 @@ export function WalletsScreen() {
     <div className="flex min-w-0 flex-col">
       <ScreenHeader
         title={m.nav.wallets}
+        back="/"
         actions={
-          <Button type="button" size="sm" onClick={() => setCreating(true)}>
+          <Button type="button" size="sm" className="touch-hit" onClick={() => setCreating(true)}>
             <PlusIcon data-icon="inline-start" />
             {m.wallets.newWallet}
           </Button>
         }
       />
-      <div className="p-3 md:p-4">
+      <div className="p-4">
         <WalletList onCreateWallet={() => setCreating(true)} hideCreateButton />
       </div>
       {creating && <WalletForm onClose={() => setCreating(false)} />}

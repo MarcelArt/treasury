@@ -53,7 +53,7 @@ export function TagsScreen() {
         }
       />
 
-      <div className="flex w-full max-w-3xl flex-col gap-3 p-3 md:p-4">
+      <div className="flex w-full max-w-3xl flex-col gap-3 p-4">
         {tags && tags.length === 0 && (
           <Card className="items-center gap-2 p-6 text-center">
             <p className="text-sm font-medium text-foreground">{m.tags.emptyTitle}</p>

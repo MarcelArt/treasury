@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeEntry, makeWallet } from '#/test/factories'
-import { monthKey, monthlySummary, monthSeries, tagBreakdown } from './summary'
+import { monthKey, monthlyCashflow, monthlySummary, monthSeries, tagBreakdown } from './summary'
 
 // Factory entries default to 2026-01-15T12:00Z: January in every time zone.
 const A = makeWallet({ id: 'A', currency: 'IDR' })
@@ -103,5 +103,30 @@ describe('monthSeries', () => {
   it('rejects an invalid month key', () => {
     expect(() => monthSeries('2026-13', 3)).toThrow(RangeError)
     expect(() => monthSeries('Jan 2026', 3)).toThrow(RangeError)
+  })
+})
+
+describe('monthlyCashflow', () => {
+  it('splits income and expense by tag set, largest first, adding up to each total', () => {
+    const more = makeEntry({ walletId: 'B', kind: 'expense', amount: 30_000, tags: ['family', 'food'] })
+    const [idr, usd] = monthlyCashflow([...entries, more], wallets, january)
+    expect(idr).toEqual({
+      currency: 'IDR',
+      income: 1_000_000,
+      expense: 150_000,
+      net: 850_000,
+      incomeParts: [{ tags: [], total: 1_000_000 }],
+      // The same tags in another order are one part; an entry never counts twice.
+      expenseParts: [
+        { tags: ['family', 'food'], total: 130_000 },
+        { tags: [], total: 20_000 },
+      ],
+    })
+    expect(usd.expenseParts).toEqual([{ tags: ['food', 'travel'], total: 1000 }])
+    expect(usd.incomeParts).toEqual([])
+  })
+
+  it('leaves out transfers across wallets, deleted entries and other months', () => {
+    expect(monthlyCashflow([transferOut, transferIn, deletedA, otherMonthA], wallets, january)).toEqual([])
   })
 })

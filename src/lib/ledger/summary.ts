@@ -120,6 +120,52 @@ export function tagBreakdown(entries: readonly Entry[], wallets: readonly Wallet
   )
 }
 
+export interface CashflowPart {
+  /** The entries' exact tag set, sorted; empty for untagged entries. */
+  tags: string[]
+  total: number
+}
+
+export interface MonthlyCashflow extends MonthlyTotals {
+  /** Largest first; the totals add up to `income`. */
+  incomeParts: CashflowPart[]
+  /** Largest first; the totals add up to `expense`. */
+  expenseParts: CashflowPart[]
+}
+
+/**
+ * The month's income and expense per currency, each split into parts that add
+ * up exactly. Unlike `tagBreakdown`, an entry with several tags counts once,
+ * under that combination of tags, so the parts can be drawn as shares of a
+ * whole. Same scope rules as `monthlySummary`; sorted by currency.
+ */
+export function monthlyCashflow(
+  entries: readonly Entry[],
+  wallets: readonly Wallet[],
+  scope: SummaryScope,
+): MonthlyCashflow[] {
+  const parts = new Map<string, Map<string, CashflowPart>>()
+  for (const [entry, currency] of scopedEntries(entries, wallets, scope, Boolean(scope.walletId))) {
+    const group = `${currency}|${entry.kind}`
+    let byTags = parts.get(group)
+    if (!byTags) parts.set(group, (byTags = new Map()))
+    const tags = [...entry.tags].sort(compareStrings)
+    const key = tags.join('\u0000')
+    const part = byTags.get(key)
+    if (part) part.total += entry.amount
+    else byTags.set(key, { tags, total: entry.amount })
+  }
+  const ranked = (currency: string, kind: Entry['kind']) =>
+    [...(parts.get(`${currency}|${kind}`)?.values() ?? [])].sort(
+      (a, b) => b.total - a.total || compareStrings(a.tags.join(' '), b.tags.join(' ')),
+    )
+  return monthlySummary(entries, wallets, scope).map((row) => ({
+    ...row,
+    incomeParts: ranked(row.currency, 'income'),
+    expenseParts: ranked(row.currency, 'expense'),
+  }))
+}
+
 /** The last `count` month keys ending at `endMonth`, oldest first: ('2026-02', 3) → ['2025-12','2026-01','2026-02']. */
 export function monthSeries(endMonth: string, count: number): string[] {
   const match = /^(\d{4})-(\d{2})$/.exec(endMonth)

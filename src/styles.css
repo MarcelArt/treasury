@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens, typography and component rules come from docs/design/DESIGN.md (v2 — Direction A · Linear Compact).
+/* Tokens, typography and component rules come from DESIGN.md.
    The theme is <html data-theme="light|dark">, set before first paint by THEME_BOOT_SCRIPT
    and kept in step by applyTheme() (src/lib/settings/theme.ts). */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
@@ -26,7 +26,7 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.375rem;
+  --radius: 0.625rem;
   --background: oklch(0.955 0.005 85);
   --foreground: oklch(0.19 0.008 70);
   --card: oklch(0.988 0.003 85);
@@ -46,11 +46,6 @@
   --border: oklch(0.855 0.008 85);
   --input: oklch(0.840 0.009 85);
   --ring: oklch(0.32 0.012 70);
-  --sidebar: oklch(0.940 0.006 85);
-  --sidebar-foreground: oklch(0.19 0.008 70);
-  --sidebar-accent: oklch(0.988 0.003 85);
-  --sidebar-accent-foreground: oklch(0.19 0.008 70);
-  --sidebar-border: oklch(0.855 0.008 85);
   --income: oklch(0.41 0.095 150);
   --expense: oklch(0.44 0.14 32);
   --income-muted: oklch(0.940 0.024 150);
@@ -61,6 +56,11 @@
   --folio-foreground: oklch(0.94 0.008 85);
   --folio-muted: oklch(0.74 0.012 80);
   --folio-border: oklch(0.315 0.007 70);
+  --band: oklch(0.253 0.006 60);
+  --band-foreground: oklch(0.96 0.008 85);
+  --band-muted: oklch(0.79 0.012 80);
+  --band-income: oklch(0.79 0.09 152);
+  --band-expense: oklch(0.77 0.11 36);
   --sa-top: env(safe-area-inset-top, 0px);
   --sa-bottom: env(safe-area-inset-bottom, 0px);
   --dur-fast: 160ms;
@@ -87,11 +87,6 @@
   --border: oklch(0.315 0.007 70);
   --input: oklch(0.330 0.008 70);
   --ring: oklch(0.85 0.05 85);
-  --sidebar: oklch(0.165 0.006 70);
-  --sidebar-foreground: oklch(0.94 0.008 85);
-  --sidebar-accent: oklch(0.235 0.007 70);
-  --sidebar-accent-foreground: oklch(0.94 0.008 85);
-  --sidebar-border: oklch(0.295 0.007 70);
   --income: oklch(0.79 0.09 152);
   --expense: oklch(0.77 0.11 36);
   --income-muted: oklch(0.255 0.028 152);
@@ -102,6 +97,46 @@
   --folio-foreground: oklch(0.95 0.008 85);
   --folio-muted: oklch(0.74 0.012 80);
   --folio-border: oklch(0.285 0.007 70);
+  --band: oklch(0.145 0.006 70);
+  --band-foreground: oklch(0.95 0.008 85);
+  --band-muted: oklch(0.74 0.012 80);
+  --band-income: oklch(0.79 0.09 152);
+  --band-expense: oklch(0.77 0.11 36);
+}
+
+/* The band: the charcoal of the app mark, on all chrome (headers, side rail, bottom bar) in
+   both themes. Everything inside reads the same tokens as the page, remapped here, so shared
+   components need no band variant. The fills stay in step with bandFills() in tokens.ts, which
+   keeps the ink on them at 4.5:1 for every palette. */
+[data-surface=band] {
+  color-scheme: dark;
+  --background: var(--band);
+  --foreground: var(--band-foreground);
+  --card: color-mix(in oklab, var(--band), var(--band-foreground) 6%);
+  --card-foreground: var(--band-foreground);
+  --secondary: color-mix(in oklab, var(--band), var(--band-foreground) 9%);
+  --secondary-foreground: var(--band-foreground);
+  --muted: color-mix(in oklab, var(--band), var(--band-foreground) 9%);
+  --muted-foreground: var(--band-muted);
+  --accent: color-mix(in oklab, var(--band), var(--band-foreground) 12%);
+  --accent-foreground: var(--band-foreground);
+  --destructive: var(--band-expense);
+  --border: color-mix(in oklab, var(--band), var(--band-foreground) 17%);
+  --input: color-mix(in oklab, var(--band), var(--band-foreground) 22%);
+  --ring: var(--band-foreground);
+  --income: var(--band-income);
+  --expense: var(--band-expense);
+  --expense-muted: color-mix(in oklab, var(--band), var(--band-expense) 16%);
+}
+
+/* The accent as a whole surface (Home's gold card): one ink on it, no grey. */
+[data-surface=accent] {
+  --background: var(--primary);
+  --foreground: var(--primary-foreground);
+  --muted-foreground: var(--primary-foreground);
+  --border: color-mix(in oklab, var(--primary), var(--primary-foreground) 24%);
+  --accent: color-mix(in oklab, var(--primary), var(--primary-foreground) 10%);
+  --ring: var(--primary-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -131,10 +166,10 @@
 
 @theme inline {
   --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius-sm: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 3px);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-lg: calc(var(--radius) + 6px);
+  --radius-xl: calc(var(--radius) + 14px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -154,11 +189,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-income-muted: var(--income-muted);
@@ -169,6 +199,7 @@
   --color-folio-foreground: var(--folio-foreground);
   --color-folio-muted: var(--folio-muted);
   --color-folio-border: var(--folio-border);
+  --color-band: var(--band);
 
   --ease-out: cubic-bezier(.2, .8, .2, 1);
 
@@ -198,6 +229,18 @@
   }
 }
 
+/* A row that scrolls sideways. Touch screens show the next item's edge instead of a
+   scrollbar; a mouse gets a thin one, since it has no swipe. */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  @media (hover: hover) and (pointer: fine) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
@@ -216,6 +259,14 @@
     -webkit-font-smoothing: antialiased;
     background-color: var(--background);
     color: var(--foreground);
+    caret-color: var(--foreground);
+  }
+  [data-surface] {
+    color: var(--foreground);
+  }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
   :focus-visible {
     outline: 2px solid var(--ring);

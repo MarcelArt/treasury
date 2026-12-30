@@ -4,7 +4,8 @@ import { cn } from '#/lib/utils'
 export function AppMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <svg
-      className={cn('flex-none rounded-lg', className)}
+      className={cn('flex-none', className)}
+      style={{ borderRadius: (size * 14) / 64 }}
       width={size}
       height={size}
       viewBox="0 0 64 64"

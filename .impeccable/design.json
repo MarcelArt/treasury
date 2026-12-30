@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T06:02:57Z",
+  "title": "Treasury design system",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Mustard",
+        "canonical": "oklch(0.80 0.14 86)",
+        "tonalRamp": [
+          "oklch(0.15 0.063 86)",
+          "oklch(0.265 0.105 86)",
+          "oklch(0.38 0.133 86)",
+          "oklch(0.49 0.14 86)",
+          "oklch(0.605 0.14 86)",
+          "oklch(0.72 0.133 86)",
+          "oklch(0.835 0.098 86)",
+          "oklch(0.95 0.042 86)"
+        ]
+      },
+      "income": {
+        "role": "secondary",
+        "displayName": "Sage",
+        "canonical": "oklch(0.41 0.095 150)",
+        "tonalRamp": [
+          "oklch(0.15 0.0428 150)",
+          "oklch(0.265 0.0713 150)",
+          "oklch(0.38 0.0902 150)",
+          "oklch(0.49 0.095 150)",
+          "oklch(0.605 0.095 150)",
+          "oklch(0.72 0.0902 150)",
+          "oklch(0.835 0.0665 150)",
+          "oklch(0.95 0.0285 150)"
+        ]
+      },
+      "expense": {
+        "role": "tertiary",
+        "displayName": "Terracotta",
+        "canonical": "oklch(0.44 0.14 32)",
+        "tonalRamp": [
+          "oklch(0.15 0.063 32)",
+          "oklch(0.265 0.105 32)",
+          "oklch(0.38 0.133 32)",
+          "oklch(0.49 0.14 32)",
+          "oklch(0.605 0.14 32)",
+          "oklch(0.72 0.133 32)",
+          "oklch(0.835 0.098 32)",
+          "oklch(0.95 0.042 32)"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Charcoal band",
+        "canonical": "oklch(0.253 0.006 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.0027 60)",
+          "oklch(0.265 0.0045 60)",
+          "oklch(0.38 0.0057 60)",
+          "oklch(0.49 0.006 60)",
+          "oklch(0.605 0.006 60)",
+          "oklch(0.72 0.0057 60)",
+          "oklch(0.835 0.0042 60)",
+          "oklch(0.95 0.0018 60)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Warm stone",
+        "canonical": "oklch(0.955 0.005 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.0023 85)",
+          "oklch(0.265 0.0037 85)",
+          "oklch(0.38 0.0047 85)",
+          "oklch(0.49 0.005 85)",
+          "oklch(0.605 0.005 85)",
+          "oklch(0.72 0.0047 85)",
+          "oklch(0.835 0.0035 85)",
+          "oklch(0.95 0.0015 85)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "oklch(0.988 0.003 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.0014 85)",
+          "oklch(0.265 0.0023 85)",
+          "oklch(0.38 0.0029 85)",
+          "oklch(0.49 0.003 85)",
+          "oklch(0.605 0.003 85)",
+          "oklch(0.72 0.0029 85)",
+          "oklch(0.835 0.0021 85)",
+          "oklch(0.95 0.0009 85)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.19 0.008 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.0036 70)",
+          "oklch(0.265 0.006 70)",
+          "oklch(0.38 0.0076 70)",
+          "oklch(0.49 0.008 70)",
+          "oklch(0.605 0.008 70)",
+          "oklch(0.72 0.0076 70)",
+          "oklch(0.835 0.0056 70)",
+          "oklch(0.95 0.0024 70)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Muted ink",
+        "canonical": "oklch(0.41 0.010 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.0045 70)",
+          "oklch(0.265 0.0075 70)",
+          "oklch(0.38 0.0095 70)",
+          "oklch(0.49 0.01 70)",
+          "oklch(0.605 0.01 70)",
+          "oklch(0.72 0.0095 70)",
+          "oklch(0.835 0.007 70)",
+          "oklch(0.95 0.003 70)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.855 0.008 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.0036 85)",
+          "oklch(0.265 0.006 85)",
+          "oklch(0.38 0.0076 85)",
+          "oklch(0.49 0.008 85)",
+          "oklch(0.605 0.008 85)",
+          "oklch(0.72 0.0076 85)",
+          "oklch(0.835 0.0056 85)",
+          "oklch(0.95 0.0024 85)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "figure": {
+        "displayName": "Balance figure",
+        "purpose": "The lead amount on Home's balance cards."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Screen titles and section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Primary text, descriptions and form inputs."
+      },
+      "table": {
+        "displayName": "Table cell",
+        "purpose": "Ledger rows, with tabular figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badges, captions, tab labels and chart axes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Floating overlays only: popovers, menus, dialogs, drawers and toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-fast",
+        "value": "160ms",
+        "purpose": "Toast entrance; 0ms with reduced motion."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Toast entrance and the cashflow ring."
+      },
+      {
+        "name": "ring-redraw",
+        "value": "300ms",
+        "purpose": "The cashflow ring between views; none with reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "primary",
+      "description": "Commit actions only: Add entry, Save, Create wallet.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Add entry</button>",
+      "css": ".ds-btn-primary { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 1px 14px 0; border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms, color 150ms; border: 0; background: var(--primary); color: var(--primary-foreground); } .ds-btn-primary:hover { background: color-mix(in oklab, var(--primary) 90%, transparent); } .ds-btn-primary:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "card",
+      "description": "Every action that does not commit.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 1px 14px 0; border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms, color 150ms; border: 1px solid var(--input); background: var(--card); color: var(--foreground); } .ds-btn-outline:hover { background: var(--accent); color: var(--accent-foreground); } .ds-btn-outline:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Text input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "36px from tablets; 40px with 17px text on phones, so iOS does not zoom.",
+      "html": "<input class=\"ds-input\" placeholder=\"Description\" aria-label=\"Description\">",
+      "css": ".ds-input { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; height: 36px; width: 100%; box-sizing: border-box; padding: 4px 10px; border: 1px solid var(--input); border-radius: 10px; background: var(--card); color: var(--foreground); font-size: 15px; transition: border-color 150ms; } .ds-input::placeholder { color: var(--muted-foreground); } .ds-input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); } @media (width < 768px) { .ds-input { height: 40px; font-size: 17px; } }"
+    },
+    {
+      "name": "Segmented toggle",
+      "kind": "custom",
+      "refersTo": "foreground",
+      "description": "One choice of a few. The selected segment is filled with the text ink, never mustard.",
+      "html": "<div class=\"ds-toggle\" role=\"group\" aria-label=\"Financial notes\"><button aria-pressed=\"true\">Cashflow</button><button aria-pressed=\"false\">Expense</button><button aria-pressed=\"false\">Income</button></div>",
+      "css": ".ds-toggle { display: flex; width: fit-content; } .ds-toggle button { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; height: 36px; padding: 0 10px; border: 1px solid var(--input); border-left-width: 0; background: var(--card); color: var(--foreground); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-toggle button:first-child { border-left-width: 1px; border-radius: 10px 0 0 10px; } .ds-toggle button:last-child { border-radius: 0 10px 10px 0; } .ds-toggle button:hover { background: var(--accent); } .ds-toggle button[aria-pressed=true] { background: var(--foreground); color: var(--background); font-weight: 600; } .ds-toggle button:focus-visible { position: relative; z-index: 1; outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "border",
+      "description": "Tags, currencies and transfers. The warning form adds an icon in the app.",
+      "html": "<span class=\"ds-badge\">groceries</span> <span class=\"ds-badge ds-badge-transfer\">To Savings</span>",
+      "css": ".ds-badge { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 10px; color: var(--foreground); font-size: 13px; line-height: 18px; font-weight: 500; } .ds-badge-transfer { border-color: transparent; background: var(--transfer-muted); }"
+    },
+    {
+      "name": "Bottom bar with Sync key",
+      "kind": "nav",
+      "refersTo": "band",
+      "description": "Phone navigation. The mustard key rises 26px above the charcoal bar and is flat: a ring of the band sets it off, not a shadow.",
+      "html": "<nav class=\"ds-bar\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg><span>Home</span></a><button aria-label=\"Sync now\"><span class=\"ds-key\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m17 18-1.535 1.605a5 5 0 0 1-8-1.5\"/><path d=\"M17 22v-4h-4\"/><path d=\"M20.996 15.251A4.5 4.5 0 0 0 17.495 8h-1.79a7 7 0 1 0-12.709 5.607\"/><path d=\"M7 10v4h4\"/><path d=\"m7 14 1.535-1.605a5 5 0 0 1 8 1.5\"/></svg></span><span>Sync</span></button><a href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/></svg><span>Summary</span></a></nav>",
+      "css": ".ds-bar { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: 1fr 60px 1fr; margin-top: 32px; background: var(--band); } .ds-bar a, .ds-bar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 0; border: 0; background: none; color: var(--band-muted); font: 500 13px/1.15 \"Geist\", system-ui, sans-serif; letter-spacing: -0.02em; text-decoration: none; cursor: pointer; transition: color 150ms; } .ds-bar a[aria-current=page] { color: var(--band-foreground); font-weight: 600; } .ds-bar a[aria-current=page]::before { content: \"\"; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--band-foreground); } .ds-bar a:focus-visible { outline: 2px solid var(--band-foreground); outline-offset: -4px; } .ds-bar button { justify-content: flex-end; padding-bottom: 9px; letter-spacing: 0; outline: none; } .ds-key { position: absolute; top: -26px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 0 5px var(--band); transition: transform 150ms; } .ds-bar button:active .ds-key { transform: scale(.95); } .ds-bar button:focus-visible .ds-key { outline: 2px solid currentColor; outline-offset: -6px; }"
+    },
+    {
+      "name": "Balance cards",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Home only: the cash card and the mustard gold card on the band. The two figures are never added together.",
+      "html": "<div class=\"ds-balances\"><section><h3>Active balance</h3><strong>IDR 17,700,000</strong><a href=\"#\">Entry history<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a></section><section class=\"ds-gold\"><h3>Gold</h3><strong>IDR 34,770,000</strong><a href=\"#\">Gold portfolio<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a></section></div>",
+      "css": ".ds-balances { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px; background: var(--band); } .ds-balances section { padding: 12px 16px 0; border-radius: 16px; background: var(--card); color: var(--card-foreground); } .ds-balances .ds-gold { background: var(--primary); color: var(--primary-foreground); } .ds-balances h3 { margin: 0 0 6px; font-size: 15px; font-weight: 500; } .ds-balances strong { display: block; padding-bottom: 14px; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; } .ds-balances a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-top: 1px solid var(--border); color: inherit; font-size: 14px; font-weight: 600; text-decoration: none; } .ds-balances .ds-gold a { border-color: color-mix(in oklab, var(--primary), var(--primary-foreground) 24%); } .ds-balances svg { transition: transform 150ms; } .ds-balances a:hover svg { transform: translateX(2px); } .ds-balances a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }"
+    },
+    {
+      "name": "Wallet card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A stop in the wallet strip. Its + opens Add entry in that wallet.",
+      "html": "<div class=\"ds-wallet\"><div><a href=\"#\">Personal<small>IDR</small></a><button aria-label=\"Add entry to Personal\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button></div><strong>IDR 13,850,000</strong></div>",
+      "css": ".ds-wallet { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; box-sizing: border-box; width: fit-content; min-width: 184px; max-width: 280px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--foreground); transition: border-color 150ms, background-color 150ms; } .ds-wallet:hover { border-color: var(--input); background: color-mix(in oklab, var(--accent) 40%, transparent); } .ds-wallet div { display: flex; justify-content: space-between; gap: 12px; } .ds-wallet a { color: inherit; font-size: 15px; font-weight: 600; text-decoration: none; } .ds-wallet small { display: block; color: var(--muted-foreground); font-size: 13px; font-weight: 400; } .ds-wallet strong { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; } .ds-wallet button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--secondary); color: var(--foreground); cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-wallet button:hover { background: var(--primary); color: var(--primary-foreground); } .ds-wallet a:focus-visible, .ds-wallet button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Menu tile",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A shortcut in Home's main menu. The ink + marks one that opens a form.",
+      "html": "<button class=\"ds-tile\"><span><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/></svg><i><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></i></span>New wallet</button>",
+      "css": ".ds-tile { font-family: \"Geist\", system-ui, -apple-system, \"Segoe UI\", sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 80px; padding: 6px 0; border: 0; border-radius: 16px; background: none; color: var(--foreground); font-size: 13px; line-height: 1.25; font-weight: 500; cursor: pointer; } .ds-tile > span { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 56px; height: 56px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); transition: background-color 150ms, border-color 150ms; } .ds-tile:hover > span { border-color: var(--input); background: var(--accent); } .ds-tile i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--foreground); color: var(--background); box-shadow: 0 0 0 2px var(--background); } .ds-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Treasury's own app mark, unfolded",
+    "overview": "The mark is a charcoal body with a readout and one mustard key. The shell is the same: a charcoal band with readout cards and one mustard key, Sync.",
+    "keyCharacteristics": [
+      "Flat, compact `shadcn/ui` construction",
+      "Colour marks function only",
+      "Never colour alone",
+      "Rows above the fold",
+      "Bigger type, same density"
+    ],
+    "rules": [
+      {
+        "name": "Flat, compact `shadcn/ui` construction",
+        "body": "Zero 3D raised keys (the Sync key rises through the bottom bar's edge, but is itself flat), zero convex gradients, zero recessed LCD readout windows, and zero heavy drop shadows. Hierarchy comes from crisp `1px` borders, subtle warm surface steps (`--background` vs `--card` vs `--muted`), the charcoal band against the page, and tabular typography.",
+        "section": "elevation"
+      },
+      {
+        "name": "Colour marks function only",
+        "body": "Warm-stone (light) and warm-charcoal (dark) neutrals carry the page and its cards, and the charcoal band carries all chrome in both themes. Mustard (`--primary`) is spent on three things: the Sync key (and `Sync now` elsewhere while Drive is not connected), commit actions (`+ Add entry`, `Save`, `Create wallet`), and Home's gold card. Menu tiles, badges, selected segments and active-tab marks use neutral ink. Sage (`--income`) marks Debit / Income amounts, and terracotta (`--expense`) marks Credit / Expense amounts and negative-balance warnings.",
+        "section": "colors"
+      },
+      {
+        "name": "Never colour alone",
+        "body": "Income and expense also carry a sign or a written label: `AmountText` draws the `+` or `−`, and a balance below zero adds a warning icon and \"Below zero\".",
+        "section": "colors"
+      },
+      {
+        "name": "Rows above the fold",
+        "body": "Screen headers are a single `52px` bar (holding inline wallet balance and actions on wallet pages from tablets up), followed by a compact `16px`-padded workspace so the accounting table begins within ~`116px` of the top of the viewport on tablet and desktop. Phone wallet pages put the balance on a band strip below the header first.",
+        "section": "layout"
+      },
+      {
+        "name": "Bigger type, same density",
+        "body": "Text and controls sit one step above Tailwind's defaults; padding and gaps stay compact. Growing the UI never means adding whitespace.",
+        "section": "typography"
+      }
+    ],
+    "dos": [],
+    "donts": []
+  }
+}

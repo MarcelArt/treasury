@@ -188,7 +188,7 @@ export function WalletDetail({
         amount={ledger.walletBalance}
         currency={wallet.currency}
         tone="balance"
-        className="text-[17px] font-semibold"
+        className={isTablet ? 'text-[17px] font-semibold' : 'text-2xl font-semibold tracking-[-0.02em]'}
       />
       {ledger.walletBalance < 0 && !privacyMode && (
         <Badge variant="outline" className="border-expense/40 bg-expense-muted text-expense">
@@ -209,7 +209,7 @@ export function WalletDetail({
           aria-disabled="true"
           aria-describedby={hintId}
           onClick={() => {}}
-          className="cursor-not-allowed opacity-50"
+          className="touch-hit cursor-not-allowed opacity-50"
         >
           <Trash2Icon className="size-3.5" aria-hidden="true" />
           <span>{m.common.delete}</span>
@@ -222,7 +222,7 @@ export function WalletDetail({
       type="button"
       variant="outline"
       size="sm"
-      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+      className="touch-hit text-destructive hover:bg-destructive/10 hover:text-destructive"
       onClick={() => setConfirmingDelete(true)}
     >
       <Trash2Icon className="size-3.5" aria-hidden="true" />
@@ -232,7 +232,7 @@ export function WalletDetail({
 
   const manageActions = (
     <div className="flex items-center gap-1.5">
-      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>
+      <Button type="button" variant="outline" size="sm" className="touch-hit" onClick={() => setEditing(true)}>
         <PencilIcon className="size-3.5" aria-hidden="true" />
         <span>{m.wallets.edit}</span>
       </Button>
@@ -240,6 +240,7 @@ export function WalletDetail({
         type="button"
         variant="outline"
         size="sm"
+        className="touch-hit"
         onClick={() => void repo.updateWallet(wallet.id, { archived: !wallet.archived })}
       >
         {wallet.archived ? (
@@ -262,6 +263,7 @@ export function WalletDetail({
     <Button
       type="button"
       size="sm"
+      className="touch-hit"
       onClick={() => updateSearch({ ...currentSearch, add: 'expense' })}
     >
       <PlusIcon data-icon="inline-start" />
@@ -274,18 +276,21 @@ export function WalletDetail({
       <ScreenHeader
         title={wallet.name}
         titleId={titleId}
+        back="/wallets"
         leading={walletSwitcher}
         meta={
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Badge variant="outline">{wallet.currency}</Badge>
-            {wallet.archived && <Badge variant="secondary">{m.wallets.archivedTag}</Badge>}
-            {isTablet && (
-              <>
-                <span aria-hidden="true" className="mx-1 h-4 w-px flex-none bg-border" />
-                {balanceBlock}
-              </>
-            )}
-          </div>
+          (isTablet || wallet.archived) && (
+            <div className="flex min-w-0 items-center gap-1.5">
+              {isTablet && <Badge variant="outline">{wallet.currency}</Badge>}
+              {wallet.archived && <Badge variant="secondary">{m.wallets.archivedTag}</Badge>}
+              {isTablet && (
+                <>
+                  <span aria-hidden="true" className="mx-1 h-4 w-px flex-none bg-border" />
+                  {balanceBlock}
+                </>
+              )}
+            </div>
+          )
         }
         actions={
           <div className="flex items-center gap-1.5">
@@ -296,13 +301,16 @@ export function WalletDetail({
       />
 
       {!isTablet && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/60 px-3 py-2">
+        <div
+          data-surface="band"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-background px-4 pt-1 pb-4"
+        >
           {balanceBlock}
           {manageActions}
         </div>
       )}
 
-      <div className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
+      <div className="flex min-w-0 flex-col gap-3 p-4">
         {wallet.archived && (
           <p className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             {m.wallets.archivedReadOnly}
@@ -450,7 +458,7 @@ function WalletNotFound() {
   return (
     <div className="flex min-w-0 flex-col">
       <ScreenHeader title={m.nav.wallets} />
-      <div className="p-3 md:p-4">
+      <div className="p-4">
         <Card className="items-center gap-3 p-6 text-center">
           <p className="text-sm text-muted-foreground">{m.wallets.notFound}</p>
           <Button asChild variant="outline" size="sm" className={cn('no-underline')}>

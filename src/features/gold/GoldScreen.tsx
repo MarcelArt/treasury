@@ -65,15 +65,16 @@ export function GoldScreen({
     <div className="flex min-w-0 flex-col">
       <ScreenHeader
         title={m.gold.title}
+        back="/"
         actions={
-          <Button type="button" size="sm" onClick={() => setAddingGold(true)}>
+          <Button type="button" size="sm" className="touch-hit" onClick={() => setAddingGold(true)}>
             <PlusIcon data-icon="inline-start" />
             {m.gold.addGold}
           </Button>
         }
       />
 
-      <div className="flex min-w-0 flex-col gap-4 p-3 md:p-4">
+      <div className="flex min-w-0 flex-col gap-4 p-4">
         {holdings && <GoldSummaryCard summary={summary} hasPrices={snapshot !== null} />}
 
         {holdings && (

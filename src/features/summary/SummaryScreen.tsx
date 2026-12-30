@@ -83,7 +83,7 @@ export function SummaryScreen({
     <div className="flex min-w-0 flex-col">
       <ScreenHeader title={m.nav.summary} />
 
-      <div className="flex min-w-0 flex-col gap-3 p-3 md:gap-4 md:p-4">
+      <div className="flex min-w-0 flex-col gap-3 p-4 md:gap-4">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <MonthSwitcher

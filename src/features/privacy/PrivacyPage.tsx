@@ -202,7 +202,7 @@ export function PrivacyPage() {
     <div className="fixed inset-0 overflow-auto bg-background px-5 pt-[calc(12px+var(--sa-top))] pb-[calc(40px+var(--sa-bottom))]">
       <header className="mx-auto flex max-w-[66ch] flex-wrap items-center justify-between gap-3 py-1">
         <Link to="/" className="flex min-h-10 items-center gap-2 text-base font-semibold text-foreground no-underline">
-          <AppMark size={26} className="rounded-md" />
+          <AppMark size={26} />
           <span>{m.appName}</span>
         </Link>
         <span id={languageId} className="sr-only">

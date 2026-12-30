@@ -45,7 +45,7 @@ describe('HomeScreen', () => {
     const create = await screen.findByRole('button', { name: 'Create your first wallet' })
     expect(screen.getByRole('heading', { name: 'No wallets yet' })).toBeInTheDocument()
     expect(
-      within(screen.getByRole('region', { name: 'Cash' })).getByText('Totals appear once you have a wallet.'),
+      within(screen.getByRole('region', { name: 'Active balance' })).getByText('Totals appear once you have a wallet.'),
     ).toBeInTheDocument()
 
     await user.click(create)
@@ -57,13 +57,13 @@ describe('HomeScreen', () => {
 
     await walletLink(/^Personal/)
     const personal = (await repo.snapshot()).wallets.find((w) => w.name === 'Personal')!
-    expect(totals('Cash')).toEqual(['IDR 1,250,000', '$12.50'])
-    const cash = screen.getByRole('region', { name: 'Cash' })
-    expect(within(cash).getByRole('link')).toHaveAttribute('href', '/wallets')
-    expect(within(cash).getByText('3 wallets')).toBeInTheDocument()
-    expect(within(cash).getByText('One total per currency, never converted')).toBeInTheDocument()
+    expect(totals('Active balance')).toEqual(['IDR 1,250,000', '$12.50'])
+    const balance = screen.getByRole('region', { name: 'Active balance' })
+    expect(within(balance).getByRole('link', { name: 'Entry history' })).toHaveAttribute('href', '/history')
+    expect(within(balance).getByText('3 wallets')).toBeInTheDocument()
 
     const walletsRegion = screen.getByRole('region', { name: 'Wallets' })
+    expect(within(walletsRegion).getByRole('link', { name: 'See all wallets' })).toHaveAttribute('href', '/wallets')
     expect(within(walletsRegion).getByRole('link', { name: /^Catering/ })).toBeInTheDocument()
     expect(within(walletsRegion).getByRole('link', { name: /^Personal/ })).toBeInTheDocument()
     expect(within(walletsRegion).getByRole('link', { name: /^Savings USD/ })).toBeInTheDocument()
@@ -77,7 +77,7 @@ describe('HomeScreen', () => {
     await renderApp(<HomeScreen />, { seed: seedWallets, language: 'id' })
 
     await walletLink(/^Personal/, 'Dompet')
-    expect(totals('Kas')).toEqual(['Rp 1.250.000', 'US$12,50'])
+    expect(totals('Saldo aktif')).toEqual(['Rp 1.250.000', 'US$12,50'])
   })
 
   it('shows a wallet below zero in the expense ink with a warning badge', async () => {
@@ -95,7 +95,7 @@ describe('HomeScreen', () => {
     expect(balance).toHaveClass('text-expense')
     expect(plain(balance?.textContent ?? null)).toBe('−IDR 500,000')
     expect(within(card as HTMLElement).getByText('Below zero')).toBeInTheDocument()
-    expect(totals('Cash')).toEqual(['−IDR 500,000'])
+    expect(totals('Active balance')).toEqual(['−IDR 500,000'])
   })
 
   it('updates the totals when an entry is added', async () => {
@@ -105,50 +105,10 @@ describe('HomeScreen', () => {
     const usd = (await repo.snapshot()).wallets.find((w) => w.currency === 'USD')!
     await repo.addEntry({ walletId: usd.id, kind: 'expense', amount: 250, description: 'Fee', tags: [] })
 
-    await waitFor(() => expect(totals('Cash')).toEqual(['IDR 1,250,000', '$10']))
+    await waitFor(() => expect(totals('Active balance')).toEqual(['IDR 1,250,000', '$10']))
   })
 
-  it('lists the 5 most recent entries newest first, opens EditEntryOverlay on click, and links to History', async () => {
-    const user = userEvent.setup()
-    const { repo } = await renderApp(<HomeScreen />, {
-      seed: async (repo) => {
-        const wallet = await repo.createWallet({ name: 'Personal', currency: 'IDR' })
-        for (let day = 1; day <= 12; day++) {
-          await repo.addEntry({
-            walletId: wallet.id,
-            kind: 'expense',
-            amount: 100_000,
-            description: `Entry ${day}`,
-            tags: [],
-            occurredAt: `2026-01-${String(day).padStart(2, '0')}T05:00:00.000Z`,
-          })
-        }
-      },
-    })
-
-    const recent = await screen.findByRole('region', { name: 'Recent entries' })
-    const rows = within(recent).getAllByRole('listitem')
-    expect(rows).toHaveLength(5)
-    expect(rows.map((row) => row.querySelector('button > span > span')?.textContent)).toEqual(
-      [12, 11, 10, 9, 8].map((day) => `Entry ${day}`),
-    )
-    expect(within(recent).getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/history')
-    expect(totals('Cash')).toEqual(['−IDR 12,000'])
-
-    await user.click(within(recent).getByRole('button', { name: /Entry 12/ }))
-    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' })
-    expect(await within(dialog).findByRole('textbox', { name: 'Description' })).toHaveValue('Entry 12')
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-
-    const wallet = (await repo.snapshot()).wallets[0]
-    await repo.addEntry({ walletId: wallet.id, kind: 'income', amount: 10_000, description: 'Refund', tags: [] })
-
-    await waitFor(() => expect(totals('Cash')).toEqual(['−IDR 11,900']))
-    expect(within(recent).getAllByRole('listitem')).toHaveLength(5)
-    expect(within(recent).getByText('Refund')).toBeInTheDocument()
-  })
-
-  it('masks balances, totals, and Below zero warning in privacy mode while keeping names and descriptions visible', async () => {
+  it('masks balances, totals, and Below zero warning in privacy mode while keeping wallet names visible', async () => {
     deviceSettings.update({ privacyMode: true })
     await renderApp(<HomeScreen />, {
       seed: async (repo) => {
@@ -171,14 +131,15 @@ describe('HomeScreen', () => {
     expect(balance).toHaveTextContent('••••••')
     expect(balance).not.toHaveClass('text-expense')
     expect(within(card).queryByText('Below zero')).not.toBeInTheDocument()
-    expect(totals('Cash')).toEqual(['••••••'])
+    expect(totals('Active balance')).toEqual(['••••••'])
 
-    const recent = screen.getByRole('region', { name: 'Recent entries' })
-    expect(within(recent).getByText('Deposit bulan depan')).toBeInTheDocument()
-    expect(document.body.textContent).not.toMatch(/500,000|500\.000/)
+    // Everything but the public gold prices.
+    const goldPrices = screen.getByRole('region', { name: 'Gold prices' }).textContent
+    expect(document.body.textContent.replace(goldPrices, '')).not.toMatch(/500,000|500\.000/)
   })
 
-  it('invites gold tracking in the Gold half when there are no active gold holdings', async () => {
+  it('invites gold tracking on the gold card when there are no active gold holdings', async () => {
+    const user = userEvent.setup()
     await renderApp(<HomeScreen />, { seed: seedWallets, extraPaths: ['/gold'] })
 
     await walletLink(/^Personal/)
@@ -186,34 +147,12 @@ describe('HomeScreen', () => {
     expect(within(gold).getByText('No gold yet')).toBeInTheDocument()
     expect(within(gold).getByRole('link')).toHaveAttribute('href', '/gold')
     expect(gold.querySelectorAll('[data-pl-badge="true"]')).toHaveLength(0)
-  })
 
-  it('offers what has no tab of its own from the Home menu', async () => {
-    const user = userEvent.setup()
-    await renderApp(<HomeScreen />, {
-      seed: seedWallets,
-      extraPaths: ['/gold', '/tags', '/settings'],
-    })
-
-    await walletLink(/^Personal/)
-    const menu = screen.getByRole('navigation', { name: 'Menu' })
-    const href = (name: string) => within(menu).getByRole('link', { name }).getAttribute('href')
-    expect(href('Gold prices')).toBe('/gold?prices=antam')
-    expect(href('Tags')).toBe('/tags')
-    expect(href('Backup')).toBe('/settings#backup')
-    expect(href('Settings')).toBe('/settings')
-    // Wallets, Gold, History and Summary live in the navigation and the portfolio card.
-    expect(within(menu).queryByRole('link', { name: 'History' })).toBeNull()
-
-    await user.click(within(menu).getByRole('button', { name: 'Add gold' }))
+    await user.click(within(gold).getByRole('button', { name: 'Add gold' }))
     expect(await screen.findByRole('dialog', { name: 'Add gold holding' })).toBeInTheDocument()
-    await user.click(within(screen.getByRole('dialog', { name: 'Add gold holding' })).getByRole('button', { name: 'Cancel' }))
-
-    await user.click(within(menu).getByRole('button', { name: 'New wallet' }))
-    expect(await screen.findByRole('dialog', { name: 'New wallet' })).toBeInTheDocument()
   })
 
-  it('renders the Gold half after Cash, linking to /gold when active holdings exist, and respects Privacy mode', async () => {
+  it('renders the gold card after the balance, linking to /gold when active holdings exist, and respects Privacy mode', async () => {
     const snapshot = makeGoldPriceSnapshot()
     await renderApp(<HomeScreen />, {
       extraPaths: ['/gold'],
@@ -231,8 +170,7 @@ describe('HomeScreen', () => {
     })
 
     const goldRegion = await screen.findByRole('region', { name: 'Gold' })
-    const totalsRegion = screen.getByRole('region', { name: 'Cash' })
-    // Gold sits directly after Cash in DOM order
+    const totalsRegion = screen.getByRole('region', { name: 'Active balance' })
     expect(totalsRegion.compareDocumentPosition(goldRegion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     const goldLink = within(goldRegion).getByRole('link')
@@ -247,5 +185,93 @@ describe('HomeScreen', () => {
     expect(goldRegion.textContent).not.toContain('7,900,000')
     expect(goldRegion.textContent).not.toContain('5 g')
     expect(goldRegion.querySelectorAll('[data-masked="true"]')).toHaveLength(2)
+  })
+
+  it('has Settings and Sign out in the top bar, and asks before signing out', async () => {
+    const user = userEvent.setup()
+    await renderApp(<HomeScreen />, { extraPaths: ['/settings'] })
+
+    const bar = await screen.findByRole('banner')
+    expect(within(bar).getByRole('heading', { name: /Treasury/ })).toBeInTheDocument()
+    expect(within(bar).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
+    await user.click(within(bar).getByRole('button', { name: 'Sign out' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Sign out')
+  })
+
+  it('lays out the sections in order: menu, wallets, financial notes, gold prices', async () => {
+    await renderApp(<HomeScreen />, { seed: seedWallets })
+    await walletLink(/^Personal/)
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings).toEqual(['Portfolio', 'Main menu', 'Wallets', 'Financial notes', 'Gold prices'])
+  })
+})
+
+describe('Home main menu', () => {
+  const menu = () => screen.getByRole('navigation', { name: 'Main menu' })
+  const items = () =>
+    within(menu())
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+
+  it('starts with Wallets and Gold', async () => {
+    await renderApp(<HomeScreen />, { extraPaths: ['/wallets', '/gold'] })
+    await screen.findByRole('navigation', { name: 'Main menu' })
+    expect(items()).toEqual(['Wallets', 'Gold'])
+    expect(within(menu()).getByRole('link', { name: 'Wallets' })).toHaveAttribute('href', '/wallets')
+    expect(within(menu()).getByRole('link', { name: 'Gold' })).toHaveAttribute('href', '/gold')
+  })
+
+  it('adds, reorders and removes shortcuts, keeps them on this device, and resets', async () => {
+    const user = userEvent.setup()
+    await renderApp(<HomeScreen />, { extraPaths: ['/wallets', '/gold', '/tags'] })
+    await user.click(await screen.findByRole('button', { name: 'Edit main menu' }))
+    const editor = await screen.findByRole('dialog', { name: 'Edit main menu' })
+    const button = (name: string) => within(editor).getByRole('button', { name })
+    const stored = () => deviceSettings.get().homeMenu
+
+    await user.click(button('Add Tags'))
+    expect(stored()).toEqual(['wallets', 'gold', 'tags'])
+    // The pressed button is gone, so focus moves to its opposite.
+    expect(button('Remove Tags')).toHaveFocus()
+
+    await user.click(button('Move Tags up'))
+    expect(stored()).toEqual(['wallets', 'tags', 'gold'])
+    expect(button('Move Tags up')).toHaveFocus()
+
+    await user.click(button('Move Tags up'))
+    await user.click(button('Move Tags up')) // Already first: nothing happens.
+    expect(stored()).toEqual(['tags', 'wallets', 'gold'])
+    expect(button('Move Tags up')).toHaveAttribute('aria-disabled', 'true')
+
+    await user.click(button('Remove Wallets'))
+    expect(stored()).toEqual(['tags', 'gold'])
+
+    await user.click(button('Done'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(items()).toEqual(['Tags', 'Gold'])
+
+    await user.click(screen.getByRole('button', { name: 'Edit main menu' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Reset' }))
+    expect(stored()).toEqual(['wallets', 'gold'])
+  })
+
+  it('opens a form from a shortcut that adds something', async () => {
+    const user = userEvent.setup()
+    deviceSettings.update({ homeMenu: ['new-wallet', 'gold-prices', 'backup'] })
+    await renderApp(<HomeScreen />, { extraPaths: ['/gold', '/settings'] })
+    await screen.findByRole('navigation', { name: 'Main menu' })
+    expect(within(menu()).getByRole('link', { name: 'Gold prices' })).toHaveAttribute('href', '/gold?prices=antam')
+    expect(within(menu()).getByRole('link', { name: 'Backup' })).toHaveAttribute('href', '/settings#backup')
+
+    await user.click(within(menu()).getByRole('button', { name: 'New wallet' }))
+    expect(await screen.findByRole('dialog', { name: 'New wallet' })).toBeInTheDocument()
+  })
+
+  it('says how to fill an empty menu', async () => {
+    deviceSettings.update({ homeMenu: [] })
+    await renderApp(<HomeScreen />)
+    await screen.findByRole('navigation', { name: 'Main menu' })
+    expect(within(menu()).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(menu()).getByRole('button', { name: 'Edit main menu' })).toBeInTheDocument()
   })
 })

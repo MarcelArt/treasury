@@ -174,7 +174,7 @@ export function HistoryScreen({
     <div className="flex min-w-0 flex-col">
       <ScreenHeader title={m.nav.history} />
 
-      <div className="flex min-w-0 flex-col gap-3 p-3 md:p-4">
+      <div className="flex min-w-0 flex-col gap-3 p-4">
         {isTablet ? (
           <div className="flex flex-wrap items-center gap-2">
             <InputGroup className="h-9 w-48 lg:w-60">

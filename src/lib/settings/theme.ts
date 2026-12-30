@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { builtInColors } from '#/lib/theme/palettes'
 import type { PaletteId, PalettePair } from '#/lib/theme/palettes'
-import { paletteCss } from '#/lib/theme/tokens'
+import { bandColor, paletteCss } from '#/lib/theme/tokens'
 import { SETTINGS_KEY, useDeviceSettings } from './device-settings'
 import type { ThemePreference } from './device-settings'
 
 export type Theme = 'light' | 'dark'
 
-/** The light and dark `--background` from DESIGN.md, for the browser's toolbar. */
-export const THEME_COLOR = { light: '#efede9', dark: '#131210' } as const satisfies Record<Theme, string>
+/** The light and dark `--band` from DESIGN.md: the browser's toolbar continues the app's own header. */
+export const THEME_COLOR = { light: '#25221f', dark: '#0c0a08' } as const satisfies Record<Theme, string>
 
 /** Where the last applied palette's stylesheet is kept for the boot script. */
 export const PALETTE_CACHE_KEY = 'treasury.palette'
@@ -60,7 +60,7 @@ export function resolvePalette(id: PaletteId, custom: PalettePair | null): Resol
   return {
     id,
     css: paletteCss(id, colors),
-    themeColor: { light: colors.light.background, dark: colors.dark.background },
+    themeColor: { light: bandColor(colors.dark, 'light'), dark: bandColor(colors.dark, 'dark') },
   }
 }
 

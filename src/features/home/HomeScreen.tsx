@@ -1,127 +1,92 @@
-import { useId, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { PlusIcon } from 'lucide-react'
-import { useI18n } from '#/lib/i18n/i18n'
-import { useAllEntries, useGoldHoldings, useWallets } from '#/lib/db/hooks'
-import { useLatestGoldPrice } from '#/lib/gold/use-gold-prices'
-import { totalsByCurrency, walletBalances } from '#/lib/ledger/balance'
-import { CrossWalletEntryView } from '#/features/entries/CrossWalletEntryTable'
+import { LogOutIcon, SettingsIcon } from 'lucide-react'
+import { Button } from '#/components/ui/button'
+import { SignOutDialog } from '#/features/auth/SignOutDialog'
 import { AddGoldHoldingOverlay } from '#/features/gold/GoldHoldingOverlay'
-import { EditEntryOverlay } from '#/features/entries/EntryOverlay'
 import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { WalletForm } from '#/features/wallets/WalletForm'
-import { Button } from '#/components/ui/button'
-import { Card } from '#/components/ui/card'
+import { useAllEntries, useGoldHoldings, useWallets } from '#/lib/db/hooks'
+import { useLatestGoldPrice } from '#/lib/gold/use-gold-prices'
+import { useI18n } from '#/lib/i18n/i18n'
+import { totalsByCurrency, walletBalances } from '#/lib/ledger/balance'
+import { BalanceCards } from './BalanceCards'
+import { CashflowSection } from './CashflowSection'
+import { GoldPriceSection } from './GoldPriceSection'
 import { HomeMenu } from './HomeMenu'
-import { PortfolioSummary } from './PortfolioSummary'
-import { WalletCard } from './WalletCard'
-
-const RECENT_COUNT = 5
+import { WalletStrip } from './WalletStrip'
 
 /**
- * Home, the first screen: a summary of both portfolios (cash per currency and
- * gold at buyback), shortcuts to what has no tab of its own, active wallets
- * with a quick `+` each, and the latest entries across active wallets.
+ * Home, the first screen, laid out like a banking app's: the balance cards on a
+ * charcoal band, then on a sheet over it the person's shortcuts, their
+ * wallets, the month's cashflow and the gold price table.
  */
 export function HomeScreen() {
   const { m } = useI18n()
-  const allWallets = useWallets({ includeArchived: true })
+  const activeWallets = useWallets()
   const entries = useAllEntries()
   const goldHoldings = useGoldHoldings()
-  const { snapshot: goldSnapshot } = useLatestGoldPrice()
-  const activeWallets = useMemo(() => (allWallets ?? []).filter((w) => !w.archived), [allWallets])
-  const recent = useMemo(() => {
-    const activeIds = new Set(activeWallets.map((w) => w.id))
-    return (entries ?? []).filter((e) => activeIds.has(e.walletId)).slice(0, RECENT_COUNT)
-  }, [activeWallets, entries])
+  const prices = useLatestGoldPrice()
   const balances = useMemo(() => walletBalances(entries ?? []), [entries])
-  const totals = useMemo(() => totalsByCurrency(activeWallets, balances), [activeWallets, balances])
+  const totals = useMemo(() => totalsByCurrency(activeWallets ?? [], balances), [activeWallets, balances])
 
   const [creating, setCreating] = useState(false)
   const [addingGold, setAddingGold] = useState(false)
-  const [editingEntryId, setEditingEntryId] = useState<string | undefined>(undefined)
-  const walletsId = useId()
-  const recentId = useId()
+  const [signingOut, setSigningOut] = useState(false)
 
   return (
     <div className="flex min-w-0 flex-col">
-      <ScreenHeader title={m.nav.home} brand />
+      <ScreenHeader
+        title={m.nav.home}
+        brand
+        actions={
+          <>
+            <Button asChild variant="ghost" size="icon" className="touch-hit">
+              <Link to="/settings" aria-label={m.nav.settings}>
+                <SettingsIcon className="size-[21px]" strokeWidth={1.8} aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="touch-hit -mr-2"
+              aria-label={m.auth.signOut}
+              aria-haspopup="dialog"
+              onClick={() => setSigningOut(true)}
+            >
+              <LogOutIcon className="size-[21px]" strokeWidth={1.8} aria-hidden="true" />
+            </Button>
+          </>
+        }
+      />
 
-      {allWallets && entries && (
-        <div className="flex min-w-0 flex-col gap-4 p-3 md:gap-5 md:p-4">
-          <PortfolioSummary
-            totals={totals}
-            walletCount={activeWallets.length}
-            goldHoldings={goldHoldings ?? []}
-            goldSnapshot={goldSnapshot}
-          />
+      {activeWallets && entries && (
+        <>
+          <div className="bg-band pt-2 pb-11">
+            <BalanceCards
+              totals={totals}
+              walletCount={activeWallets.length}
+              goldHoldings={goldHoldings ?? []}
+              goldSnapshot={prices.snapshot}
+              onAddGold={() => setAddingGold(true)}
+            />
+          </div>
 
-          <HomeMenu onNewWallet={() => setCreating(true)} onAddGold={() => setAddingGold(true)} />
-
-          {activeWallets.length === 0 ? (
-            <Card className="items-center gap-2.5 p-6 text-center">
-              <h2 className="text-base font-semibold text-foreground">{m.home.emptyTitle}</h2>
-              <p className="max-w-[40ch] text-sm text-muted-foreground">{m.home.emptyBody}</p>
-              <Button type="button" className="mt-1" onClick={() => setCreating(true)}>
-                <PlusIcon data-icon="inline-start" />
-                {m.home.createFirst}
-              </Button>
-            </Card>
-          ) : (
-            <section aria-labelledby={walletsId} className="flex flex-col gap-2">
-              <SectionHeading id={walletsId} title={m.nav.wallets} />
-              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card md:grid md:grid-cols-2 md:gap-2.5 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent lg:grid-cols-3 xl:grid-cols-4">
-                {activeWallets.map((w) => (
-                  <WalletCard key={w.id} wallet={w} balance={balances.get(w.id) ?? 0} />
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {recent.length > 0 && (
-            <section aria-labelledby={recentId} className="flex flex-col gap-2">
-              <SectionHeading id={recentId} title={m.home.recent}>
-                <Button asChild variant="ghost" size="sm" className="-mr-2">
-                  <Link to="/history" className="no-underline">
-                    {m.home.seeAll}
-                  </Link>
-                </Button>
-              </SectionHeading>
-              <CrossWalletEntryView
-                tableFrom="desktop"
-                entries={recent}
-                wallets={allWallets}
-                selectedId={editingEntryId}
-                onSelectEntry={setEditingEntryId}
-              />
-            </section>
-          )}
-        </div>
+          <div className="-mt-6 flex min-w-0 flex-col gap-6 rounded-t-3xl bg-background px-4 pt-5 pb-4 md:gap-7 md:pt-6 md:pb-6">
+            <HomeMenu onNewWallet={() => setCreating(true)} onAddGold={() => setAddingGold(true)} />
+            <WalletStrip wallets={activeWallets} balances={balances} onNewWallet={() => setCreating(true)} />
+            <div className="grid min-w-0 gap-6 md:gap-7 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] xl:gap-4">
+              <CashflowSection entries={entries} wallets={activeWallets} />
+              <GoldPriceSection prices={prices} />
+            </div>
+          </div>
+        </>
       )}
 
       {creating && <WalletForm onClose={() => setCreating(false)} />}
-
       <AddGoldHoldingOverlay open={addingGold} onOpenChange={setAddingGold} />
-
-      <EditEntryOverlay
-        entryId={editingEntryId}
-        open={Boolean(editingEntryId)}
-        onOpenChange={(open) => {
-          if (!open) setEditingEntryId(undefined)
-        }}
-      />
-    </div>
-  )
-}
-
-function SectionHeading({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
-  return (
-    <div className="flex min-h-8 items-center justify-between gap-3">
-      <h2 id={id} className="text-[15px] font-semibold text-foreground">
-        {title}
-      </h2>
-      {children}
+      {signingOut && <SignOutDialog onClose={() => setSigningOut(false)} />}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithRouter } from '#/test/render'
@@ -7,11 +7,13 @@ import { DeviceProviders } from '#/lib/settings/device-providers'
 import { deviceSettings } from '#/lib/settings/device-settings'
 import { en } from '#/lib/i18n/messages.en'
 import { id } from '#/lib/i18n/messages.id'
+import { SyncContext } from '#/features/sync/SyncProvider'
+import type { SyncApi } from '#/features/sync/SyncProvider'
 import { AppShell } from './AppShell'
 import { ScreenHeader } from './ScreenHeader'
 
-const BOTTOM_LABELS = ['home', 'wallets', 'gold', 'history', 'summary'] as const
-const SIDE_LABELS = ['home', 'wallets', 'gold', 'history', 'summary', 'settings'] as const
+const BOTTOM_LABELS = ['home', 'summary', 'history', 'settings'] as const
+const SIDE_LABELS = ['home', 'wallets', 'gold', 'summary', 'history', 'settings'] as const
 const plain = (text: string | null) => text?.replace(/\u00a0/g, ' ')
 
 function renderShell(path = '/history', title = en.nav.history) {
@@ -25,7 +27,7 @@ function renderShell(path = '/history', title = en.nav.history) {
 }
 
 describe('AppShell', () => {
-  it('renders 5 tabs in BottomNav (without Settings), mobile Settings link in ScreenHeader, and 6 items in SideNav', async () => {
+  it('renders Home, Summary, History and Settings in BottomNav, and those plus Wallets and Gold in SideNav', async () => {
     await renderShell()
 
     const navs = await screen.findAllByRole('navigation')
@@ -44,19 +46,10 @@ describe('AppShell', () => {
       if (key === 'history') expect(link).toHaveAttribute('aria-current', 'page')
       else expect(link).not.toHaveAttribute('aria-current')
     }
-    expect(within(bottomNav).queryByRole('link', { name: en.nav.settings })).toBeNull()
-
-    const header = screen.getByRole('banner')
-    const mobileSettings = within(header).getByRole('link', { name: en.nav.settings })
-    expect(mobileSettings).toHaveAttribute('href', '/settings')
+    const order = (nav: HTMLElement) => within(nav).getAllByRole('link').map((link) => link.textContent)
+    expect(order(bottomNav)).toEqual(BOTTOM_LABELS.map((key) => en.nav[key]))
+    expect(order(sideNav)).toEqual(SIDE_LABELS.map((key) => en.nav[key]))
     expect(screen.getByText('content')).toBeInTheDocument()
-  })
-
-  it('hides the mobile Settings gear button in ScreenHeader when already on /settings', async () => {
-    await renderShell('/settings', en.nav.settings)
-
-    const header = await screen.findByRole('banner')
-    expect(within(header).queryByRole('link', { name: en.nav.settings })).toBeNull()
   })
 
   it('shows the labels in Indonesian', async () => {
@@ -72,7 +65,6 @@ describe('AppShell', () => {
     for (const key of BOTTOM_LABELS) {
       expect(within(bottomNav).getByRole('link', { name: id.nav[key] })).toBeInTheDocument()
     }
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: id.nav.settings })).toBeInTheDocument()
   })
 
   it('retires the global Add entry FAB and sidebar button', async () => {
@@ -91,13 +83,31 @@ describe('AppShell', () => {
     expect(await screen.findByTestId('route:/gold')).toBeInTheDocument()
   })
 
-  it('navigates to Settings from the mobile ScreenHeader gear button', async () => {
+  it('puts Sync in the middle of the bottom bar', async () => {
     const user = userEvent.setup()
-    await renderShell()
+    const syncNow = vi.fn(async () => {})
+    const sync: SyncApi = {
+      state: { phase: 'idle', error: null, lastSyncedAt: null },
+      pending: 2,
+      syncNow,
+      trigger: vi.fn(async () => {}),
+    }
+    await renderWithRouter(
+      <SyncContext.Provider value={sync}>
+        <AppShell>
+          <p>content</p>
+        </AppShell>
+      </SyncContext.Provider>,
+      { path: '/', extraPaths: ['/summary', '/history', '/settings'], wrapper: DeviceProviders },
+    )
+    const sideNav = within(await screen.findByRole('complementary')).getByRole('navigation')
+    const bottomNav = screen.getAllByRole('navigation').find((n) => n !== sideNav)!
+    const key = within(bottomNav).getByRole('button', { name: en.sync.syncNow })
+    expect([...bottomNav.children].findIndex((child) => child.contains(key))).toBe(2)
+    expect(key).toHaveAccessibleDescription(en.sync.waiting(2))
 
-    const header = await screen.findByRole('banner')
-    await user.click(within(header).getByRole('link', { name: en.nav.settings }))
-    expect(await screen.findByTestId('route:/settings')).toBeInTheDocument()
+    await user.click(key)
+    expect(syncNow).toHaveBeenCalledTimes(1)
   })
 
   it('lists active wallets with live balances in the desktop sidebar and navigates on click', async () => {
@@ -175,7 +185,7 @@ describe('AppShell', () => {
     const user = userEvent.setup()
     await renderApp(
       <AppShell>
-        <ScreenHeader title={en.nav.home} brand />
+        <ScreenHeader title={en.nav.history} />
       </AppShell>,
       {
         path: '/',

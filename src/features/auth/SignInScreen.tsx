@@ -57,7 +57,7 @@ export function SignInScreen() {
 
       <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-6 md:flex-none">
         <div className="flex flex-col gap-3">
-          <AppMark size={64} className="rounded-2xl border border-border" />
+          <AppMark size={64} className="ring-1 ring-border" />
           <div>
             <h1 className="text-3xl font-bold tracking-[-0.02em] text-foreground">{m.appName}</h1>
             <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">{m.auth.tagline}</p>

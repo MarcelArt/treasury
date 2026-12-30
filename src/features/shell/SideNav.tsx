@@ -46,21 +46,22 @@ export function SideNav() {
   return (
     <aside
       data-collapsed={sidebarCollapsed ? 'true' : 'false'}
+      data-surface="band"
       className={cn(
-        'sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex md:w-[64px]',
+        'sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-background md:flex md:w-[64px]',
         sidebarCollapsed ? 'lg:w-[60px]' : 'lg:w-[232px]',
       )}
     >
       <div
         className={cn(
-          'flex h-[calc(3.25rem+var(--sa-top))] flex-none items-center gap-2.5 border-b border-sidebar-border pt-[var(--sa-top)]',
+          'flex h-[calc(3.25rem+var(--sa-top))] flex-none items-center gap-2.5 pt-[var(--sa-top)]',
           sidebarCollapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-3',
         )}
       >
-        <AppMark size={28} className="rounded-md" />
+        <AppMark size={28} className="ring-1 ring-border" />
         <span
           className={cn(
-            'truncate text-[17px] font-semibold tracking-[-0.01em] text-sidebar-foreground',
+            'truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground',
             sidebarCollapsed ? 'hidden' : 'hidden lg:inline',
           )}
         >
@@ -78,18 +79,18 @@ export function SideNav() {
                   to={item.to}
                   activeOptions={{ exact: item.exact }}
                   className={cn(
-                    'flex items-center rounded-md border text-[14px] no-underline transition-colors',
+                    'flex items-center rounded-md text-[14px] no-underline transition-colors',
                     sidebarCollapsed
                       ? 'h-10 justify-center px-0'
                       : 'h-10 justify-center px-0 lg:h-9 lg:justify-start lg:gap-2.5 lg:px-2.5',
                   )}
                   activeProps={{
                     className:
-                      'border-sidebar-border bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--primary)]',
+                      'bg-accent font-semibold text-foreground',
                   }}
                   inactiveProps={{
                     className:
-                      'border-transparent font-medium text-muted-foreground hover:bg-muted hover:text-sidebar-foreground',
+                      'font-medium text-muted-foreground hover:bg-card hover:text-foreground',
                   }}
                 >
                   <NavIcon className="size-[18px] flex-none" aria-hidden="true" />
@@ -110,7 +111,7 @@ export function SideNav() {
 
       <div
         className={cn(
-          'mt-auto flex items-center border-t border-sidebar-border py-2',
+          'mt-auto flex items-center border-t border-border py-2',
           sidebarCollapsed ? 'justify-center px-0' : 'justify-center px-0 lg:justify-start lg:px-2.5',
         )}
       >
@@ -132,7 +133,7 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
 
   return (
     <>
-      <div className="flex flex-col gap-0.5 border-t border-sidebar-border p-2">
+      <div className="flex flex-col gap-0.5 border-t border-border p-2">
         {!collapsed && (
           <div className="hidden items-center justify-between px-2 pb-1 lg:flex">
             <span className="text-xs font-medium text-muted-foreground">{m.wallets.activeGroup}</span>
@@ -140,7 +141,7 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
               type="button"
               variant="ghost"
               size="icon"
-              className="size-7 text-muted-foreground hover:text-sidebar-foreground"
+              className="size-7 text-muted-foreground hover:text-foreground"
               aria-label={m.wallets.newWallet}
               onClick={() => setCreatingWallet(true)}
             >
@@ -157,18 +158,18 @@ function SidebarWallets({ collapsed }: { collapsed: boolean }) {
                   to="/wallets/$walletId"
                   params={{ walletId: wallet.id }}
                   className={cn(
-                    'flex items-center rounded-md border text-[14px] no-underline transition-colors',
+                    'flex items-center rounded-md text-[14px] no-underline transition-colors',
                     collapsed
                       ? 'h-10 justify-center px-0'
                       : 'h-10 justify-center px-0 lg:h-9 lg:justify-between lg:gap-2 lg:px-2.5',
                   )}
                   activeProps={{
                     className:
-                      'border-sidebar-border bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--primary)]',
+                      'bg-accent font-semibold text-foreground',
                   }}
                   inactiveProps={{
                     className:
-                      'border-transparent font-medium text-sidebar-foreground hover:bg-muted hover:text-sidebar-foreground',
+                      'font-medium text-foreground hover:bg-card',
                   }}
                 >
                   <span

@@ -36,6 +36,43 @@ export function syncView({ state, pending }: Pick<SyncApi, 'state' | 'pending'>)
 
 const IS_ERROR: ReadonlySet<SyncView> = new Set(['rate-limited', 'remote-format', 'failed'])
 
+export function isSyncError(view: SyncView): boolean {
+  return IS_ERROR.has(view)
+}
+
+/** The one-line status for a view, e.g. "Synced · 5 min ago" or "2 changes waiting". */
+export function useSyncText({ state, pending }: Pick<SyncApi, 'state' | 'pending'>, view: SyncView): string {
+  const { m, intlLocale } = useI18n()
+  const now = useNow()
+  switch (view) {
+    case 'syncing':
+      return m.sync.syncing
+    case 'synced':
+      return m.sync.synced(formatAgo(state.lastSyncedAt ?? '', now, intlLocale, 'short') ?? m.sync.justNow)
+    case 'never':
+      return m.sync.notSynced
+    case 'waiting':
+      return m.sync.waiting(pending)
+    case 'offline':
+      return pending > 0 ? m.sync.offlineWaiting(pending) : m.sync.offline
+    case 'reconnect':
+      return m.sync.reconnectNeeded
+    case 'rate-limited':
+      return m.sync.rateLimited
+    case 'remote-format':
+      return m.sync.remoteFormat
+    case 'failed':
+      return m.sync.failed
+  }
+}
+
+function syncGlyph(view: SyncView) {
+  if (view === 'syncing') return <RefreshCw className="size-3.5 flex-none motion-safe:animate-spin" aria-hidden="true" />
+  if (view === 'offline') return <CloudOff className="size-3.5 flex-none" aria-hidden="true" />
+  if (IS_ERROR.has(view)) return <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
+  return <Dot hollow={view !== 'synced'} />
+}
+
 export type SyncLabelCollapse = 'never' | 'below-lg' | 'always'
 
 /**
@@ -53,50 +90,8 @@ export function SyncStatus({
   compact?: boolean
   collapseLabel?: SyncLabelCollapse
 }) {
-  const { m, intlLocale } = useI18n()
-  const now = useNow()
-  const { state, pending } = sync
-
-  let glyph
-  let text: string
-  switch (view) {
-    case 'syncing':
-      glyph = <RefreshCw className="size-3.5 flex-none motion-safe:animate-spin" aria-hidden="true" />
-      text = m.sync.syncing
-      break
-    case 'synced':
-      glyph = <Dot />
-      text = m.sync.synced(formatAgo(state.lastSyncedAt ?? '', now, intlLocale, 'short') ?? m.sync.justNow)
-      break
-    case 'never':
-      glyph = <Dot hollow />
-      text = m.sync.notSynced
-      break
-    case 'waiting':
-      glyph = <Dot hollow />
-      text = m.sync.waiting(pending)
-      break
-    case 'offline':
-      glyph = <CloudOff className="size-3.5 flex-none" aria-hidden="true" />
-      text = pending > 0 ? m.sync.offlineWaiting(pending) : m.sync.offline
-      break
-    case 'reconnect':
-      glyph = <Dot hollow />
-      text = m.sync.reconnectNeeded
-      break
-    case 'rate-limited':
-      glyph = <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
-      text = m.sync.rateLimited
-      break
-    case 'remote-format':
-      glyph = <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
-      text = m.sync.remoteFormat
-      break
-    case 'failed':
-      glyph = <AlertTriangle className="size-3.5 flex-none" aria-hidden="true" />
-      text = m.sync.failed
-      break
-  }
+  const text = useSyncText(sync, view)
+  const glyph = syncGlyph(view)
 
   const labelClass =
     collapseLabel === 'always'
@@ -144,22 +139,19 @@ function Dot({ hollow = false }: { hollow?: boolean }) {
 }
 
 /**
- * The compact indicator: in the header on phones, in the side-nav footer on
- * tablets/desktops. It always offers Sync now. Without a valid token that is
- * the mustard button, which first reconnects to Drive (the only way the app
- * opens the Google popup after sign-in) and then syncs; otherwise it is the
- * status line plus a small Sync now icon button. `onlyWhenNeeded` renders the
- * button only while Drive is not connected, for crowded headers. Renders
- * nothing outside a `SyncProvider`.
+ * The compact indicator in the side rail's footer. It always offers Sync now.
+ * Without a valid token that is the mustard button, which first reconnects to
+ * Drive (the only way the app opens the Google popup after sign-in) and then
+ * syncs; otherwise it is the status line plus a small Sync now icon button.
+ * Phones have the bottom bar's `SyncKey` instead. Renders nothing outside a
+ * `SyncProvider`.
  */
 export function SyncIndicator({
   compact = false,
   collapseLabel = 'never',
-  onlyWhenNeeded = false,
 }: {
   compact?: boolean
   collapseLabel?: SyncLabelCollapse
-  onlyWhenNeeded?: boolean
 }) {
   const { m } = useI18n()
   const sync = useContext(SyncContext)
@@ -168,22 +160,8 @@ export function SyncIndicator({
   const syncNow = () => void sync.syncNow()
 
   if (view === 'reconnect') {
-    const iconOnly = onlyWhenNeeded || collapseLabel === 'always'
-    const labelClass = iconOnly ? 'sr-only' : collapseLabel === 'below-lg' ? 'sr-only lg:not-sr-only' : undefined
-
-    // Beside a screen's own mustard action (Add entry, Add gold) it stays outlined, so the
-    // commit action keeps the only mustard fill; the dot says Drive needs this tap.
-    const button = onlyWhenNeeded ? (
-      <button
-        type="button"
-        onClick={syncNow}
-        className="touch-hit inline-flex size-8 flex-none items-center justify-center rounded-md border border-input bg-card text-foreground transition-colors hover:bg-accent"
-      >
-        <CloudSync className="size-[18px]" aria-hidden="true" />
-        <span aria-hidden="true" className="absolute top-1 right-1 size-2 rounded-full bg-primary ring-2 ring-card" />
-        <span className="sr-only">{m.sync.syncNow}</span>
-      </button>
-    ) : (
+    const iconOnly = collapseLabel === 'always'
+    const button = (
       <button
         type="button"
         onClick={syncNow}
@@ -199,26 +177,24 @@ export function SyncIndicator({
         )}
       >
         <CloudSync className="size-4 flex-none" aria-hidden="true" />
-        <span className={labelClass}>{m.sync.syncNow}</span>
+        <span className={iconOnly ? 'sr-only' : collapseLabel === 'below-lg' ? 'sr-only lg:not-sr-only' : undefined}>
+          {m.sync.syncNow}
+        </span>
       </button>
     )
 
-    if (collapseLabel === 'never' && !onlyWhenNeeded) return button
+    if (collapseLabel === 'never') return button
 
     return (
       <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
-        <TooltipContent
-          side={onlyWhenNeeded ? 'bottom' : 'right'}
-          className={collapseLabel === 'below-lg' ? 'lg:hidden' : undefined}
-        >
+        <TooltipContent side="right" className={collapseLabel === 'below-lg' ? 'lg:hidden' : undefined}>
           {m.sync.syncNow}
         </TooltipContent>
       </Tooltip>
     )
   }
 
-  if (onlyWhenNeeded) return null
   const canSync = view !== 'offline' && view !== 'syncing'
 
   return (

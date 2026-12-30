@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contrast, isHex } from './color'
 import { COLOR_ROLES, DEFAULT_PALETTE, PALETTE_IDS, PRESETS, builtInColors } from './palettes'
-import { TOKEN_NAMES, deriveTokens, paletteCss } from './tokens'
+import { TOKEN_NAMES, bandFills, deriveTokens, paletteCss } from './tokens'
 import type { Tokens } from './tokens'
 
 /** Colour variables (not radius, safe areas or durations) in styles.css's `:root` block. */
@@ -14,7 +14,7 @@ function colorVariablesInStyles(): string[] {
 
 /** Each text token and the fills it is drawn on. */
 function textPairs(t: Tokens): Array<[string, string, string]> {
-  const neutrals = [t.background, t.card, t.popover, t.secondary, t.accent, t.sidebar]
+  const neutrals = [t.background, t.card, t.popover, t.secondary, t.accent]
   return [
     ...neutrals.map((bg): [string, string, string] => ['foreground', t.foreground, bg]),
     ...neutrals.map((bg): [string, string, string] => ['muted-foreground', t['muted-foreground'], bg]),
@@ -24,7 +24,14 @@ function textPairs(t: Tokens): Array<[string, string, string]> {
     ['destructive-foreground', t['destructive-foreground'], t.destructive],
     ['folio-foreground', t['folio-foreground'], t.folio],
     ['folio-muted', t['folio-muted'], t['folio-card']],
+    ...bandPairs(t),
   ]
+}
+
+/** The charcoal chrome: its text on the band itself, and on its hover and selected fills. */
+function bandPairs(t: Tokens): Array<[string, string, string]> {
+  const names = ['band-foreground', 'band-muted', 'band-income', 'band-expense'] as const
+  return bandFills(t.band, t['band-foreground']).flatMap((bg) => names.map((name): [string, string, string] => [name, t[name], bg]))
 }
 
 describe('palettes', () => {

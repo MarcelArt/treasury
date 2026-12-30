@@ -19,6 +19,7 @@ describe('defaultSettings', () => {
       lastWalletId: null,
       sidebarCollapsed: false,
       privacyMode: false,
+      homeMenu: ['wallets', 'gold'],
     })
   })
 })
@@ -46,6 +47,7 @@ describe('deviceSettings', () => {
       lastWalletId: 'w1',
       sidebarCollapsed: false,
       privacyMode: false,
+      homeMenu: ['wallets', 'gold'],
     })
   })
 

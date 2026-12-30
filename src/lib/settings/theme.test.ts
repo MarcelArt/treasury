@@ -38,6 +38,12 @@ afterEach(() => {
   document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove())
 })
 
+/** The `--band` of the light and the dark rule. */
+function bandsIn(css: string) {
+  const [light, dark] = [...css.matchAll(/--band:(#[0-9a-f]{6})/g)].map((match) => match[1])
+  return { light, dark }
+}
+
 describe('resolveTheme', () => {
   it('follows the OS only for System', () => {
     expect(resolveTheme('system', true)).toBe('dark')
@@ -56,12 +62,12 @@ describe('applyTheme', () => {
 
     applyTheme('light')()
     expect(document.documentElement.dataset.theme).toBe('light')
-    expect(meta.content).toBe('#efede9')
+    expect(meta.content).toBe('#25221f')
     expect(meta.content).toBe(THEME_COLOR.light)
 
     applyTheme('dark')()
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(meta.content).toBe('#131210')
+    expect(meta.content).toBe('#0c0a08')
     expect(meta.content).toBe(THEME_COLOR.dark)
   })
 
@@ -84,15 +90,17 @@ describe('resolvePalette', () => {
     expect(resolvePalette('default', null)).toEqual({ id: 'default', css: null, themeColor: THEME_COLOR })
   })
 
-  it('builds a preset’s stylesheet, with its backgrounds as toolbar colours', () => {
+  it('builds a preset’s stylesheet, with its band as toolbar colours', () => {
     const palette = resolvePalette('catppuccin', null)
     expect(palette.css).toContain(':root[data-palette="catppuccin"]{')
-    expect(palette.themeColor).toEqual({ light: '#e6e9ef', dark: '#181825' })
+    expect(palette.themeColor).toEqual(bandsIn(palette.css!))
   })
 
   it('uses the custom colours for Custom, and Default’s until there are any', () => {
     const gruvbox = builtInColors('gruvbox')
-    expect(resolvePalette('custom', gruvbox).themeColor).toEqual({ light: '#f2e5bc', dark: '#1d2021' })
+    const palette = resolvePalette('custom', gruvbox)
+    expect(palette.themeColor).toEqual(bandsIn(palette.css!))
+    expect(palette.themeColor).toEqual(resolvePalette('gruvbox', null).themeColor)
     expect(paletteColors('custom', null)).toEqual(builtInColors('default'))
   })
 })
@@ -110,7 +118,7 @@ describe('applyTheme with a palette', () => {
     expect(document.documentElement.dataset.palette).toBe('gruvbox')
     expect(document.getElementById(PALETTE_STYLE_ID)?.textContent).toBe(palette.css)
     expect(JSON.parse(localStorage.getItem(PALETTE_CACHE_KEY)!)).toEqual({ id: 'gruvbox', css: palette.css })
-    expect(meta.content).toBe('#1d2021')
+    expect(meta.content).toBe(bandsIn(palette.css!).dark)
   })
 
   it('reuses one stylesheet and removes everything again for Default', () => {

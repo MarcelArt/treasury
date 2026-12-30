@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react'
 import { isHex } from '#/lib/theme/color'
 import { COLOR_ROLES, isPaletteId } from '#/lib/theme/palettes'
 import type { PaletteColors, PaletteId, PalettePair } from '#/lib/theme/palettes'
+import { DEFAULT_HOME_MENU, parseHomeMenu } from './home-menu'
+import type { HomeMenuId } from './home-menu'
 
 /**
  * Settings that belong to this device only. They live in localStorage, are
@@ -23,6 +25,8 @@ export interface DeviceSettings {
   sidebarCollapsed: boolean
   /** Hides personal monetary amounts and sign cues across screens. */
   privacyMode: boolean
+  /** Home's main menu: which shortcuts it shows, in order. */
+  homeMenu: readonly HomeMenuId[]
 }
 
 export const SETTINGS_KEY = 'treasury.settings'
@@ -41,6 +45,7 @@ export function defaultSettings(
     lastWalletId: null,
     sidebarCollapsed: false,
     privacyMode: false,
+    homeMenu: DEFAULT_HOME_MENU,
   }
 }
 
@@ -81,6 +86,7 @@ function parse(raw: string | null): DeviceSettings {
     lastWalletId: typeof s.lastWalletId === 'string' ? s.lastWalletId : defaults.lastWalletId,
     sidebarCollapsed: typeof s.sidebarCollapsed === 'boolean' ? s.sidebarCollapsed : defaults.sidebarCollapsed,
     privacyMode: typeof s.privacyMode === 'boolean' ? s.privacyMode : defaults.privacyMode,
+    homeMenu: parseHomeMenu(s.homeMenu),
   }
 }
 
