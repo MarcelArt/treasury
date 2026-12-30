@@ -320,8 +320,15 @@ describe('WalletDetail', () => {
     // Open mobile filter Drawer and pick "This month"
     await user.click(within(article).getByRole('button', { name: 'Filters' }))
     const filterDrawer = await screen.findByRole('dialog', { name: 'Filters' })
-    await user.click(within(filterDrawer).getByRole('button', { name: 'This month' }))
-    expect(spy).toHaveBeenCalledWith({ from: '2026-01-01', to: '2026-01-31' }, undefined)
+    const thisMonth = within(filterDrawer).getByRole('radio', { name: 'This month' })
+    await user.click(thisMonth)
+    expect(spy).toHaveBeenLastCalledWith({ from: '2026-01-01', to: '2026-01-31' }, undefined)
+    expect(thisMonth).toBeChecked()
+    // Pressing it again clears the range.
+    await user.click(thisMonth)
+    expect(spy).toHaveBeenLastCalledWith({}, undefined)
+    expect(thisMonth).not.toBeChecked()
+    await user.click(thisMonth)
     await user.click(within(filterDrawer).getByRole('button', { name: 'Show 4 entries' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument())
 

@@ -248,6 +248,14 @@ export const en = {
       sortOldest: 'Oldest first',
       reset: 'Reset',
     },
+    export: {
+      action: 'Export',
+      title: 'Export to Excel',
+      description: (name: string) => `Entries in “${name}”, oldest first.`,
+      invalidRange: 'Choose a start date on or before the end date.',
+      empty: 'No entries in this date range.',
+      failed: "Couldn't export the wallet. Try again.",
+    },
   },
   entries: {
     addTitle: 'Add entry',

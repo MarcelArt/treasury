@@ -24,6 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '#/components/ui/popover
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '#/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import { ActiveFilterChips } from './ActiveFilterChips'
+import { DatePresetSwitch } from './DatePresetSwitch'
 import { FilterSheet } from './FilterSheet'
 import {
   cleanFilters,
@@ -165,9 +166,8 @@ export function HistoryScreen({
     applyFilters({ ...filters, tags: nextTags })
   }
 
-  function togglePreset(key: DatePresetKey) {
-    if (activePreset === key) applyFilters({ ...filters, from: undefined, to: undefined })
-    else applyFilters({ ...filters, ...presets[key] })
+  function selectPreset(key: DatePresetKey | null) {
+    applyFilters({ ...filters, ...(key ? presets[key] : { from: undefined, to: undefined }) })
   }
 
   return (
@@ -247,20 +247,7 @@ export function HistoryScreen({
               </PopoverTrigger>
               <PopoverContent align="start" className="w-76 p-3">
                 <div className="flex flex-col gap-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {(['thisMonth', 'lastMonth', 'last30Days'] as const).map((key) => (
-                      <Button
-                        key={key}
-                        type="button"
-                        variant={activePreset === key ? 'secondary' : 'outline'}
-                        size="sm"
-                        aria-pressed={activePreset === key}
-                        onClick={() => togglePreset(key)}
-                      >
-                        {m.history[key]}
-                      </Button>
-                    ))}
-                  </div>
+                  <DatePresetSwitch value={activePreset} onChange={selectPreset} />
                   <div className="grid grid-cols-2 gap-2">
                     <label className="flex flex-col gap-1">
                       <span className="text-xs font-medium text-muted-foreground">{m.history.fromDate}</span>

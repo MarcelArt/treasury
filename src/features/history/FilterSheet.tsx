@@ -12,6 +12,7 @@ import {
 } from '#/components/ui/drawer'
 import { Input } from '#/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
+import { DatePresetSwitch } from './DatePresetSwitch'
 import { cleanFilters, dateRangePresets, matchingDatePreset } from './history-filters'
 import type { DatePresetKey, HistoryFilters, HistoryTypeFilter } from './history-filters'
 
@@ -63,9 +64,8 @@ export function FilterSheet({
     update({ tags: nextTags })
   }
 
-  function togglePreset(key: DatePresetKey) {
-    if (activePreset === key) update({ from: undefined, to: undefined })
-    else update(presets[key])
+  function selectPreset(key: DatePresetKey | null) {
+    update(key ? presets[key] : { from: undefined, to: undefined })
   }
 
   const typeValue: 'any' | HistoryTypeFilter = filters.type ?? 'any'
@@ -170,20 +170,7 @@ export function FilterSheet({
 
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-muted-foreground">{m.history.dateRange}</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['thisMonth', 'lastMonth', 'last30Days'] as const).map((key) => (
-                <Button
-                  key={key}
-                  type="button"
-                  variant={activePreset === key ? 'secondary' : 'outline'}
-                  size="sm"
-                  aria-pressed={activePreset === key}
-                  onClick={() => togglePreset(key)}
-                >
-                  {m.history[key]}
-                </Button>
-              ))}
-            </div>
+            <DatePresetSwitch value={activePreset} onChange={selectPreset} />
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-muted-foreground">{m.history.fromDate}</span>

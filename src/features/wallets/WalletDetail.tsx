@@ -48,6 +48,7 @@ import {
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/ui/tooltip'
+import { WalletExportDialog } from './WalletExportDialog'
 import { WalletFilterBar } from './WalletFilterBar'
 import { WalletForm } from './WalletForm'
 import { WalletLedgerMobileList } from './WalletLedgerMobileList'
@@ -62,7 +63,8 @@ const EMPTY_LINKED_GOLD: ReadonlyMap<string, GoldHolding> = new Map()
  *   archived badges, inline live balance, Edit / Archive / Delete and `+ Add entry`.
  *   Phones put the balance, archived badge and those actions on a strip below it.
  * - Wallet-scoped `+ Add entry` (hidden when archived), a floating button on phones.
- * - URL-backed date-range and search/type/tag filters (`WalletFilterBar`).
+ * - URL-backed date-range and search/type/tag filters (`WalletFilterBar`), with
+ *   Export to Excel (`WalletExportDialog`) once the wallet has entries.
  * - 7-column accounting `Table` on Tablet/Desktop (`>= 768px`) or compact
  *   stacked running-balance list on Phone (`< 768px`), paginated by 100 rows.
  * - URL-driven `AddEntryOverlay` (`?add=`) and `EditEntryOverlay` (`?entry=`).
@@ -99,6 +101,7 @@ export function WalletDetail({
   }
 
   const [editing, setEditing] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const titleId = useId()
   const hintId = useId()
@@ -338,6 +341,7 @@ export function WalletDetail({
           today={today}
           matchCount={ledger.rows.length}
           onSearchChange={updateSearch}
+          onExport={hasEntries ? () => setExporting(true) : undefined}
         />
 
         {!hasEntries ? (
@@ -377,6 +381,9 @@ export function WalletDetail({
       </div>
 
       {editing && <WalletForm wallet={wallet} onClose={() => setEditing(false)} />}
+      {exporting && (
+        <WalletExportDialog wallet={wallet} entries={entries} today={today} onClose={() => setExporting(false)} />
+      )}
       {confirmingDelete && (
         <DeleteWalletDialog wallet={wallet} onClose={() => setConfirmingDelete(false)} onDeleted={onDeleted} />
       )}

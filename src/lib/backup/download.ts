@@ -6,15 +6,20 @@ export function backupFileName(format: 'json' | 'csv', at: Date): string {
   return format === 'json' ? `treasury-backup-${date}.json` : `treasury-entries-${date}.csv`
 }
 
+/** `saveFile` for text. */
+export async function saveTextFile(name: string, text: string, mime: string): Promise<void> {
+  await saveFile(name, new Blob([text], { type: mime }))
+}
+
 /**
- * Hands a text file to the person. An app installed to the iPhone home
+ * Hands a file to the person. An app installed to the iPhone home
  * screen can't download, so there it opens the share sheet (Save to Files);
  * everywhere else the browser downloads it.
  */
-export async function saveTextFile(name: string, text: string, mime: string): Promise<void> {
+export async function saveFile(name: string, blob: Blob): Promise<void> {
   const nav = navigator as Navigator & { standalone?: boolean }
   if (nav.standalone === true && typeof nav.share === 'function') {
-    const file = new File([text], name, { type: mime })
+    const file = new File([blob], name, { type: blob.type })
     if (nav.canShare?.({ files: [file] })) {
       try {
         await nav.share({ files: [file] })
@@ -26,7 +31,7 @@ export async function saveTextFile(name: string, text: string, mime: string): Pr
     }
   }
 
-  const url = URL.createObjectURL(new Blob([text], { type: mime }))
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = name

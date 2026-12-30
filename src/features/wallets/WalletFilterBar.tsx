@@ -3,6 +3,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   CalendarIcon,
+  DownloadIcon,
   RotateCcwIcon,
   SearchIcon,
   SlidersHorizontalIcon,
@@ -12,6 +13,7 @@ import {
 import { useI18n } from '#/lib/i18n/i18n'
 import { cleanWalletLedgerSearch } from '#/lib/ledger/accounting'
 import type { WalletLedgerSearch } from '#/lib/ledger/accounting'
+import { DatePresetSwitch } from '#/features/history/DatePresetSwitch'
 import { dateRangePresets, matchingDatePreset } from '#/features/history/history-filters'
 import type { DatePresetKey } from '#/features/history/history-filters'
 import { useIsTablet } from '#/features/shell/use-is-tablet'
@@ -38,6 +40,8 @@ export interface WalletFilterBarProps {
   today: string
   matchCount: number
   onSearchChange: (next: WalletLedgerSearch, opts?: { replace?: boolean }) => void
+  /** Opens the Excel export; without it there is no Export button. */
+  onExport?: () => void
 }
 
 type TypeOption = 'any' | 'income' | 'expense' | 'transfer'
@@ -55,9 +59,9 @@ function countNonQueryFilters(search: WalletLedgerSearch): number {
  * URL-backed filter toolbar for `/wallets/$walletId`:
  * - Desktop & Tablet (`>= 768px`): inline compact bar with debounced search,
  *   Date Range presets + custom `from`–`to` Popover, Type ToggleGroup, Tags
- *   Popover, Sort button, and Reset.
- * - Phone (`< 768px`): compact search + Filters trigger opening a bottom Drawer,
- *   plus removable active filter chips.
+ *   Popover, Sort button, Reset, and Export.
+ * - Phone (`< 768px`): compact search + Filters trigger opening a bottom Drawer
+ *   + an Export icon button, plus removable active filter chips.
  */
 export function WalletFilterBar({
   search,
@@ -65,6 +69,7 @@ export function WalletFilterBar({
   today,
   matchCount,
   onSearchChange,
+  onExport,
 }: WalletFilterBarProps) {
   const { m, intlLocale } = useI18n()
   const isTablet = useIsTablet()
@@ -132,9 +137,8 @@ export function WalletFilterBar({
     update({ tags: nextTags })
   }
 
-  function togglePreset(key: DatePresetKey) {
-    if (activePreset === key) update({ from: undefined, to: undefined })
-    else update(presets[key])
+  function selectPreset(key: DatePresetKey | null) {
+    update(key ? presets[key] : { from: undefined, to: undefined })
   }
 
   const sort = search.sort ?? 'desc'
@@ -157,20 +161,7 @@ export function WalletFilterBar({
 
   const dateRangeControls = (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-1.5">
-        {(['thisMonth', 'lastMonth', 'last30Days'] as const).map((key) => (
-          <Button
-            key={key}
-            type="button"
-            variant={activePreset === key ? 'secondary' : 'outline'}
-            size="sm"
-            aria-pressed={activePreset === key}
-            onClick={() => togglePreset(key)}
-          >
-            {m.history[key]}
-          </Button>
-        ))}
-      </div>
+      <DatePresetSwitch value={activePreset} onChange={selectPreset} />
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">{m.history.fromDate}</span>
@@ -329,6 +320,20 @@ export function WalletFilterBar({
             <span>{m.wallets.ledger.reset}</span>
           </Button>
         )}
+
+        {onExport && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-auto h-9"
+            aria-haspopup="dialog"
+            onClick={onExport}
+          >
+            <DownloadIcon className="size-3.5" aria-hidden="true" />
+            <span>{m.wallets.export.action}</span>
+          </Button>
+        )}
       </div>
     )
   }
@@ -373,6 +378,20 @@ export function WalletFilterBar({
             </Badge>
           )}
         </Button>
+
+        {onExport && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="touch-hit size-10 flex-none"
+            aria-haspopup="dialog"
+            aria-label={m.wallets.export.title}
+            onClick={onExport}
+          >
+            <DownloadIcon className="size-4" aria-hidden="true" />
+          </Button>
+        )}
       </div>
 
       {hasAnyFilter && (

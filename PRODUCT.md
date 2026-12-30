@@ -36,6 +36,7 @@ Other capabilities (the accounting-book ledger, gold tracking) are real features
 - Entries are added inside a selected wallet. There is no global add button.
 - Transfers are a linked expense and income between same-currency wallets. They are excluded from all-wallet totals and from the tag breakdown.
 - Backup: JSON (complete) and CSV (entries), re-importable by Merge or Replace.
+- Excel export: one wallet's date, description, debit, credit and balance for a date range (this month by default), with headers in the UI language. It can't be imported.
 - Gold: Antam and UBS holdings, valued at buyback price from snapshots scraped three times a day (09:00, 12:00 and 17:00 WIB).
 - Fonts are self-hosted so the app works offline. The app uses no font CDN.
 - Stack: TanStack Start (browser-only rendering on Nitro), React, Tailwind v4, shadcn/ui, Dexie, Workbox. It is deployed with Docker behind a Cloudflare tunnel at https://treasury.bangmarcel.art.

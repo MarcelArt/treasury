@@ -244,6 +244,14 @@ export const id: Messages = {
       sortOldest: 'Terlama dulu',
       reset: 'Atur ulang',
     },
+    export: {
+      action: 'Ekspor',
+      title: 'Ekspor ke Excel',
+      description: (name: string) => `Entri di “${name}”, terlama dulu.`,
+      invalidRange: 'Pilih tanggal awal yang tidak melewati tanggal akhir.',
+      empty: 'Tidak ada entri di rentang tanggal ini.',
+      failed: 'Dompet tidak bisa diekspor. Coba lagi.',
+    },
   },
   entries: {
     addTitle: 'Tambah entri',

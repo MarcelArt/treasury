@@ -30,6 +30,10 @@ _Avoid_: Upload, save, backup
 A JSON or CSV file of the ledger that the person exports to keep or imports to restore.
 _Avoid_: Sync, snapshot
 
+**Excel export**:
+An Excel file of one wallet's entries in a date range, oldest first, for reading in a spreadsheet. It can't be imported.
+_Avoid_: Backup, report, statement
+
 ### Money
 
 **Wallet**:
