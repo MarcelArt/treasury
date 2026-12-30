@@ -116,7 +116,7 @@ describe('AppShell', () => {
 
     const { router } = await renderApp(
       <AppShell>
-        <ScreenHeader title={en.nav.home} brand />
+        <ScreenHeader title={en.nav.home} />
       </AppShell>,
       {
         path: '/',
@@ -163,6 +163,34 @@ describe('AppShell', () => {
     expect(router.state.location.pathname).toBe(`/wallets/${pribadiId}`)
   })
 
+  it('keeps one top bar on every screen: the app name, the privacy toggle and Sign out', async () => {
+    const user = userEvent.setup()
+    const { router } = await renderApp(
+      <AppShell>
+        <ScreenHeader title={en.nav.gold} back="/" actions={<button type="button">Add gold</button>} />
+      </AppShell>,
+      { path: '/gold', extraPaths: ['/'] },
+    )
+
+    const bar = await screen.findByRole('banner')
+    expect(bar).toHaveTextContent('Treasury')
+    expect(within(bar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      en.nav.toggleSidebar,
+      en.privacy.hideAmounts,
+      en.auth.signOut,
+    ])
+    // Settings has its tab, and the screen's own title and actions their row below.
+    expect(within(bar).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(bar).queryByRole('heading')).not.toBeInTheDocument()
+    const title = screen.getByRole('heading', { level: 1, name: en.nav.gold })
+    expect(within(screen.getByRole('main')).getByRole('button', { name: 'Add gold' })).toBeInTheDocument()
+    expect(bar.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    await user.click(within(bar).getByRole('button', { name: en.auth.signOut }))
+    expect(await screen.findByRole('dialog', { name: en.auth.signOutTitle })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/gold')
+  })
+
   it('persists desktop sidebar collapse when the topbar toggle is clicked', async () => {
     const user = userEvent.setup()
     await renderShell()
@@ -181,7 +209,7 @@ describe('AppShell', () => {
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('toggles global privacy mode from ScreenHeader and masks sidebar wallet cues', async () => {
+  it('toggles global privacy mode from the top bar and masks sidebar wallet cues', async () => {
     const user = userEvent.setup()
     await renderApp(
       <AppShell>

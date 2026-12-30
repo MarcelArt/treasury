@@ -5,12 +5,14 @@ import { useDeviceSettings } from '#/lib/settings/device-settings'
 import { cn } from '#/lib/utils'
 import { BottomNav } from './BottomNav'
 import { SideNav } from './SideNav'
+import { TopBar } from './TopBar'
 
 /**
  * Three-tier responsive app layout. Chrome is one charcoal band in both themes:
  * - Phone (< 768px): single column above the 60px BottomNav with its raised Sync key.
  * - Tablet (768–1023px): sticky 64px icon-rail SideNav beside full-width workspace.
  * - Desktop (>= 1024px): sticky collapsible 232px/60px SideNav beside full-width workspace.
+ * The `TopBar` is the same on every screen and tier, and stays mounted between screens.
  * Switching tiers is pure CSS so there is no layout jump while loading.
  */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -25,7 +27,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
     >
       <SideNav />
-      <main className={cn('min-w-0', !fullScreen && 'pb-[calc(92px+var(--sa-bottom))] md:pb-0')}>{children}</main>
+      <div className="min-w-0">
+        <TopBar />
+        <main className={cn(!fullScreen && 'pb-[calc(92px+var(--sa-bottom))] md:pb-0')}>{children}</main>
+      </div>
       {!fullScreen && <BottomNav />}
       <Toaster raised={!fullScreen} />
     </div>

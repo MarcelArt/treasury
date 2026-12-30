@@ -58,7 +58,7 @@ const EMPTY_LINKED_GOLD: ReadonlyMap<string, GoldHolding> = new Map()
 
 /**
  * Full-width wallet accounting-book screen (`/wallets/$walletId`):
- * - Direction A 44px top bar with mobile/tablet wallet switcher, currency and
+ * - A title row under the top bar with mobile/tablet wallet switcher, currency and
  *   archived badges, inline live balance, Edit / Archive / Delete actions, and
  *   wallet-scoped `+ Add entry` (hidden when archived).
  * - URL-backed date-range and search/type/tag filters (`WalletFilterBar`).
@@ -293,17 +293,19 @@ export function WalletDetail({
           )
         }
         actions={
-          <div className="flex items-center gap-1.5">
-            {isTablet && manageActions}
-            {addEntryButton}
-          </div>
+          (isTablet || addEntryButton) && (
+            <>
+              {isTablet && manageActions}
+              {addEntryButton}
+            </>
+          )
         }
       />
 
       {!isTablet && (
         <div
           data-surface="band"
-          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-background px-4 pt-1 pb-4"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 bg-background px-4 pb-4"
         >
           {balanceBlock}
           {manageActions}

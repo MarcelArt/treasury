@@ -187,15 +187,27 @@ describe('HomeScreen', () => {
     expect(goldRegion.querySelectorAll('[data-masked="true"]')).toHaveLength(2)
   })
 
-  it('has Settings and Sign out in the top bar, and asks before signing out', async () => {
+  it('keeps the privacy toggle on the balance card, and on the gold card once there is gold', async () => {
     const user = userEvent.setup()
-    await renderApp(<HomeScreen />, { extraPaths: ['/settings'] })
+    await renderApp(<HomeScreen />, {
+      seed: async (repo) => {
+        await seedWallets(repo)
+        await repo.addGoldHolding({
+          brand: 'antam',
+          weightGrams: 5,
+          buyPrice: 750_000_000,
+          purchasedAt: '2026-01-10T08:00:00.000Z',
+        })
+      },
+    })
+    await walletLink(/^Personal/)
 
-    const bar = await screen.findByRole('banner')
-    expect(within(bar).getByRole('heading', { name: /Treasury/ })).toBeInTheDocument()
-    expect(within(bar).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
-    await user.click(within(bar).getByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Sign out')
+    const balance = screen.getByRole('region', { name: 'Active balance' })
+    const gold = screen.getByRole('region', { name: 'Gold' })
+    await user.click(within(balance).getByRole('button', { name: 'Hide amounts' }))
+    expect(deviceSettings.get().privacyMode).toBe(true)
+    await user.click(await within(gold).findByRole('button', { name: 'Show amounts' }))
+    expect(deviceSettings.get().privacyMode).toBe(false)
   })
 
   it('lays out the sections in order: menu, wallets, financial notes, gold prices', async () => {

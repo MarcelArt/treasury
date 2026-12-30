@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { goldPriceCache } from '#/lib/gold/price-cache'
 import { deviceSettings } from '#/lib/settings/device-settings'
@@ -159,9 +159,8 @@ describe('GoldScreen', () => {
     const summary = await screen.findByRole('region', { name: 'Gold portfolio' })
     await waitFor(() => expect(within(summary).getByText('+5.33%')).toBeInTheDocument())
 
-    // Toggle global Privacy mode via ScreenHeader button
-    await user.click(screen.getByRole('button', { name: 'Hide amounts' }))
-    expect(deviceSettings.get().privacyMode).toBe(true)
+    // The toggle itself is in the shell's top bar.
+    act(() => deviceSettings.update({ privacyMode: true }))
 
     // Summary masks amounts, weight, and count, hides P/L badge, and neutralizes label
     expect(summary.querySelectorAll('[data-pl-badge="true"]')).toHaveLength(0)

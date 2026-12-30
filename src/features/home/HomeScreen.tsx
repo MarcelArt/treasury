@@ -1,10 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from '@tanstack/react-router'
-import { LogOutIcon, SettingsIcon } from 'lucide-react'
-import { Button } from '#/components/ui/button'
-import { SignOutDialog } from '#/features/auth/SignOutDialog'
 import { AddGoldHoldingOverlay } from '#/features/gold/GoldHoldingOverlay'
-import { ScreenHeader } from '#/features/shell/ScreenHeader'
 import { WalletForm } from '#/features/wallets/WalletForm'
 import { useAllEntries, useGoldHoldings, useWallets } from '#/lib/db/hooks'
 import { useLatestGoldPrice } from '#/lib/gold/use-gold-prices'
@@ -32,34 +27,10 @@ export function HomeScreen() {
 
   const [creating, setCreating] = useState(false)
   const [addingGold, setAddingGold] = useState(false)
-  const [signingOut, setSigningOut] = useState(false)
 
   return (
     <div className="flex min-w-0 flex-col">
-      <ScreenHeader
-        title={m.nav.home}
-        brand
-        actions={
-          <>
-            <Button asChild variant="ghost" size="icon" className="touch-hit">
-              <Link to="/settings" aria-label={m.nav.settings}>
-                <SettingsIcon className="size-[21px]" strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="touch-hit -mr-2"
-              aria-label={m.auth.signOut}
-              aria-haspopup="dialog"
-              onClick={() => setSigningOut(true)}
-            >
-              <LogOutIcon className="size-[21px]" strokeWidth={1.8} aria-hidden="true" />
-            </Button>
-          </>
-        }
-      />
+      <h1 className="sr-only">{m.nav.home}</h1>
 
       {activeWallets && entries && (
         <>
@@ -86,7 +57,6 @@ export function HomeScreen() {
 
       {creating && <WalletForm onClose={() => setCreating(false)} />}
       <AddGoldHoldingOverlay open={addingGold} onOpenChange={setAddingGold} />
-      {signingOut && <SignOutDialog onClose={() => setSigningOut(false)} />}
     </div>
   )
 }

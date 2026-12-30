@@ -8,7 +8,7 @@ import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { formatProfitPercent, formatWeightGrams } from '#/features/gold/format'
 import { AmountText, PRIVACY_MASK } from '#/features/money/AmountText'
-import { PrivacyToggle } from '#/features/shell/ScreenHeader'
+import { PrivacyToggle } from '#/features/shell/PrivacyToggle'
 import type { GoldHolding, GoldPriceSnapshot } from '#/lib/gold/types'
 import { summarizeGoldPortfolio } from '#/lib/gold/valuation'
 import { useI18n } from '#/lib/i18n/i18n'
@@ -87,7 +87,7 @@ export function BalanceCards({ totals, walletCount, goldHoldings, goldSnapshot, 
               formatWeightGrams(gold.totalWeightGrams, intlLocale)
             )
           }
-          action={hasGold ? <PrivacyToggle className="touch-hit hover:bg-accent md:hidden" /> : null}
+          action={hasGold ? <PrivacyToggle className="text-foreground hover:bg-accent md:hidden" /> : null}
           footer={{ label: m.gold.portfolio, link: { to: '/gold' } }}
         >
           {!hasGold ? (

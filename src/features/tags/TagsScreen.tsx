@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ChevronLeftIcon, HistoryIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, Trash2Icon, XIcon } from 'lucide-react'
+import { HistoryIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useI18n } from '#/lib/i18n/i18n'
 import { useTags } from '#/lib/db/hooks'
 import { normalizeTag } from '#/lib/ledger/tags'
@@ -41,17 +41,7 @@ export function TagsScreen() {
 
   return (
     <div className="flex min-w-0 flex-col">
-      <ScreenHeader
-        title={m.tags.title}
-        leading={
-          <Button asChild variant="ghost" size="sm" className="-ml-1.5 gap-1 px-2 text-muted-foreground hover:text-foreground">
-            <Link to="/settings" className="no-underline">
-              <ChevronLeftIcon className="size-4" aria-hidden="true" />
-              <span>{m.nav.settings}</span>
-            </Link>
-          </Button>
-        }
-      />
+      <ScreenHeader title={m.tags.title} back="/settings" />
 
       <div className="flex w-full max-w-3xl flex-col gap-3 p-4">
         {tags && tags.length === 0 && (

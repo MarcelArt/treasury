@@ -9,7 +9,7 @@ related_targets: ["src/features/shell/AppShell.tsx"]
 
 Mode: Operate. Audience: a phone user, one-handed, checking money between errands; the same person at a desk later. Job: see what I have, get to a wallet, see where the month went, check gold prices. Constraints: PRODUCT.md vocabulary, two languages, one total per currency (never converted), cash and gold never added together, privacy mode, 24 palettes plus Custom in light and dark. The person pinned the layout (a mobile-banking home in the myBCA arrangement) and chose charcoal + mustard over bank blue on 2026-12-30.
 
-Section order is pinned: top bar (app name, settings, sign out), balance cards (cash, then gold to the right), Main menu (add, remove, reorder; Wallets and Gold by default), Wallets (horizontal strip), Financial notes (cashflow diagram over all active wallets), Gold prices (table). Bottom bar: Home, Summary, Sync, History, Settings.
+Section order is pinned: top bar (app name, privacy toggle, sign out; the same on every screen, changed from settings by the person on 2026-12-30), balance cards (cash, then gold to the right), Main menu (add, remove, reorder; Wallets and Gold by default), Wallets (horizontal strip), Financial notes (cashflow diagram over all active wallets), Gold prices (table). Bottom bar: Home, Summary, Sync, History, Settings.
 
 ## Direction contract
 
@@ -19,7 +19,7 @@ OWN-WORLD: Warm charcoal band for all chrome (header, side rail, bottom bar), wa
 
 STORY: I see my cash, gold peeks in from the right, my wallets are one swipe away, the month's money is a ring I can question, and gold prices are at the end.
 
-FIRST VIEWPORT: Phone: charcoal band with app name left, settings and sign out right; a near-white cash card about 40px short of full width, a mustard gold card peeking at the right edge; a stone sheet with 24px top corners rising over the band; Main menu tiles; the wallet strip starting. Charcoal bottom bar with the round mustard Sync key raised through its top edge. Desktop: charcoal side rail and band form an L; both cards side by side.
+FIRST VIEWPORT: Phone: charcoal band with app name left, privacy toggle and sign out right; a near-white cash card about 40px short of full width, a mustard gold card peeking at the right edge; a stone sheet with 24px top corners rising over the band; Main menu tiles; the wallet strip starting. Charcoal bottom bar with the round mustard Sync key raised through its top edge. Desktop: charcoal side rail and band form an L; both cards side by side.
 
 FORM: Mobile-banking home, pinned by the person, not rolled. Signature interaction: the cashflow ring, which redraws between Cashflow, Expense and Income, and answers a tapped slice in its centre. seed: none (roll skipped; the person pinned the layout)
 

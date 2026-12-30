@@ -303,7 +303,7 @@
       },
       {
         "name": "Rows above the fold",
-        "body": "Screen headers are a single `52px` bar (holding inline wallet balance and actions on wallet pages from tablets up), followed by a compact `16px`-padded workspace so the accounting table begins within ~`116px` of the top of the viewport on tablet and desktop. Phone wallet pages put the balance on a band strip below the header first.",
+        "body": "One `52px` top bar, the same on every screen, then a `48px` title row (holding inline wallet balance and actions on wallet pages from tablets up) and a compact `16px`-padded workspace, so the accounting table begins within ~`164px` of the top of the viewport on desktop. Phone wallet pages put the balance on a band strip below the title row first.",
         "section": "layout"
       },
       {
