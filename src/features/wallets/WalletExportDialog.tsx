@@ -71,7 +71,7 @@ export function WalletExportDialog({
     setExporting(true)
     setFailed(false)
     try {
-      const blob = await createXlsx(walletXlsxRows(ledger, { from, language, m }), m.wallets.entries)
+      const blob = await createXlsx(walletXlsxRows(ledger, { currency: wallet.currency, from, language, m }), m.wallets.entries)
       await saveFile(walletXlsxFileName(wallet.name, from, to), blob)
       onClose()
     } catch {

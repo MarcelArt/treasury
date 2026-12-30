@@ -1,11 +1,13 @@
 import type { Row } from 'write-excel-file/browser'
+import { INTL_LOCALE } from '#/lib/i18n/i18n'
 import type { Messages } from '#/lib/i18n/messages.en'
 import type { WalletLedgerResult } from '#/lib/ledger/accounting'
 import { dayKeyInZone } from '#/lib/ledger/text-time'
+import { formatAmountParts } from '#/lib/money/money'
 import type { Language } from '#/lib/settings/device-settings'
 
-/** Characters: date, description, debit, credit, balance. Amounts fit `MAX_AMOUNT` with its separators. */
-const COLUMN_WIDTHS = [12, 40, 19, 19, 19]
+/** Characters: date, description, debit, credit, balance. Amounts fit `MAX_AMOUNT` with its currency and separators. */
+const COLUMN_WIDTHS = [12, 36, 22, 22, 22]
 
 /** The prefix is Excel's language code, so month names follow Treasury's language and not Excel's. */
 const DATE_FORMAT = {
@@ -27,15 +29,25 @@ const dayCell = (dayKey: string, format: string) => ({
  * so compute it with `sort: 'asc'` for oldest first. Like the ledger on
  * screen, a range with earlier entries starts with the brought-forward
  * balance; without it the first balance wouldn't follow from its row.
+ * Amounts are numbers that show the wallet's currency as the app does: "Rp"
+ * in Indonesian, "IDR" in English.
  */
 export function walletXlsxRows(
   ledger: WalletLedgerResult,
-  { from, language, m, timeZone }: { from: string; language: Language; m: Messages; timeZone?: string },
+  {
+    currency,
+    from,
+    language,
+    m,
+    timeZone,
+  }: { currency: string; from: string; language: Language; m: Messages; timeZone?: string },
 ): Row[] {
   const dateFormat = DATE_FORMAT[language]
   const amounts = [ledger.broughtForward, ...ledger.rows.flatMap((row) => [row.debit, row.credit, row.balance ?? 0])]
   // Cents show in every row or in none, so the decimals line up.
-  const amountFormat = amounts.some((amount) => amount % 100 !== 0) ? '#,##0.00' : '#,##0'
+  const digits = amounts.some((amount) => amount % 100 !== 0) ? '#,##0.00' : '#,##0'
+  // The symbol brings its own space where the language puts one: "Rp ", but "$".
+  const amountFormat = `"${formatAmountParts(0, currency, INTL_LOCALE[language]).symbol}"${digits}`
   const amountCell = (hundredths: number) => ({ value: hundredths / 100, type: Number, format: amountFormat })
 
   const heading = (value: string, align: 'left' | 'right') => ({ value, type: String, fontWeight: 'bold' as const, align })

@@ -17,9 +17,9 @@ const ENTRIES = [
   makeEntry({ walletId: 'other', kind: 'income', amount: 700, description: 'Other wallet', occurredAt: '2026-12-09T09:00:00.000Z' }),
 ]
 
-function rowsOf(entries = ENTRIES, language: 'en' | 'id' = 'en') {
+function rowsOf(entries = ENTRIES, language: 'en' | 'id' = 'en', currency = 'IDR') {
   const ledger = computeWalletLedger(entries, 'w', { ...RANGE, sort: 'asc' })
-  return walletXlsxRows(ledger, { from: RANGE.from, language, m: language === 'id' ? id : en })
+  return walletXlsxRows(ledger, { currency, from: RANGE.from, language, m: language === 'id' ? id : en })
 }
 
 /** Cell values, with dates as "YYYY-MM-DD" of the day Excel will show. */
@@ -30,6 +30,16 @@ const values = (rows: ReturnType<typeof rowsOf>) =>
       return value instanceof Date ? value.toISOString() : value
     }),
   )
+
+/** The different number formats of the amounts, with `Intl`'s non-breaking spaces as plain ones. */
+const formats = (rows: ReturnType<typeof rowsOf>) => [
+  ...new Set(
+    rows
+      .slice(1)
+      .flatMap((row) => row.slice(2))
+      .flatMap((cell) => (cell as CellObject | null)?.format?.replace(/\u00a0/g, ' ') ?? []),
+  ),
+]
 
 describe('walletXlsxRows', () => {
   it('lists the range oldest first by local day, after the brought-forward balance', () => {
@@ -51,14 +61,17 @@ describe('walletXlsxRows', () => {
     expect(values(rowsOf(ENTRIES.slice(0, 2))).map((row) => row[1])).toEqual(['Description', 'Pesanan', 'Belanja'])
   })
 
+  it("shows the wallet's currency on every amount, written as the app writes it", () => {
+    expect(formats(rowsOf(ENTRIES, 'en'))).toEqual(['"IDR "#,##0'])
+    expect(formats(rowsOf(ENTRIES, 'id'))).toEqual(['"Rp "#,##0'])
+    expect(formats(rowsOf(ENTRIES, 'en', 'USD'))).toEqual(['"$"#,##0'])
+  })
+
   it('shows cents in every amount as soon as one amount has them', () => {
-    const formats = (rows: ReturnType<typeof rowsOf>) =>
-      new Set(rows.slice(1).flatMap((row) => row.slice(2).flatMap((cell) => (cell as CellObject | null)?.format ?? [])))
-    expect(formats(rowsOf())).toEqual(new Set(['#,##0']))
 
     const cents = makeEntry({ walletId: 'w', kind: 'income', amount: 1_050, occurredAt: '2026-12-10T09:00:00.000Z' })
     const rows = rowsOf([...ENTRIES, cents])
-    expect(formats(rows)).toEqual(new Set(['#,##0.00']))
+    expect(formats(rows)).toEqual(['"IDR "#,##0.00'])
     expect(values(rows)[4][2]).toBe(10.5)
   })
 })
